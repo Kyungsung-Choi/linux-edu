@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" font-family="Apple SD Gothic Neo,Noto Sans KR,Malgun Gothic,sans-serif">
+<rect width="720" height="360" fill="#FFFFFF"/>
+<text x="24" y="38" font-size="19" font-weight="700" fill="#222">매달 50만 원씩 10년(120개월), 어디에 쓰느냐에 따라 달라지는 10년 뒤 내 자산</text>
+<text x="24" y="62" font-size="12.5" fill="#666">낸 돈은 모두 6,000만 원으로 같습니다</text>
+<line x1="300" y1="80" x2="300" y2="300" stroke="#999" stroke-width="1.5"/><text x="300" y="318" text-anchor="middle" font-size="11" fill="#888">0원</text>
+<text x="24" y="112" font-size="15" font-weight="700" fill="#222">할부·대출 상환</text><text x="24" y="131" font-size="11.5" fill="#666">연 7%, 먼저 사고 10년간 갚음</text>
+<rect x="241" y="98" width="59" height="34" fill="#C8432F"/>
+<text x="308" y="113" font-size="14" font-weight="700" fill="#9E3424">남는 금융자산 0원</text><text x="308" y="131" font-size="12" fill="#9E3424">이자로만 1,694만 원을 냄(빨간 막대)</text>
+<text x="24" y="185" font-size="15" font-weight="700" fill="#222">예금·적금</text><text x="24" y="204" font-size="11.5" fill="#666">연 3%로 모음</text>
+<rect x="300" y="171" width="245" height="34" fill="#8FB8DE"/><rect x="300" y="171" width="210" height="34" fill="#4A7BD0"/>
+<text x="553" y="193" font-size="14" font-weight="700" fill="#1F4E8C">6,987만 원</text>
+<text x="24" y="258" font-size="15" font-weight="700" fill="#222">주식·ETF 적립</text><text x="24" y="277" font-size="11.5" fill="#666">연 7% 가정(원금 손실 가능)</text>
+<rect x="300" y="244" width="303" height="34" fill="#7FC79A"/><rect x="300" y="244" width="210" height="34" fill="#2E8B57"/>
+<text x="611" y="266" font-size="14" font-weight="700" fill="#1F6B43">8,654만 원</text>
+<text x="24" y="340" font-size="11.5" fill="#444">진한 색: 낸 원금 6,000만 원 · 옅은 색: 이자·수익 · 빨간색: 내가 낸 이자</text>
+<text x="696" y="352" text-anchor="end" font-size="10.5" fill="#999">자체계산 · 월복리 · 세금·수수료 제외</text>
+</svg>
