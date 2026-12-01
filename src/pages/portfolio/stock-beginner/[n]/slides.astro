@@ -80,8 +80,9 @@ const { Content } = await render(e);
         let lead: HTMLElement | null = null, moveHead = false;
         if (last && last.tagName === 'P' && !last.classList.contains('h') && last.textContent!.length <= 110) {
           lead = last; last.remove();
-          moveHead = cur.children.length === 1 && cur.firstElementChild!.classList.contains('h') && !cur.firstElementChild!.classList.contains('cont');
         }
+        // 소제목만 남았으면 그림 슬라이드로 함께 옮긴다 (소제목만 있는 빈 슬라이드 방지)
+        moveHead = cur.children.length === 1 && cur.firstElementChild!.classList.contains('h') && !cur.firstElementChild!.classList.contains('cont');
         const h = moveHead ? cur.firstElementChild as HTMLElement : null;
         if (h) h.remove();
         open();
@@ -270,6 +271,7 @@ const { Content } = await render(e);
     document.getElementById('prevB')!.onclick = () => show(i - 1);
     document.getElementById('nextB')!.onclick = () => show(i + 1);
     document.getElementById('fsB')!.onclick = fs;
+    addEventListener('hashchange', () => show((parseInt(location.hash.slice(1)) || 1) - 1));
     show(i);
   </script>
   <style is:global>
