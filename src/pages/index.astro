@@ -37,11 +37,11 @@ const posts = (await getCollection('posts', (p) => !p.data.draft))
         <p class="empty">첫 글을 준비하고 있습니다.</p>
       ) : (
         <>
-          <ul class="list">{posts.slice(0, 5).map((p) => <PostItem p={p} />)}</ul>
-          {posts.length > 5 && (
+          <ul class="list">{posts.slice(0, 10).map((p) => <PostItem p={p} />)}</ul>
+          {posts.length > 10 && (
             <details class="more">
-              <summary>이전 글 보기 ({posts.length - 5}개)</summary>
-              <ul class="list">{posts.slice(5).map((p) => <PostItem p={p} />)}</ul>
+              <summary>이전 글 보기 ({posts.length - 10}개)</summary>
+              <ul class="list">{posts.slice(10).map((p) => <PostItem p={p} />)}</ul>
             </details>
           )}
         </>
