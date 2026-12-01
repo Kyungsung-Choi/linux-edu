@@ -4,6 +4,8 @@ export interface Project {
   section: 'portfolio' | 'library';
   title: string;
   kind: string;
+  /** 포트폴리오 안의 분류(첫 화면에서 이 순서로 묶어 보여 줌) */
+  category?: 'IT·리눅스' | '경제·뉴스' | '전자·하드웨어';
   summary: string;
   tags: string[];
   href: string;
@@ -19,6 +21,7 @@ export const projects: Project[] = [
   {
     slug: 'linux',
     section: 'portfolio',
+    category: 'IT·리눅스',
     title: '윈도우 사용자를 위한 리눅스 입문',
     kind: '교육 커리큘럼',
     summary:
@@ -32,6 +35,7 @@ export const projects: Project[] = [
   {
     slug: 'linux-advanced',
     section: 'portfolio',
+    category: 'IT·리눅스',
     title: '리눅스 응용: 홈서버와 서버 속 클로드',
     kind: '교육 커리큘럼',
     summary:
@@ -45,6 +49,7 @@ export const projects: Project[] = [
   {
     slug: 'econ',
     section: 'portfolio',
+    category: '경제·뉴스',
     title: '연준 뉴스를 읽기 위한 경제 기초',
     kind: '교육 교재',
     summary:
@@ -58,6 +63,7 @@ export const projects: Project[] = [
   {
     slug: 'press',
     section: 'portfolio',
+    category: '경제·뉴스',
     title: '언론기사 브리핑',
     kind: '매일 업데이트',
     summary:
@@ -71,6 +77,7 @@ export const projects: Project[] = [
   {
     slug: 'tube-amp',
     section: 'portfolio',
+    category: '전자·하드웨어',
     title: '진공관 앰프 입문 강좌',
     kind: '교육 커리큘럼',
     summary:
@@ -84,6 +91,7 @@ export const projects: Project[] = [
   {
     slug: 'electronics-basics',
     section: 'portfolio',
+    category: '전자·하드웨어',
     title: '전자회로 기초 입문 강좌',
     kind: '교육 커리큘럼',
     summary:

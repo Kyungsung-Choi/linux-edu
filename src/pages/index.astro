@@ -9,6 +9,8 @@ const TITLE = '앵두아빠의 AI공부방 · AI와 함께 배우고 만들고 �
 const DESC = '클로드와 AI를 공부하며 직접 구현해 본 기능, 쌓아 가는 학습 자료, 꼭 짚어 둘 이슈를 정리하는 공부방입니다.';
 
 const portfolio = projects.filter((p) => p.section === 'portfolio');
+const CATS = ['IT·리눅스', '경제·뉴스', '전자·하드웨어'] as const;
+const groups = CATS.map((c) => ({ c, items: portfolio.filter((p) => p.category === c) })).filter((g) => g.items.length);
 const library = projects.filter((p) => p.section === 'library');
 
 const posts = (await getCollection('posts', (p) => !p.data.draft))
@@ -45,20 +47,25 @@ const posts = (await getCollection('posts', (p) => !p.data.draft))
 
     <section class="sec sec--a" id="portfolio" aria-labelledby="portfolio-h"><div class="col">
       <h2 id="portfolio-h" class="sec__h">포트폴리오</h2>
-      <ul class="cards">
-        {portfolio.map((p) => (
-          <li>
-            <a class="card" href={p.href} target="_blank" rel="noopener">
-              <img class="card__img" src={`/cards/${p.slug}.svg`} alt="" width="320" height="200" loading="lazy" />
-              <span class="card__body">
-                <span class="card__m">{p.kind} · {p.status}</span>
-                <span class="card__t">{p.title}</span>
-                <span class="card__s">{p.summary}</span>
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      {groups.map((g) => (
+        <div class="cat">
+          <h3 class="cat__h">{g.c}</h3>
+        <ul class="cards">
+          {g.items.map((p) => (
+            <li>
+              <a class="card" href={p.href} target="_blank" rel="noopener">
+                <img class="card__img" src={`/cards/${p.slug}.svg`} alt="" width="320" height="200" loading="lazy" />
+                <span class="card__body">
+                  <span class="card__m">{p.kind} · {p.status}</span>
+                  <span class="card__t">{p.title}</span>
+                  <span class="card__s">{p.summary}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        </div>
+      ))}
     </div></section>
 
     <section class="sec sec--b" id="library" aria-labelledby="library-h"><div class="col">
@@ -86,6 +93,8 @@ const posts = (await getCollection('posts', (p) => !p.data.draft))
   .hero .hero__h{font-size:clamp(2.2rem,4.6vw,3.6rem); word-break:keep-all; font-weight:700; letter-spacing:-.035em; line-height:1.18; margin-bottom:24px}
   .hero .hero__p{font-size:1.15rem; color:var(--ink2); max-width:22em; word-break:keep-all; text-wrap:pretty}
 
+  .cat{margin-top:22px}
+  .cat__h{font-size:1rem; font-weight:600; color:var(--ink); padding-left:10px; border-left:3px solid var(--ink); line-height:1.2}
   .cards{list-style:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; margin-top:14px}
   .card{display:flex; flex-direction:column; height:100%; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--ground); color:var(--ink); text-decoration:none; transition:transform .15s, box-shadow .15s}
   .card:hover,.card:focus-visible{transform:translateY(-3px); box-shadow:0 8px 24px oklch(0% 0 0 / .08)}
