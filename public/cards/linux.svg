@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><rect width="320" height="200" fill="#E8EEF6"/><circle cx="270" cy="40" r="60" fill="#D6E1EF"/>
+<rect x="46" y="38" width="228" height="134" rx="10" fill="#1F2633"/><rect x="46" y="38" width="228" height="22" rx="10" fill="#2E3747"/><rect x="46" y="50" width="228" height="10" fill="#2E3747"/>
+<circle cx="62" cy="49" r="4" fill="#F26D5B"/><circle cx="76" cy="49" r="4" fill="#F5BE4F"/><circle cx="90" cy="49" r="4" fill="#5CC27A"/>
+<g font-family="Menlo,monospace" font-size="12"><text x="62" y="84" fill="#5CC27A">$</text><text x="76" y="84" fill="#E6EAF0">ls -la /home</text>
+<text x="62" y="104" fill="#8B97A8">drwxr-xr-x  user</text><text x="62" y="124" fill="#5CC27A">$</text><text x="76" y="124" fill="#E6EAF0">sudo apt update</text>
+<text x="62" y="144" fill="#5CC27A">$</text></g><rect x="76" y="134" width="8" height="13" fill="#E6EAF0"/></svg>
