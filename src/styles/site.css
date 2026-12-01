@@ -58,7 +58,7 @@
   /* 머리글 */
   .site-head{
     position:sticky; top:0; z-index:10; background:color-mix(in oklch, var(--ground) 90%, transparent); backdrop-filter:blur(8px);
-    .site-head__in{height:var(--hdr); display:flex; align-items:center; justify-content:space-between; gap:16px}
+    .site-head__in{height:var(--hdr); display:flex; align-items:center; justify-content:flex-start; gap:40px}
     .site-head__name{font-weight:700; text-decoration:none}
     .site-head__nav{display:flex; gap:22px; font-size:.95rem;
       a{text-decoration:none; color:var(--ink2); &:hover{color:var(--accent)}}
@@ -139,6 +139,7 @@
   @media (max-width:600px){
     :root{--pad:20px}
     body{font-size:16px}
+    .site-head .site-head__in{gap:18px}
     .site-head .site-head__nav{gap:14px; font-size:.88rem}
     .row{grid-template-columns:4.6em minmax(0,1fr); row-gap:0}
     .row .row__t{white-space:normal; max-width:none}
