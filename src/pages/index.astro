@@ -37,11 +37,11 @@ const posts = (await getCollection('posts', (p) => !p.data.draft))
         <p class="empty">첫 글을 준비하고 있습니다.</p>
       ) : (
         <>
-          <ul class="list">{posts.slice(0, 10).map((p) => <PostItem p={p} />)}</ul>
-          {posts.length > 10 && (
+          <ul class="list">{posts.slice(0, 3).map((p) => <PostItem p={p} />)}</ul>
+          {posts.length > 3 && (
             <details class="more">
-              <summary>이전 글 보기 ({posts.length - 10}개)</summary>
-              <ul class="list">{posts.slice(10).map((p) => <PostItem p={p} />)}</ul>
+              <summary>이전 글 보기 ({posts.length - 3}개)</summary>
+              <ul class="list">{posts.slice(3).map((p) => <PostItem p={p} />)}</ul>
             </details>
           )}
         </>
@@ -65,9 +65,9 @@ const posts = (await getCollection('posts', (p) => !p.data.draft))
 </SiteLayout>
 
 <style is:global>
-  .hero{padding-block:40px 24px; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:24px; align-items:center}
-  .hero .hero__h{font-size:clamp(2.2rem,4.6vw,3.6rem); word-break:keep-all; font-weight:700; letter-spacing:-.035em; line-height:1.18; margin-bottom:24px}
-  .hero .hero__p{font-size:1.15rem; color:var(--ink2); max-width:22em; word-break:keep-all; text-wrap:pretty}
+  .hero{padding-block:28px 16px; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:24px; align-items:center}
+  .hero .hero__h{font-size:clamp(1.5rem,2.8vw,2.1rem); word-break:keep-all; font-weight:700; letter-spacing:-.03em; line-height:1.25; margin-bottom:10px}
+  .hero .hero__p{font-size:.98rem; line-height:1.65; color:var(--ink2); max-width:34em; word-break:keep-all; text-wrap:pretty}
 
   .rail{position:relative; margin-top:18px}
   .rail__track{display:flex; gap:28px; overflow-x:auto; scroll-snap-type:x mandatory; scroll-behavior:smooth; scrollbar-width:none; padding-bottom:10px}
@@ -91,6 +91,7 @@ const posts = (await getCollection('posts', (p) => !p.data.draft))
   .contact__lead{word-break:keep-all}
   .contact__lead a{color:var(--ink); text-decoration:none}
 
+  .hero .mascot{width:120px}
   @media (max-width:860px){
     .hero{padding-top:20px; grid-template-columns:1fr}
     .hero .mascot{order:-1; justify-self:start; width:140px}
