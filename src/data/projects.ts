@@ -9,7 +9,7 @@ export interface Project {
   summary: string;
   tags: string[];
   href: string;
-  status: '진행 중' | '완료';
+  status: '진행 중' | '완료' | '목차 공개' | '준비 중';
   progress?: { done: number; total: number };
   year: number;
   /** true면 카드를 눌렀을 때 새 창(탭)으로 연다 */
@@ -59,6 +59,20 @@ export const projects: Project[] = [
     status: '완료',
     progress: { done: 5, total: 5 },
     year: 2026,
+  },
+  {
+    slug: 'stock-beginner',
+    section: 'portfolio',
+    category: '경제·뉴스',
+    title: '주린이 경제공부',
+    kind: '교육 커리큘럼',
+    summary:
+      '주식을 막 시작한 사람이 경제 뉴스와 기업 실적을 스스로 읽을 수 있도록, 돈의 흐름·금리·환율부터 재무제표와 투자 습관까지 차근차근 공부하는 강좌. 현재 준비 중입니다.',
+    tags: ['주식 입문', '경제 기초', '재무제표', '투자 습관'],
+    href: '/portfolio/stock-beginner/',
+    status: '준비 중',
+    year: 2026,
+    newWindow: true,
   },
   {
     slug: 'press',

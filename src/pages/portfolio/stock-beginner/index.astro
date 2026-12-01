@@ -1,0 +1,15 @@
+---
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+const TITLE = '주린이 경제공부 · 앵두아빠의 AI공부방';
+const DESC = '주식을 막 시작한 사람이 뉴스와 실적을 읽을 수 있도록 경제 기초부터 차근차근 공부하는 강좌입니다.';
+---
+<SiteLayout title={TITLE} description={DESC} path="/portfolio/stock-beginner/" active="portfolio">
+  <h1 class="sb-h">주린이 경제공부</h1>
+  <p class="sb-p">주식을 막 시작한 사람이 경제 뉴스와 기업 실적을 스스로 읽을 수 있도록, 돈의 흐름부터 차근차근 공부하는 강좌입니다.</p>
+  <p class="sb-p sb-wait">강좌를 준비하고 있습니다. 목차를 정한 뒤 한 편씩 올리겠습니다.</p>
+</SiteLayout>
+<style>
+  .sb-h{font-size:clamp(1.6rem,3vw,2.2rem); font-weight:700; letter-spacing:-.03em; margin:28px 0 12px}
+  .sb-p{color:var(--ink2); max-width:36em; word-break:keep-all; margin-bottom:10px}
+  .sb-wait{color:var(--ink3); padding-bottom:80px}
+</style>
