@@ -1,0 +1,327 @@
+---
+// 강의용 동적 프레젠테이션: 회차 원고(md)를 그대로 쓰고 브라우저에서 소제목·그림·표 단위로 나눈 뒤 모션을 입힌다.
+// 원고와 기존 회차 페이지([n].astro)는 건드리지 않는다.
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('stockBeginner')).sort((a, b) => a.data.n - b.data.n);
+  return all.map((e, i) => ({ params: { n: String(e.data.n) }, props: { e, prev: all[i - 1], next: all[i + 1] } }));
+}
+const { e, prev, next } = Astro.props;
+const { Content } = await render(e);
+---
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{e.data.n}회. {e.data.title} · 강의 슬라이드</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div id="prog"><i></i></div>
+  <div id="src" hidden><Content /></div>
+  <main id="deck">
+    <section class="cover">
+      <p class="part">주린이 경제공부 · {e.data.part}</p>
+      <h1><span>{e.data.n}회</span>{e.data.title}</h1>
+      <p class="hint">→ · 스페이스 · 클릭: 다음 &nbsp;|&nbsp; ←: 이전 &nbsp;|&nbsp; F: 전체화면</p>
+    </section>
+  </main>
+  <div id="end" hidden>
+    <section class="cover">
+      <p class="part">{e.data.n}회 끝</p>
+      <h1>{next ? <><span>다음 시간</span>{next.data.n}회. {next.data.title}</> : '강좌를 마칩니다'}</h1>
+      <p class="hint">교육 자료입니다. 특정 종목·상품의 매매를 권하지 않으며, 예시 수익률은 가정입니다.</p>
+    </section>
+  </div>
+  <nav id="bar">
+    {prev ? <a href={`/portfolio/stock-beginner/${prev.data.n}/slides/`} title="이전 회차">‹ {prev.data.n}회</a> : <span></span>}
+    <button id="prevB" aria-label="이전 슬라이드">◀</button>
+    <span id="pg"></span>
+    <button id="nextB" aria-label="다음 슬라이드">▶</button>
+    <button id="fsB" aria-label="전체화면">⛶</button>
+    {next ? <a href={`/portfolio/stock-beginner/${next.data.n}/slides/`} title="다음 회차">{next.data.n}회 ›</a> : <span></span>}
+  </nav>
+  <script>
+    const deck = document.getElementById('deck')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ---------- 1. 원고를 슬라이드로 나누기 ---------- */
+    const srcBox = document.getElementById('src')!;
+    // 원고에서 마크다운이 굵게 처리하지 못한 **…**(괄호 뒤 한글 등)를 슬라이드에서만 굵게 보여준다
+    srcBox.querySelectorAll('p,li,td,blockquote').forEach(el => {
+      if (el.innerHTML.includes('**')) el.innerHTML = el.innerHTML.replace(/\*\*([^*<]+?)\*\*/g, '<strong>$1</strong>');
+    });
+    const src = [...srcBox.children] as HTMLElement[];
+    // 굵은 글씨만 있는 문단 = 소제목 (회차 페이지 CSS와 같은 기준)
+    const isHead = (el: Element) => el.tagName === 'P' && el.children.length === 1 &&
+      el.firstElementChild!.tagName === 'STRONG' && el.textContent!.trim() === el.firstElementChild!.textContent!.trim();
+    const isFig = (el: Element) => el.tagName === 'TABLE' || !!el.querySelector('img') || el.matches('.books,.people,figure');
+    let cur!: HTMLElement, weight = 0, head: HTMLElement | null = null, headOnce = false;
+    const open = () => {
+      if (cur && cur.children.length) deck.append(cur);
+      cur = document.createElement('section'); weight = 0;
+    };
+    const addHead = () => { if (head) { const h = head.cloneNode(true) as HTMLElement; h.className = 'h cont'; cur.append(h); } };
+    open();
+    for (const el of src) {
+      if (isHead(el)) {
+        open(); head = el; el.className = 'h'; cur.append(el);
+        headOnce = /배울 것/.test(el.textContent!); // 학습 목표 상자는 다음 슬라이드로 제목을 끌고 가지 않는다
+        continue;
+      }
+      if (isFig(el)) {
+        // 그림 바로 앞의 짧은 안내 문장은 그림과 같은 슬라이드로 옮긴다
+        const last = cur.lastElementChild as HTMLElement | null;
+        let lead: HTMLElement | null = null, moveHead = false;
+        if (last && last.tagName === 'P' && !last.classList.contains('h') && last.textContent!.length <= 110) {
+          lead = last; last.remove();
+          moveHead = cur.children.length === 1 && cur.firstElementChild!.classList.contains('h') && !cur.firstElementChild!.classList.contains('cont');
+        }
+        const h = moveHead ? cur.firstElementChild as HTMLElement : null;
+        if (h) h.remove();
+        open();
+        if (h) cur.append(h); else addHead();
+        cur.classList.add('fig');
+        if (lead) { lead.classList.add('lead'); cur.append(lead); }
+        cur.append(el); open(); addHead(); continue;
+      }
+      const w = 1 + Math.floor(el.textContent!.length / 70); // 대략 줄 수
+      if (weight + w > 8 && weight > 0) { open(); addHead(); }
+      cur.append(el); weight += w;
+      if (headOnce) { head = null; headOnce = false; }
+    }
+    open();
+    deck.querySelectorAll('section').forEach(s => { if (s.children.length === 1 && s.firstElementChild!.classList.contains('cont')) s.remove(); });
+    deck.append(document.querySelector('#end section')!);
+    const slides = [...deck.children] as HTMLElement[];
+
+    /* ---------- 2. 그림(SVG)을 인라인으로 바꿔 모션을 줄 수 있게 ---------- */
+    // 긴 표·글은 화면에 들어올 때까지 글자를 줄인다 (최소 12px, 그래도 넘치면 스크롤)
+    function fit(s: HTMLElement) {
+      s.style.fontSize = '';
+      for (let fz = parseFloat(getComputedStyle(s).fontSize); s.scrollHeight > s.clientHeight + 2 && fz > 12; ) { fz *= .93; s.style.fontSize = fz + 'px'; }
+    }
+    let uid = 0;
+    const inline = async (img: HTMLImageElement) => {
+      try {
+        const res = await fetch(img.src); if (!res.ok) return;
+        const p = 's' + (uid++) + '_';
+        // 여러 SVG가 한 문서에 들어오므로 id 충돌을 막는다
+        const txt = (await res.text()).replace(/id="([^"]+)"/g, `id="${p}$1"`).replace(/url\(#([^)]+)\)/g, `url(#${p}$1)`).replace(/href="#([^"]+)"/g, `href="#${p}$1"`);
+        const svg = new DOMParser().parseFromString(txt, 'image/svg+xml').documentElement as unknown as SVGSVGElement;
+        if (svg.nodeName !== 'svg') return;
+        svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', img.alt || '');
+        svg.classList.add('chart'); svg.removeAttribute('width'); svg.removeAttribute('height');
+        img.replaceWith(svg);
+        const s = svg.closest('section') as HTMLElement | null; if (s?.classList.contains('on')) { fit(s); play(s); }
+      } catch { /* 실패하면 그림을 그대로 둔다 */ }
+    };
+    deck.querySelectorAll<HTMLImageElement>('img[src$=".svg"]').forEach(inline);
+
+    /* ---------- 3. 모션 ---------- */
+    const ease = 'cubic-bezier(.2,.8,.2,1)';
+    // 숫자 하나만 있는 글자(1,967만 · 29.5배 · 9.5%)를 0부터 세어 올린다. 연도·회차는 제외
+    const NUM = /(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?/g;
+    const orig = new WeakMap<Element, string>(), run = new WeakMap<Element, number>();
+    const countUp = (node: Element, delay: number) => {
+      if (node.children.length) return; // 굵은 글씨 등 안쪽 태그가 있으면 건드리지 않는다
+      if (!orig.has(node)) orig.set(node, node.textContent!);
+      const t = orig.get(node)!, id = (run.get(node) || 0) + 1; run.set(node, id);
+      node.textContent = t;
+      const m = [...t.matchAll(NUM)];
+      if (m.length !== 1) return;
+      const raw = m[0][0], after = t.slice(m[0].index! + raw.length);
+      const val = parseFloat(raw.replace(/,/g, ''));
+      if (!(val >= 10 || m[0][2]) || /^\s*(년|회|월|일|세|살|부)/.test(after) || (/^\d{4}$/.test(raw) && val > 1900 && val < 2200)) return;
+      const dec = m[0][2] ? m[0][2].length - 1 : 0, comma = raw.includes(',');
+      const pre = t.slice(0, m[0].index), dur = 1100, t0 = performance.now() + delay;
+      const fmt = (v: number) => { const s = v.toFixed(dec); return comma ? Number(s).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : s; };
+      const tick = (now: number) => {
+        if (run.get(node) !== id) return; // 슬라이드를 다시 열면 이전 카운트는 멈춘다
+        const k = Math.min(Math.max((now - t0) / dur, 0), 1), e = 1 - Math.pow(1 - k, 3);
+        node.textContent = pre + fmt(val * e) + after;
+        if (k < 1) requestAnimationFrame(tick); else node.textContent = t;
+      };
+      requestAnimationFrame(tick);
+    };
+    const animSvg = (svg: SVGSVGElement) => {
+      const vb = svg.viewBox.baseVal, W = vb.width || 600, H = vb.height || 400;
+      const els = [...svg.querySelectorAll('rect,path,polyline,polygon,line,circle,ellipse,text')] as SVGGraphicsElement[];
+      for (const el of els) {
+        if (el.closest('defs,marker')) continue;
+        let b: DOMRect; try { b = el.getBBox(); } catch { continue; }
+        const title = b.y < H * 0.13 && el.tagName === 'text';
+        const d = title ? 0 : 250 + (b.x / W) * 1300 + (b.y / H) * 250; // 왼쪽→오른쪽으로 쓸어가듯
+        const st = getComputedStyle(el), tag = el.tagName;
+        if (tag === 'rect' && b.width * b.height > W * H * 0.5) continue; // 배경
+        if (tag === 'rect' && parseFloat(st.opacity) > .3) {
+          el.style.transformBox = 'fill-box';
+          const tall = b.height >= b.width;
+          el.style.transformOrigin = tall ? '50% 100%' : '0 50%';
+          el.animate([{ transform: tall ? 'scaleY(0)' : 'scaleX(0)' }, { transform: 'none' }], { duration: 900, delay: d, easing: ease, fill: 'backwards' });
+          continue;
+        }
+        const stroked = st.stroke !== 'none' && (st.fill === 'none' || tag === 'line' || tag === 'polyline');
+        if (stroked && 'getTotalLength' in el) {
+          let L = 0; try { L = (el as SVGGeometryElement).getTotalLength(); } catch {}
+          if (L > 0) {
+            const long = L > W * 0.6; // 긴 선(추세선)은 천천히 그린다
+            el.animate([{ strokeDasharray: `${L} ${L}`, strokeDashoffset: L }, { strokeDasharray: `${L} ${L}`, strokeDashoffset: 0 }],
+              { duration: long ? 2200 : 700, delay: long ? 300 : d, easing: long ? 'ease-in-out' : ease, fill: 'backwards' });
+            continue;
+          }
+        }
+        el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: st.opacity, transform: 'none' }], { duration: 600, delay: d + (tag === 'text' ? 250 : 0), easing: ease, fill: 'backwards' });
+        if (tag === 'text') countUp(el, d + 250);
+      }
+    };
+    const play = (s: HTMLElement) => {
+      if (reduce) return;
+      s.getAnimations({ subtree: true }).forEach(a => a.cancel());
+      let i = 0;
+      for (const el of [...s.children] as HTMLElement[]) {
+        const base = i * 140;
+        el.animate([{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: base, easing: ease, fill: 'backwards' });
+        el.querySelectorAll(':scope > li').forEach((li, j) =>
+          li.animate([{ opacity: 0, transform: 'translateX(-18px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: base + 200 + j * 160, easing: ease, fill: 'backwards' }));
+        if (el.tagName === 'TABLE') el.querySelectorAll('tbody tr').forEach((tr, j) => {
+          tr.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: base + 250 + j * 110, easing: ease, fill: 'backwards' });
+          tr.querySelectorAll('td').forEach(td => countUp(td, base + 250 + j * 110));
+        });
+        el.querySelectorAll('.books li, .people figure').forEach((c, j) =>
+          c.animate([{ opacity: 0, transform: 'translateY(26px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 650, delay: base + 150 + j * 120, easing: ease, fill: 'backwards' }));
+        el.querySelectorAll('strong').forEach((b, j) =>
+          b.animate([{ backgroundSize: '0% 38%' }, { backgroundSize: '100% 38%' }], { duration: 700, delay: base + 500 + j * 200, easing: ease, fill: 'backwards' }));
+        el.querySelectorAll('svg.chart').forEach(svg => animSvg(svg as SVGSVGElement));
+        i++;
+      }
+    };
+
+    /* ---------- 4. 표지 배경: 복리 곡선이 그려지는 모션 그래픽 ---------- */
+    const cv = document.getElementById('bg') as HTMLCanvasElement, cx = cv.getContext('2d')!;
+    let bgT0 = 0, bgOn = false;
+    const dots = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 2 + .6, v: Math.random() * .00025 + .00008 }));
+    const drawBg = (now: number) => {
+      if (!bgOn) return;
+      const w = cv.width = innerWidth * devicePixelRatio, h = cv.height = innerHeight * devicePixelRatio;
+      const k = reduce ? 1 : Math.min((now - bgT0) / 2600, 1), e = 1 - Math.pow(1 - k, 3);
+      cx.clearRect(0, 0, w, h);
+      cx.strokeStyle = 'rgba(255,255,255,.05)'; cx.lineWidth = 1;
+      for (let x = 0; x < w; x += w / 16) { cx.beginPath(); cx.moveTo(x, 0); cx.lineTo(x, h); cx.stroke(); }
+      for (let y = 0; y < h; y += h / 9) { cx.beginPath(); cx.moveTo(0, y); cx.lineTo(w, y); cx.stroke(); }
+      for (const d of dots) { d.y -= reduce ? 0 : d.v; if (d.y < 0) d.y = 1; cx.fillStyle = 'rgba(245,185,66,.35)'; cx.beginPath(); cx.arc(d.x * w, d.y * h, d.r * devicePixelRatio, 0, 7); cx.fill(); }
+      // 연 7% 복리 50년(1→29.5배) 곡선, 막대는 10년마다
+      const N = 50, end = Math.floor(N * e), X = (i: number) => w * .06 + (w * .88) * i / N, Y = (i: number) => h * .9 - (h * .62) * (Math.pow(1.07, i) - 1) / (Math.pow(1.07, N) - 1);
+      for (let i = 0; i <= end; i += 10) {
+        const bh = h * .9 - Y(i);
+        cx.fillStyle = 'rgba(74,222,128,.10)'; cx.fillRect(X(i) - w * .018, Y(i), w * .036, bh);
+      }
+      const g = cx.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(96,165,250,.0)'); g.addColorStop(.4, 'rgba(96,165,250,.6)'); g.addColorStop(1, 'rgba(245,185,66,.95)');
+      cx.strokeStyle = g; cx.lineWidth = 4 * devicePixelRatio; cx.lineJoin = 'round'; cx.shadowColor = 'rgba(245,185,66,.6)'; cx.shadowBlur = 18 * devicePixelRatio;
+      cx.beginPath(); for (let i = 0; i <= N * e; i += .5) { i === 0 ? cx.moveTo(X(i), Y(i)) : cx.lineTo(X(i), Y(i)); } cx.stroke();
+      cx.shadowBlur = 0;
+      const ti = N * e; cx.fillStyle = '#f5b942'; cx.beginPath(); cx.arc(X(ti), Y(ti), 6 * devicePixelRatio, 0, 7); cx.fill();
+      requestAnimationFrame(drawBg);
+    };
+
+    /* ---------- 5. 넘기기 ---------- */
+    const pg = document.getElementById('pg')!, bar = document.querySelector('#prog i') as HTMLElement;
+    let i = Math.min(Math.max(parseInt(location.hash.slice(1)) - 1 || 0, 0), slides.length - 1);
+    const show = (k: number) => {
+      k = Math.min(Math.max(k, 0), slides.length - 1);
+      const dir = k >= i ? 1 : -1; i = k;
+      slides.forEach((s, j) => s.classList.toggle('on', j === i));
+      const s = slides[i]; s.scrollTop = 0;
+      fit(s);
+      if (!reduce) s.animate([{ opacity: 0, transform: `translateX(${dir * 40}px)` }, { opacity: 1, transform: 'none' }], { duration: 500, easing: ease });
+      play(s);
+      const cover = s.classList.contains('cover');
+      if (cover && !bgOn) { bgOn = true; bgT0 = performance.now(); requestAnimationFrame(drawBg); }
+      if (!cover) bgOn = false;
+      cv.classList.toggle('on', cover);
+      pg.textContent = `${i + 1} / ${slides.length}`;
+      bar.style.width = (slides.length > 1 ? i / (slides.length - 1) * 100 : 100) + '%';
+      history.replaceState(null, '', '#' + (i + 1));
+    };
+    const fs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    addEventListener('keydown', ev => {
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      const k = ev.key;
+      if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { ev.preventDefault(); show(i + 1); }
+      else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { ev.preventDefault(); show(i - 1); }
+      else if (k === 'Home') show(0);
+      else if (k === 'End') show(slides.length - 1);
+      else if (k === 'f' || k === 'F') fs();
+    });
+    deck.addEventListener('click', ev => {
+      if ((ev.target as HTMLElement).closest('a')) return;
+      show(ev.clientX > innerWidth / 3 ? i + 1 : i - 1); // 화면 왼쪽 1/3 클릭은 이전
+    });
+    document.getElementById('prevB')!.onclick = () => show(i - 1);
+    document.getElementById('nextB')!.onclick = () => show(i + 1);
+    document.getElementById('fsB')!.onclick = fs;
+    show(i);
+  </script>
+  <style is:global>
+    :root{--bg:#0d1220; --bg2:#151c2e; --ink:#eef1f7; --ink2:#b8c0d2; --ink3:#7d879c; --rule:#2a3348; --accent:#f5b942; --green:#4ade80; --blue:#60a5fa}
+    *{box-sizing:border-box}
+    html,body{margin:0; height:100%; color:var(--ink); font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif; overflow:hidden;
+      background:radial-gradient(1200px 700px at 85% -10%, #1d2a4a 0%, transparent 60%), radial-gradient(900px 600px at -10% 110%, #1a2f2a 0%, transparent 55%), var(--bg)}
+    #bg{position:fixed; inset:0; width:100%; height:100%; opacity:0; transition:opacity .6s; pointer-events:none}
+    #bg.on{opacity:1}
+    #prog{position:fixed; top:0; left:0; right:0; height:4px; background:rgba(255,255,255,.06); z-index:3}
+    #prog i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--blue),var(--green),var(--accent)); transition:width .5s cubic-bezier(.2,.8,.2,1)}
+    #deck{position:relative; height:100%}
+    #deck section{display:none; position:absolute; inset:4px 0 56px; overflow:auto; padding:6vh 8vw; font-size:clamp(20px,2.3vw,36px); line-height:1.65; word-break:keep-all; flex-direction:column; justify-content:center}
+    #deck section.on{display:flex}
+    #deck section > *{max-width:1400px; width:100%; margin-left:auto; margin-right:auto}
+    #deck p{margin:0 0 .7em} #deck ul,#deck ol{margin:0 0 .7em; padding-left:1.3em} #deck li{margin:.25em 0}
+    #deck li::marker{color:var(--accent)}
+    #deck a{color:var(--blue)}
+    #deck strong{color:var(--accent); background:linear-gradient(rgba(245,185,66,.22),rgba(245,185,66,.22)) no-repeat 0 92%/100% 38%; padding:0 .08em}
+    #deck .h{font-size:1.35em; font-weight:800; letter-spacing:-.025em; line-height:1.3; margin-bottom:.9em; padding-bottom:.4em; position:relative}
+    #deck .h::after{content:''; position:absolute; left:0; bottom:0; width:3.2em; height:4px; border-radius:2px; background:linear-gradient(90deg,var(--accent),var(--green))}
+    #deck .h strong{color:var(--ink); background:none; padding:0}
+    #deck .cont{font-size:.9em; color:var(--ink3)} #deck .cont strong{color:var(--ink3)}
+    #deck .cont::after{background:var(--rule)}
+    #deck blockquote{margin:0 0 .7em; padding:.4em 1em; border-left:4px solid var(--accent); background:rgba(255,255,255,.04); border-radius:0 10px 10px 0; color:var(--ink2)}
+    #deck .fig{font-size:clamp(16px,1.6vw,28px)}
+    #deck .fig .h{font-size:1.5em}
+    #deck .fig .lead{font-size:1.25em; color:var(--ink2)}
+    #deck svg.chart,#deck .fig p > img{display:block; width:auto; max-width:100%; max-height:66vh; margin:0 auto; background:#fff; border-radius:16px; box-shadow:0 24px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.08)}
+    #deck svg.chart{width:100%}
+    #deck .fig p{margin:0 auto .5em}
+    #deck table{border-collapse:separate; border-spacing:0; margin:0 auto; width:auto; background:var(--bg2); border-radius:14px; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,.35)}
+    #deck th,#deck td{border-bottom:1px solid var(--rule); padding:.55em 1.1em; text-align:left; vertical-align:top}
+    #deck th{background:rgba(245,185,66,.12); color:var(--accent); white-space:nowrap; font-weight:700}
+    #deck td{font-variant-numeric:tabular-nums}
+    #deck .fig table{font-size:1.35em}
+    #deck tr:last-child td{border-bottom:0}
+    #deck .books{list-style:none; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:26px}
+    #deck .books a{display:flex; flex-direction:column; gap:6px; color:var(--ink); text-decoration:none; line-height:1.4}
+    #deck .books img{width:100%; aspect-ratio:3/4.3; object-fit:cover; border-radius:6px; margin:0; box-shadow:0 14px 30px rgba(0,0,0,.5)}
+    #deck .books span,#deck .books__src{color:var(--ink3); font-size:.8em}
+    #deck .people{display:grid; grid-template-columns:repeat(3,1fr); gap:26px}
+    #deck .people figure{margin:0} #deck .people img{width:100%; max-height:50vh; aspect-ratio:4/5; object-fit:cover; object-position:top; margin:0 0 8px; border-radius:12px}
+    #deck .people figcaption{display:flex; flex-direction:column; font-size:.85em; line-height:1.4}
+    #deck .people figcaption span{color:var(--ink2)} #deck .people figcaption small{color:var(--ink3); font-size:.7em}
+    #deck .cover{text-align:left; justify-content:center}
+    #deck .cover .part{color:var(--ink3); font-size:.7em; letter-spacing:.04em}
+    #deck .cover h1{font-size:2.5em; line-height:1.25; letter-spacing:-.035em; margin:.25em 0 .7em; font-weight:800; text-shadow:0 4px 30px rgba(0,0,0,.6)}
+    #deck .cover h1 span{display:block; font-size:.42em; font-weight:700; color:var(--accent); margin-bottom:.3em}
+    #deck .cover .hint{color:var(--ink3); font-size:.5em}
+    #bar{position:fixed; left:0; right:0; bottom:0; height:56px; display:flex; align-items:center; justify-content:center; gap:14px; font-size:15px; color:var(--ink3); border-top:1px solid var(--rule); background:rgba(13,18,32,.85); backdrop-filter:blur(8px); z-index:3}
+    #bar a{color:var(--ink3); text-decoration:none; min-width:60px} #bar a:hover{color:var(--accent)}
+    #bar button{font:inherit; background:rgba(255,255,255,.04); border:1px solid var(--rule); color:var(--ink2); border-radius:8px; padding:6px 12px; cursor:pointer}
+    #bar button:hover{border-color:var(--accent); color:var(--accent)}
+    #pg{min-width:70px; text-align:center; font-variant-numeric:tabular-nums}
+    :fullscreen #bar{opacity:0; transition:opacity .2s} :fullscreen #bar:hover{opacity:1}
+    @media (max-width:600px){#deck section{padding:4vh 16px} #deck .people{grid-template-columns:1fr 1fr}}
+  </style>
+</body>
+</html>
