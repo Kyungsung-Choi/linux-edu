@@ -42,6 +42,12 @@ const TITLE = `${e.data.n}회. ${e.data.title} · 주린이 경제공부`;
   .sbl__body .books a:hover b{color:var(--accent)}
   .sbl__body .books span{color:var(--ink3); font-size:.8rem}
   .sbl__body .books__src{font-size:.78rem; color:var(--ink3)}
+  .sbl__body .people{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:14px 0 20px}
+  .sbl__body .people figure{margin:0}
+  .sbl__body .people img{margin:0 0 8px; aspect-ratio:4/5; object-fit:cover; object-position:top; border-radius:10px}
+  .sbl__body .people figcaption{display:flex; flex-direction:column; gap:2px; font-size:.88rem; line-height:1.45}
+  .sbl__body .people figcaption span{color:var(--ink2); font-size:.82rem}
+  .sbl__body .people figcaption small{color:var(--ink3); font-size:.72rem}
   .sbl__nav{display:flex; justify-content:space-between; gap:16px; margin-top:44px; padding-top:18px; border-top:1px solid var(--rule); font-size:.92rem}
   .sbl__nav a{color:var(--ink); text-decoration:none} .sbl__nav a:hover{color:var(--accent)} .sbl__nav .r{text-align:right; margin-left:auto}
   .sbl__note{margin-top:26px; font-size:.8rem; color:var(--ink3)}
