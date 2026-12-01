@@ -232,7 +232,12 @@ const { Content } = await render(e);
     /* ---------- 5. 넘기기 ---------- */
     const pg = document.getElementById('pg')!, bar = document.querySelector('#prog i') as HTMLElement;
     let i = Math.min(Math.max(parseInt(location.hash.slice(1)) - 1 || 0, 0), slides.length - 1);
+    const nextUrl = document.querySelector<HTMLAnchorElement>('#bar a[title="다음 회차"]')?.href;
+    const prevUrl = document.querySelector<HTMLAnchorElement>('#bar a[title="이전 회차"]')?.href;
     const show = (k: number) => {
+      // 마지막 장에서 다음 → 다음 회차, 첫 장에서 이전 → 이전 회차 마지막 장
+      if (k >= slides.length && nextUrl) { location.href = nextUrl; return; }
+      if (k < 0 && prevUrl) { location.href = prevUrl + '#999'; return; }
       k = Math.min(Math.max(k, 0), slides.length - 1);
       const dir = k >= i ? 1 : -1; i = k;
       slides.forEach((s, j) => s.classList.toggle('on', j === i));
