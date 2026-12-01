@@ -50,7 +50,9 @@ const { Content } = await render(e);
     const deck = document.getElementById('deck')!;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    /* ---------- 1. 원고를 슬라이드로 나누기 ---------- */
+    /* ---------- 1. 원고를 슬라이드로 나누기 (회차를 바꿀 때마다 다시 실행) ---------- */
+    let slides: HTMLElement[] = [], nextUrl: string | undefined, prevUrl: string | undefined;
+    function build() {
     const srcBox = document.getElementById('src')!;
     // 원고에서 마크다운이 굵게 처리하지 못한 **…**(괄호 뒤 한글 등)를 슬라이드에서만 굵게 보여준다
     srcBox.querySelectorAll('p,li,td,blockquote').forEach(el => {
@@ -99,7 +101,11 @@ const { Content } = await render(e);
     open();
     deck.querySelectorAll('section').forEach(s => { if (s.children.length === 1 && s.firstElementChild!.classList.contains('cont')) s.remove(); });
     deck.append(document.querySelector('#end section')!);
-    const slides = [...deck.children] as HTMLElement[];
+    slides = [...deck.children] as HTMLElement[];
+    deck.querySelectorAll<HTMLImageElement>('img[src$=".svg"]').forEach(inline);
+    nextUrl = document.querySelector<HTMLAnchorElement>('#bar a[title="다음 회차"]')?.href;
+    prevUrl = document.querySelector<HTMLAnchorElement>('#bar a[title="이전 회차"]')?.href;
+    }
 
     /* ---------- 2. 그림(SVG)을 인라인으로 바꿔 모션을 줄 수 있게 ---------- */
     // 긴 표·글은 화면에 들어올 때까지 글자를 줄인다 (최소 12px, 그래도 넘치면 스크롤)
@@ -122,7 +128,6 @@ const { Content } = await render(e);
         const s = svg.closest('section') as HTMLElement | null; if (s?.classList.contains('on')) { fit(s); play(s); }
       } catch { /* 실패하면 그림을 그대로 둔다 */ }
     };
-    deck.querySelectorAll<HTMLImageElement>('img[src$=".svg"]').forEach(inline);
 
     /* ---------- 3. 모션 ---------- */
     const ease = 'cubic-bezier(.2,.8,.2,1)';
@@ -231,16 +236,34 @@ const { Content } = await render(e);
     };
 
     /* ---------- 5. 넘기기 ---------- */
-    const pg = document.getElementById('pg')!, bar = document.querySelector('#prog i') as HTMLElement;
+    const bar = document.querySelector('#prog i') as HTMLElement;
+    build();
     let i = Math.min(Math.max(parseInt(location.hash.slice(1)) - 1 || 0, 0), slides.length - 1);
-    const nextUrl = document.querySelector<HTMLAnchorElement>('#bar a[title="다음 회차"]')?.href;
-    const prevUrl = document.querySelector<HTMLAnchorElement>('#bar a[title="이전 회차"]')?.href;
-    const show = (k: number) => {
+    // 다른 회차로 갈 때 페이지를 새로 열지 않고 내용만 바꿔 끼운다 (새로 열면 브라우저가 전체화면을 끈다)
+    let busy = false;
+    async function go(url: string, toEnd = false, push = true) {
+      if (busy) return; busy = true;
+      try {
+        const res = await fetch(url.split('#')[0]); if (!res.ok) throw 0;
+        const d = new DOMParser().parseFromString(await res.text(), 'text/html');
+        for (const id of ['src', 'end', 'bar']) document.getElementById(id)!.innerHTML = d.getElementById(id)!.innerHTML;
+        deck.innerHTML = d.getElementById('deck')!.innerHTML;
+        document.title = d.title;
+        build();
+        i = toEnd ? slides.length - 1 : 0;
+        const u = url.split('#')[0] + '#' + (i + 1);
+        push ? history.pushState(null, '', u) : history.replaceState(null, '', u);
+        show(i, true);
+      } catch { location.href = url; } // 실패하면 그냥 이동
+      busy = false;
+    }
+    addEventListener('popstate', () => go(location.href, location.hash === '#999', false));
+    function show(k: number, fresh = false) {
       // 마지막 장에서 다음 → 다음 회차, 첫 장에서 이전 → 이전 회차 마지막 장
-      if (k >= slides.length && nextUrl) { location.href = nextUrl; return; }
-      if (k < 0 && prevUrl) { location.href = prevUrl + '#999'; return; }
+      if (k >= slides.length && nextUrl) { go(nextUrl); return; }
+      if (k < 0 && prevUrl) { go(prevUrl, true); return; }
       k = Math.min(Math.max(k, 0), slides.length - 1);
-      const dir = k >= i ? 1 : -1; i = k;
+      const dir = fresh || k >= i ? 1 : -1; i = k;
       slides.forEach((s, j) => s.classList.toggle('on', j === i));
       const s = slides[i]; s.scrollTop = 0;
       fit(s);
@@ -250,7 +273,7 @@ const { Content } = await render(e);
       if (cover && !bgOn) { bgOn = true; bgT0 = performance.now(); requestAnimationFrame(drawBg); }
       if (!cover) bgOn = false;
       cv.classList.toggle('on', cover);
-      pg.textContent = `${i + 1} / ${slides.length}`;
+      document.getElementById('pg')!.textContent = `${i + 1} / ${slides.length}`;
       bar.style.width = (slides.length > 1 ? i / (slides.length - 1) * 100 : 100) + '%';
       history.replaceState(null, '', '#' + (i + 1));
     };
@@ -268,9 +291,13 @@ const { Content } = await render(e);
       if ((ev.target as HTMLElement).closest('a')) return;
       show(i + 1); // 클릭은 어디든 다음 (이전은 ← 키·◀ 버튼)
     });
-    document.getElementById('prevB')!.onclick = () => show(i - 1);
-    document.getElementById('nextB')!.onclick = () => show(i + 1);
-    document.getElementById('fsB')!.onclick = fs;
+    // 아래 막대는 회차를 바꿀 때 새로 끼워지므로 이벤트를 막대 전체에 건다
+    document.getElementById('bar')!.addEventListener('click', ev => {
+      const t = ev.target as HTMLElement, a = t.closest('a');
+      if (a) { ev.preventDefault(); go(a.href, false); return; }
+      const b = t.closest('button')?.id;
+      if (b === 'prevB') show(i - 1); else if (b === 'nextB') show(i + 1); else if (b === 'fsB') fs();
+    });
     addEventListener('hashchange', () => show((parseInt(location.hash.slice(1)) || 1) - 1));
     show(i);
   </script>
