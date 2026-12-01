@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 330" font-family="Apple SD Gothic Neo,Noto Sans KR,Malgun Gothic,sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#444"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2E8B57"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C8432F"/></marker></defs>
+<rect width="720" height="330" fill="#FFFFFF"/>
+<!-- 왼쪽: 수입 > 지출 -->
+<rect x="10" y="10" width="345" height="310" rx="12" fill="#EEF7F1"/>
+<text x="182" y="40" text-anchor="middle" font-size="18" font-weight="700" fill="#1F6B43">수입 &gt; 지출 : 자산이 쌓인다</text>
+<rect x="34" y="66" width="90" height="56" rx="8" fill="#fff" stroke="#2E8B57" stroke-width="2"/><text x="79" y="100" text-anchor="middle" font-size="16" font-weight="700" fill="#222">수입</text>
+<rect x="34" y="236" width="90" height="56" rx="8" fill="#fff" stroke="#888" stroke-width="2"/><text x="79" y="270" text-anchor="middle" font-size="16" font-weight="700" fill="#222">지출</text>
+<rect x="210" y="150" width="120" height="70" rx="8" fill="#2E8B57"/><text x="270" y="181" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">자산</text><text x="270" y="203" text-anchor="middle" font-size="11.5" fill="#E6F4EC">주식·채권·예금·임대</text>
+<path d="M79 124 V232" stroke="#444" stroke-width="2.5" marker-end="url(#a)"/><text x="88" y="182" font-size="12" fill="#444">생활비</text>
+<path d="M126 100 C175 100 190 150 208 170" fill="none" stroke="#2E8B57" stroke-width="4" marker-end="url(#g)"/><text x="138" y="140" font-size="12.5" font-weight="700" fill="#1F6B43">남는 돈</text>
+<path d="M270 148 C270 80 190 74 128 84" fill="none" stroke="#2E8B57" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#g)"/><text x="206" y="66" font-size="12" fill="#1F6B43">자산이 벌어 주는 돈</text>
+<text x="182" y="306" text-anchor="middle" font-size="12" fill="#555">남는 돈으로 자산을 사면, 자산이 다시 수입을 늘린다</text>
+<!-- 오른쪽: 수입 ≤ 지출 -->
+<rect x="365" y="10" width="345" height="310" rx="12" fill="#FBEFEC"/>
+<text x="537" y="40" text-anchor="middle" font-size="18" font-weight="700" fill="#9E3424">수입 ≤ 지출 : 빚이 쌓인다</text>
+<rect x="389" y="66" width="90" height="56" rx="8" fill="#fff" stroke="#888" stroke-width="2"/><text x="434" y="100" text-anchor="middle" font-size="16" font-weight="700" fill="#222">수입</text>
+<rect x="389" y="236" width="90" height="56" rx="8" fill="#fff" stroke="#C8432F" stroke-width="2"/><text x="434" y="270" text-anchor="middle" font-size="16" font-weight="700" fill="#222">지출</text>
+<rect x="565" y="150" width="120" height="70" rx="8" fill="#C8432F"/><text x="625" y="181" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">부채</text><text x="625" y="203" text-anchor="middle" font-size="11.5" fill="#F8E1DC">카드값·대출·할부</text>
+<path d="M434 124 V232" stroke="#444" stroke-width="2.5" marker-end="url(#a)"/><text x="443" y="182" font-size="12" fill="#444">전부 생활비</text>
+<path d="M481 262 C530 262 560 240 575 222" fill="none" stroke="#C8432F" stroke-width="4" marker-end="url(#r)"/><text x="492" y="246" font-size="12.5" font-weight="700" fill="#9E3424">모자란 돈</text>
+<path d="M625 222 C625 300 540 300 483 284" fill="none" stroke="#C8432F" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#r)"/><text x="560" y="304" font-size="12" fill="#9E3424">이자가 지출을 더 늘린다</text>
+</svg>
