@@ -167,6 +167,12 @@ const { Content } = await render(e);
         const d = title ? 0 : 250 + (b.x / W) * 1300 + (b.y / H) * 250; // 왼쪽→오른쪽으로 쓸어가듯
         const st = getComputedStyle(el), tag = el.tagName;
         if (tag === 'rect' && b.width * b.height > W * H * 0.5) continue; // 배경
+        // 회전 등 transform이 걸린 요소는 모양을 건드리면 기준점이 틀어지므로 서서히 나타나게만 한다
+        if (el.hasAttribute('transform')) {
+          el.animate([{ opacity: 0 }, { opacity: st.opacity }], { duration: 700, delay: d, easing: ease, fill: 'backwards' });
+          if (tag === 'text') countUp(el, d);
+          continue;
+        }
         if (tag === 'rect' && parseFloat(st.opacity) > .3) {
           el.style.transformBox = 'fill-box';
           const tall = b.height >= b.width;
@@ -277,7 +283,7 @@ const { Content } = await render(e);
         for (const id of ['src', 'end', 'bar']) document.getElementById(id)!.innerHTML = d.getElementById(id)!.innerHTML;
         deck.innerHTML = d.getElementById('deck')!.innerHTML;
         document.title = d.title;
-        build();
+        build(); curPath = new URL(url, location.href).pathname;
         i = toEnd ? slides.length - 1 : 0;
         const u = url.split('#')[0] + '#' + (i + 1);
         push ? history.pushState(null, '', u) : history.replaceState(null, '', u);
@@ -285,7 +291,9 @@ const { Content } = await render(e);
       } catch { location.href = url; } // 실패하면 그냥 이동
       busy = false;
     }
-    addEventListener('popstate', () => go(location.href, location.hash === '#999', false));
+    // 쪽 번호(#)만 바뀐 경우는 hashchange가 처리하고, 회차 주소가 바뀐 경우만 내용을 다시 불러온다
+    let curPath = location.pathname;
+    addEventListener('popstate', () => { if (location.pathname !== curPath) go(location.href, location.hash === '#999', false); });
     function show(k: number, fresh = false) {
       // 마지막 장에서 다음 → 다음 회차, 첫 장에서 이전 → 이전 회차 마지막 장
       if (k >= slides.length && nextUrl) { go(nextUrl); return; }
