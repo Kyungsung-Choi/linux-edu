@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" font-family="Apple SD Gothic Neo,Noto Sans KR,sans-serif">
+<rect width="640" height="260" fill="#fff"/>
+<text x="20" y="30" font-size="17" font-weight="700" fill="#222">금리와 채권 값은 시소처럼 반대로 움직인다</text>
+<path d="M300 200 L340 200 L320 160 Z" fill="#7A5B2E"/>
+<line x1="120" y1="200" x2="520" y2="120" stroke="#333" stroke-width="8" stroke-linecap="round"/>
+<rect x="100" y="150" width="110" height="46" rx="8" fill="#C8432F" transform="rotate(-11 155 173)"/><text x="155" y="179" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" transform="rotate(-11 155 173)">금리 ↓</text>
+<rect x="430" y="72" width="120" height="46" rx="8" fill="#2E8B57" transform="rotate(-11 490 95)"/><text x="490" y="101" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" transform="rotate(-11 490 95)">채권 값 ↑</text>
+<text x="320" y="240" text-anchor="middle" font-size="12.5" fill="#555">금리가 오르면 반대로: 채권 값 ↓ (이미 산 채권의 이자가 새 채권보다 적어 보이기 때문)</text>
+</svg>
