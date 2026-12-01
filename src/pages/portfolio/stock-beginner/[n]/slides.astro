@@ -21,6 +21,8 @@ const { Content } = await render(e);
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 </head>
 <body>
+  <div id="photo" aria-hidden="true"><i></i><i></i></div>
+  <p id="credit"></p>
   <canvas id="bg" aria-hidden="true"></canvas>
   <div id="prog"><i></i></div>
   <div id="src" hidden><Content /></div>
@@ -235,6 +237,32 @@ const { Content } = await render(e);
       requestAnimationFrame(drawBg);
     };
 
+    /* ---------- 4-1. 배경 사진: 슬라이드 내용에 맞는 금융 사진을 옅게 깐다 ---------- */
+    const PH: Record<string, [string, RegExp]> = {
+      fomc:   ['연방공개시장위원회(FOMC) 회의, 2016년 · 미국 연방준비제도, 퍼블릭 도메인', /FOMC|연준|점도표|파월|워시|연방/],
+      krx:    ['한국거래소 서울사옥 · hyolee2, CC BY-SA 3.0', /코스피|코스닥|한국거래소|KODEX|TIGER|국내 (주식|ETF|상장)|한국형|한국 (시장|주식|기업|증시)|이채원|최준철|김민국|강방천|존 ?리|허남권|강대권|홍진채|VIP|삼성|메리츠|연금저축|IRP|ISA/],
+      nyse:   ['뉴욕증권거래소 · Jakub Hałun, CC BY 4.0', /S&P|나스닥|뉴욕|월가|미국 (주식|ETF)|버핏|그레이엄|멍거|버크셔|코카콜라|코스트코|린치|막스|피셔|템플턴/],
+      fed:    ['미국 연방준비제도 이클스 빌딩 · 미국 연방준비제도, 퍼블릭 도메인', /금리|중앙은행|한국은행|통화|물가|인플레|채권|환율|GDP|경기/],
+      floor:  ['뉴욕증권거래소 객장 · UKinUSA, CC BY-SA 2.0', /시장|거래|매매|투자자|미스터 마켓|변동|헤지|선물|옵션|공포|탐욕/],
+      ticker: ['시세 전광판 · Francisco Gonzalez, CC BY 2.0', /주가|주식|ETF|PER|PBR|ROE|배당|수익률|재무제표|이익/],
+    };
+    const keys = Object.keys(PH);
+    let phNow = '', phLayer = 0;
+    const pickPhoto = (s: HTMLElement) => {
+      const t = s.textContent || '';
+      for (const k of keys) if (PH[k][1].test(t)) return k;
+      const n = parseInt(location.pathname.match(/stock-beginner\/(\d+)/)?.[1] || '1');
+      return keys[n % keys.length]; // 맞는 말이 없으면 회차마다 다른 기본 사진
+    };
+    const setPhoto = (k: string) => {
+      if (k === phNow) return; phNow = k;
+      const L = document.querySelectorAll<HTMLElement>('#photo i');
+      phLayer ^= 1;
+      L[phLayer].style.backgroundImage = `url(/courses/stock-beginner/bg/${k}.jpg)`;
+      L[phLayer].classList.add('on'); L[phLayer ^ 1].classList.remove('on');
+      document.getElementById('credit')!.textContent = '사진: ' + PH[k][0] + ', Wikimedia Commons';
+    };
+
     /* ---------- 5. 넘기기 ---------- */
     const bar = document.querySelector('#prog i') as HTMLElement;
     build();
@@ -273,6 +301,9 @@ const { Content } = await render(e);
       if (cover && !bgOn) { bgOn = true; bgT0 = performance.now(); requestAnimationFrame(drawBg); }
       if (!cover) bgOn = false;
       cv.classList.toggle('on', cover);
+      document.body.classList.toggle('is-cover', cover);
+      // 첫 표지는 다음 장 내용에 맞추고, 끝 표지는 직전 사진을 그대로 둔다
+      if (!(cover && i > 0)) setPhoto(pickPhoto(i === 0 ? (slides[1] ?? s) : s));
       document.getElementById('pg')!.textContent = `${i + 1} / ${slides.length}`;
       bar.style.width = (slides.length > 1 ? i / (slides.length - 1) * 100 : 100) + '%';
       history.replaceState(null, '', '#' + (i + 1));
@@ -306,6 +337,13 @@ const { Content } = await render(e);
     *{box-sizing:border-box}
     html,body{margin:0; height:100%; color:var(--ink); font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif; overflow:hidden;
       background:radial-gradient(1200px 700px at 85% -10%, #1d2a4a 0%, transparent 60%), radial-gradient(900px 600px at -10% 110%, #1a2f2a 0%, transparent 55%), var(--bg)}
+    #photo i{position:fixed; inset:0; background:center/cover no-repeat; opacity:0; transition:opacity 1.2s ease; filter:grayscale(.35) saturate(.8); transform:scale(1.04)}
+    #photo i.on{opacity:.16; animation:kb 30s ease-in-out infinite alternate}
+    body.is-cover #photo i.on{opacity:.3}
+    #photo::after{content:''; position:fixed; inset:0; background:linear-gradient(90deg, rgba(13,18,32,.92) 0%, rgba(13,18,32,.55) 60%, rgba(13,18,32,.75) 100%)}
+    @keyframes kb{from{transform:scale(1.04) translate(0,0)} to{transform:scale(1.12) translate(-1.5%,-1%)}}
+    #credit{position:fixed; right:14px; bottom:62px; margin:0; font-size:11px; color:rgba(238,241,247,.45); z-index:2; pointer-events:none; text-align:right}
+    @media (prefers-reduced-motion: reduce){#photo i.on{animation:none}}
     #bg{position:fixed; inset:0; width:100%; height:100%; opacity:0; transition:opacity .6s; pointer-events:none}
     #bg.on{opacity:1}
     #prog{position:fixed; top:0; left:0; right:0; height:4px; background:rgba(255,255,255,.06); z-index:3}
