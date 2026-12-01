@@ -1,0 +1,42 @@
+---
+import type { Project } from '../data/projects';
+/** 분류별 카드 묶음을 가로로 잇고(묶음 안은 2줄), 넘치면 좌우 화살표로 넘긴다. 그림은 public/cards/<slug>.svg */
+interface Props { groups: { c: string; items: Project[] }[]; allNew?: boolean }
+const { groups, allNew = false } = Astro.props;
+---
+<div class="rail">
+  <button class="rail__btn rail__btn--l" type="button" aria-label="이전 카드 보기" hidden>&#8249;</button>
+  <div class="rail__track">
+    {groups.map((g) => (
+      <div class="cat">
+        <h3 class="cat__h">{g.c}</h3>
+        <ul class="cards">
+          {g.items.map((p) => (
+            <li>
+              <a class="card" href={p.href} target={allNew || p.newWindow ? '_blank' : undefined} rel={allNew || p.newWindow ? 'noopener' : undefined}>
+                <img class="card__img" src={`/cards/${p.slug}.svg`} alt="" width="320" height="200" loading="lazy" />
+                <span class="card__body">
+                  <span class="card__m">{p.kind} · {p.status}</span>
+                  <span class="card__t">{p.title}</span>
+                  <span class="card__s">{p.summary}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+  <button class="rail__btn rail__btn--r" type="button" aria-label="다음 카드 보기" hidden>&#8250;</button>
+</div>
+<script>
+  // 카드 줄이 화면보다 길 때만 좌우 화살표를 보이고, 누르면 한 화면씩 넘긴다
+  for (const rail of document.querySelectorAll('.rail')) {
+    const t = rail.querySelector('.rail__track');
+    const [l, r] = rail.querySelectorAll('.rail__btn');
+    const upd = () => { l.hidden = t.scrollLeft <= 2; r.hidden = t.scrollLeft + t.clientWidth >= t.scrollWidth - 2; };
+    l.addEventListener('click', () => t.scrollBy({ left: -t.clientWidth * 0.9, behavior: 'smooth' }));
+    r.addEventListener('click', () => t.scrollBy({ left: t.clientWidth * 0.9, behavior: 'smooth' }));
+    t.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
+  }
+</script>

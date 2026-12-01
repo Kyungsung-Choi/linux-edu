@@ -5,7 +5,7 @@ export interface Project {
   title: string;
   kind: string;
   /** 포트폴리오 안의 분류(첫 화면에서 이 순서로 묶어 보여 줌) */
-  category?: 'IT·리눅스' | '경제·뉴스' | '전자·하드웨어';
+  category?: 'IT·리눅스' | '경제·뉴스' | '전자·하드웨어' | 'AI 활용' | '개발 도구';
   summary: string;
   tags: string[];
   href: string;
@@ -105,6 +105,7 @@ export const projects: Project[] = [
   {
     slug: 'ai-tips',
     section: 'library',
+    category: 'AI 활용',
     title: 'AI를 활용한 UI구성 TIP',
     kind: 'TIP 모음',
     summary:
@@ -117,6 +118,7 @@ export const projects: Project[] = [
   {
     slug: 'github-guide',
     section: 'library',
+    category: '개발 도구',
     title: 'GitHub에서 좋은 소스 찾아 쓰기',
     kind: '단계별 매뉴얼',
     summary:

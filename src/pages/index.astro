@@ -4,6 +4,7 @@ import { projects } from '../data/projects';
 import { getCollection } from 'astro:content';
 import Mascot from '../components/Mascot.astro';
 import PostItem from '../components/PostItem.astro';
+import CardRail from '../components/CardRail.astro';
 
 const TITLE = '앵두아빠의 AI공부방 · AI와 함께 배우고 만들고 기록합니다';
 const DESC = '클로드와 AI를 공부하며 직접 구현해 본 기능, 쌓아 가는 학습 자료, 꼭 짚어 둘 이슈를 정리하는 공부방입니다.';
@@ -12,6 +13,8 @@ const portfolio = projects.filter((p) => p.section === 'portfolio');
 const CATS = ['IT·리눅스', '경제·뉴스', '전자·하드웨어'] as const;
 const groups = CATS.map((c) => ({ c, items: portfolio.filter((p) => p.category === c) })).filter((g) => g.items.length);
 const library = projects.filter((p) => p.section === 'library');
+const LIB_CATS = ['AI 활용', '개발 도구'] as const;
+const libGroups = LIB_CATS.map((c) => ({ c, items: library.filter((p) => p.category === c) })).filter((g) => g.items.length);
 
 const posts = (await getCollection('posts', (p) => !p.data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
@@ -47,56 +50,12 @@ const posts = (await getCollection('posts', (p) => !p.data.draft))
 
     <section class="sec sec--a" id="portfolio" aria-labelledby="portfolio-h"><div class="col">
       <h2 id="portfolio-h" class="sec__h">포트폴리오</h2>
-      <div class="rail">
-        <button class="rail__btn rail__btn--l" type="button" aria-label="이전 카드 보기" hidden>&#8249;</button>
-        <div class="rail__track">
-          {groups.map((g) => (
-            <div class="cat">
-              <h3 class="cat__h">{g.c}</h3>
-              <ul class="cards">
-                {g.items.map((p) => (
-                  <li>
-                    <a class="card" href={p.href} target="_blank" rel="noopener">
-                      <img class="card__img" src={`/cards/${p.slug}.svg`} alt="" width="320" height="200" loading="lazy" />
-                      <span class="card__body">
-                        <span class="card__m">{p.kind} · {p.status}</span>
-                        <span class="card__t">{p.title}</span>
-                        <span class="card__s">{p.summary}</span>
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-        <button class="rail__btn rail__btn--r" type="button" aria-label="다음 카드 보기" hidden>&#8250;</button>
-      </div>
-      <script>
-        // 카드 줄이 화면보다 길 때만 좌우 화살표를 보이고, 누르면 한 화면씩 넘긴다
-        for (const rail of document.querySelectorAll('.rail')) {
-          const t = rail.querySelector('.rail__track');
-          const [l, r] = rail.querySelectorAll('.rail__btn');
-          const upd = () => { l.hidden = t.scrollLeft <= 2; r.hidden = t.scrollLeft + t.clientWidth >= t.scrollWidth - 2; };
-          l.addEventListener('click', () => t.scrollBy({ left: -t.clientWidth * 0.9, behavior: 'smooth' }));
-          r.addEventListener('click', () => t.scrollBy({ left: t.clientWidth * 0.9, behavior: 'smooth' }));
-          t.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
-        }
-      </script>
+      <CardRail groups={groups} allNew />
     </div></section>
 
     <section class="sec sec--b" id="library" aria-labelledby="library-h"><div class="col">
       <h2 id="library-h" class="sec__h">자료실</h2>
-      <ul class="list">
-        {library.map((p) => (
-          <li>
-            <a class="item" href={p.href} target={p.newWindow ? '_blank' : undefined} rel={p.newWindow ? 'noopener' : undefined}>
-              <span class="item__top"><span class="item__t">{p.title}</span><span class="item__m">{p.kind} · {p.status}</span></span>
-              <span class="item__s">{p.summary}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <CardRail groups={libGroups} />
     </div></section>
 
     <section class="sec sec--a" id="contact" aria-labelledby="contact-h"><div class="col">
