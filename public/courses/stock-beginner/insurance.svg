@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" font-family="Apple SD Gothic Neo,Noto Sans KR,sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#555"/></marker></defs>
+<rect width="640" height="300" fill="#fff"/>
+<text x="20" y="30" font-size="17" font-weight="700" fill="#222">자산이 쌓일수록 보험의 필요는 줄어든다</text>
+<line x1="70" y1="250" x2="610" y2="250" stroke="#555" stroke-width="2" marker-end="url(#a)"/><line x1="70" y1="250" x2="70" y2="55" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+<text x="610" y="272" text-anchor="end" font-size="12.5" fill="#444">모은 자산 →</text><text x="78" y="62" font-size="12.5" fill="#444">보험의 필요</text>
+<path d="M80 80 C230 90 330 170 600 232" fill="none" stroke="#C8432F" stroke-width="4"/>
+<path d="M80 236 C260 226 380 150 600 82" fill="none" stroke="#2E8B57" stroke-width="4" stroke-dasharray="8 6"/>
+<text x="96" y="104" font-size="13" font-weight="700" fill="#9E3424">보험이 막아 줄 부분</text>
+<text x="380" y="66" font-size="13" font-weight="700" fill="#1F6B43">내 돈으로 감당할 수 있는 부분</text>
+<rect x="90" y="190" width="150" height="40" rx="8" fill="#FBEFEC"/><text x="165" y="215" text-anchor="middle" font-size="12.5" fill="#9E3424">사회 초년생: 필요한 보장 위주</text>
+<rect x="430" y="190" width="170" height="40" rx="8" fill="#EEF7F1"/><text x="515" y="215" text-anchor="middle" font-size="12.5" fill="#1F6B43">자산이 쌓인 뒤: 보장을 줄여도 됨</text>
+<text x="630" y="292" text-anchor="end" font-size="10.5" fill="#999">개념도 · 자체 제작</text>
+</svg>

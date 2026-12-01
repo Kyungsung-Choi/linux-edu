@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" font-family="Apple SD Gothic Neo,Noto Sans KR,sans-serif">
+<rect width="640" height="320" fill="#fff"/>
+<text x="20" y="32" font-size="17" font-weight="700" fill="#222">노후 소득을 받치는 연금 3층</text>
+<path d="M120 70 L320 46 L520 70 Z" fill="#7A5B2E"/>
+<rect x="140" y="74" width="360" height="62" fill="#F2C94C"/><text x="160" y="102" font-size="16" font-weight="700" fill="#5B4300">3층 개인연금</text><text x="160" y="124" font-size="12.5" fill="#5B4300">연금저축·IRP. 내가 스스로 더 쌓는 층</text>
+<rect x="140" y="140" width="360" height="62" fill="#8FB8DE"/><text x="160" y="168" font-size="16" font-weight="700" fill="#1F4E8C">2층 퇴직연금</text><text x="160" y="190" font-size="12.5" fill="#1F4E8C">회사가 적립. DB형·DC형</text>
+<rect x="140" y="206" width="360" height="62" fill="#7FC79A"/><text x="160" y="234" font-size="16" font-weight="700" fill="#1F6B43">1층 국민연금</text><text x="160" y="256" font-size="12.5" fill="#1F6B43">나라가 운영. 기본 생활을 받치는 바닥</text>
+<rect x="120" y="270" width="400" height="12" fill="#7A5B2E"/>
+<text x="520" y="106" font-size="12" fill="#666" text-anchor="start"> ← 선택</text><text x="520" y="172" font-size="12" fill="#666"> ← 직장인 의무</text><text x="520" y="238" font-size="12" fill="#666"> ← 소득 있으면 의무</text>
+</svg>

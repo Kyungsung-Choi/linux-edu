@@ -1,0 +1,42 @@
+---
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('stockBeginner')).sort((a, b) => a.data.n - b.data.n);
+  return all.map((e, i) => ({ params: { n: String(e.data.n) }, props: { e, prev: all[i - 1], next: all[i + 1] } }));
+}
+const { e, prev, next } = Astro.props;
+const { Content } = await render(e);
+const TITLE = `${e.data.n}회. ${e.data.title} · 주린이 경제공부`;
+---
+<SiteLayout title={TITLE} description={`주린이 경제공부 ${e.data.n}회: ${e.data.title}`} path={`/portfolio/stock-beginner/${e.data.n}/`} active="portfolio">
+  <article class="sbl">
+    <p class="sbl__crumb"><a href="/portfolio/stock-beginner/">주린이 경제공부</a> · {e.data.part}</p>
+    <h1 class="sbl__t"><span>{e.data.n}회</span>{e.data.title}</h1>
+    <div class="sbl__body"><Content /></div>
+    <nav class="sbl__nav" aria-label="회차 이동">
+      {prev ? <a href={`/portfolio/stock-beginner/${prev.data.n}/`}>‹ {prev.data.n}회. {prev.data.title}</a> : <span></span>}
+      {next ? <a class="r" href={`/portfolio/stock-beginner/${next.data.n}/`}>{next.data.n}회. {next.data.title} ›</a> : <a class="r" href="/portfolio/stock-beginner/">목차로 ›</a>}
+    </nav>
+    <p class="sbl__note">경제와 투자 개념을 공부하는 교육 자료입니다. 특정 종목·상품의 매매를 권하지 않으며, 예시 수익률은 가정입니다.</p>
+  </article>
+</SiteLayout>
+<style is:global>
+  .sbl{max-width:760px; padding:40px 0 80px}
+  .sbl__crumb{font-size:.85rem; color:var(--ink3); margin:0 0 8px} .sbl__crumb a{color:inherit}
+  .sbl__t{font-size:clamp(1.5rem,3.4vw,2.1rem); font-weight:700; letter-spacing:-.03em; line-height:1.3; margin:0 0 26px; word-break:keep-all}
+  .sbl__t span{display:block; font-size:.9rem; color:var(--ink3); font-weight:600; margin-bottom:4px}
+  .sbl__body{line-height:1.9; font-size:1.05rem; word-break:keep-all}
+  .sbl__body p{margin:0 0 1em}
+  .sbl__body ul,.sbl__body ol{padding-left:1.3em; margin:0 0 1em}
+  .sbl__body p:has(> strong:only-child){margin-top:1.6em; font-size:1.08rem}
+  .sbl__body table{width:100%; border-collapse:collapse; margin:10px 0 18px; font-size:.95rem; display:block; overflow-x:auto}
+  .sbl__body th,.sbl__body td{border:1px solid var(--rule); padding:8px 10px; text-align:left; vertical-align:top}
+  .sbl__body th{background:var(--surface2); white-space:nowrap}
+  .sbl__body img{display:block; width:100%; height:auto; border:1px solid var(--rule); border-radius:12px; background:#fff; margin:12px 0 18px}
+  .sbl__body blockquote{margin:0 0 1em; padding:6px 14px; border-left:3px solid var(--rule); color:var(--ink2)}
+  .sbl__nav{display:flex; justify-content:space-between; gap:16px; margin-top:44px; padding-top:18px; border-top:1px solid var(--rule); font-size:.92rem}
+  .sbl__nav a{color:var(--ink); text-decoration:none} .sbl__nav a:hover{color:var(--accent)} .sbl__nav .r{text-align:right; margin-left:auto}
+  .sbl__note{margin-top:26px; font-size:.8rem; color:var(--ink3)}
+</style>

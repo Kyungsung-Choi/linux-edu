@@ -19,7 +19,14 @@ const posts = defineCollection({
   }),
 });
 
+// 주린이 경제공부 강좌 본편: src/content/stock-beginner/NN.md → /portfolio/stock-beginner/N/
+const stockBeginner = defineCollection({
+  loader: glob({ pattern: '[0-9]*.md', base: './src/content/stock-beginner' }),
+  schema: z.object({ n: z.number(), title: z.string(), part: z.string() }),
+});
+
 export const collections = {
   posts,
+  stockBeginner,
   docs: defineCollection({ loader: docsLoader(), schema: docsSchema() }),
 };

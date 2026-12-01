@@ -1,5 +1,7 @@
 ---
 import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { getCollection } from 'astro:content';
+const done = new Set((await getCollection('stockBeginner')).map((e) => String(e.data.n)));
 
 const TITLE = '주린이 경제공부 · 앵두아빠의 AI공부방';
 const DESC = '가계 경제와 경제 기본 개념에서 시작해 재무제표, 가치투자의 핵심 개념과 계보, 한국형 가치투자까지 차근차근 공부하는 강좌 목차입니다.';
@@ -82,7 +84,7 @@ const parts: { t: string; note?: string; figs?: { src: string; alt: string; cap:
       벤저민 그레이엄에서 워런 버핏, 찰리 멍거로 이어지는 가치투자의 생각법과 한국 시장에서의 가치투자까지 차근차근 살펴봅니다.
     </p>
 
-    <p class="ta__status"><b>현재 상태</b>목차 공개(총 43회, 10부). 강좌는 한 편씩 만들어 이 목차에 연결합니다.</p>
+    <p class="ta__status"><b>현재 상태</b>목차 공개(총 43회, 10부). 강좌는 한 편씩 만들어 이 목차에 연결합니다. 제목을 누르면 본편으로 갑니다.</p>
 
     <section class="ta__box ta__warn" aria-label="안내">
       <h2>안내</h2>
@@ -97,8 +99,10 @@ const parts: { t: string; note?: string; figs?: { src: string; alt: string; cap:
           {p.items.map((i) => (
             <li>
               <span class="ta__n">{i.n}</span>
-              <span class="ta__tt"><b>{i.t}</b><small>{i.d}</small></span>
-              <em>준비 중</em>
+              {done.has(i.n)
+                ? <a class="ta__tt" href={`/portfolio/stock-beginner/${i.n}/`}><b>{i.t}</b><small>{i.d}</small></a>
+                : <span class="ta__tt"><b>{i.t}</b><small>{i.d}</small></span>}
+              <em class={done.has(i.n) ? 'on' : ''}>{done.has(i.n) ? '읽기' : '준비 중'}</em>
             </li>
           ))}
         </ol>
@@ -128,7 +132,8 @@ const parts: { t: string; note?: string; figs?: { src: string; alt: string; cap:
   .ta__list li:first-child{border-top:0}
   .ta__n{flex:none; min-width:2.2em; font-size:.85rem; font-weight:600; color:var(--ink3)}
   .ta__tt{flex:1} .ta__tt b{display:block} .ta__tt small{display:block; color:var(--ink2); font-size:.85rem; line-height:1.65; margin-top:2px}
-  .ta__list a{flex:1; color:var(--accent); text-decoration:none}
+  .ta__list a{flex:1; color:var(--ink); text-decoration:none} .ta__list a:hover b{color:var(--accent)}
+  .ta__list em.on{color:var(--accent); font-weight:600}
   .ta__list em{flex:none; font-style:normal; font-size:.75rem; color:var(--ink3)}
   .ta__fig{margin:0 0 14px} .ta__fig img{display:block; width:100%; height:auto; border:1px solid var(--rule); border-radius:12px; background:#fff}
   .ta__fig figcaption{font-size:.8rem; color:var(--ink3); margin-top:6px}
