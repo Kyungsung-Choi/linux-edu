@@ -1,8 +1,8 @@
 ---
 import type { Project } from '../data/projects';
 /** 분류별 카드 묶음을 가로로 잇고(묶음 안은 2줄), 넘치면 좌우 화살표로 넘긴다. 그림은 public/cards/<slug>.svg */
-interface Props { groups: { c: string; items: Project[] }[]; allNew?: boolean; noSummary?: boolean }
-const { groups, allNew = false, noSummary = false } = Astro.props;
+interface Props { groups: { c: string; items: Project[] }[]; allNew?: boolean }
+const { groups, allNew = false } = Astro.props;
 ---
 <div class="rail">
   <button class="rail__btn rail__btn--l" type="button" aria-label="이전 카드 보기" hidden>&#8249;</button>
@@ -18,7 +18,7 @@ const { groups, allNew = false, noSummary = false } = Astro.props;
                 <span class="card__body">
                   <span class="card__m">{p.kind} · {p.status}</span>
                   <span class="card__t">{p.title}</span>
-                  {!noSummary && <span class="card__s">{p.summary}</span>}
+                  <span class="card__s">{p.summary}</span>
                 </span>
               </a>
             </li>

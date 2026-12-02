@@ -50,7 +50,7 @@ const posts = (await getCollection('posts', (p) => !p.data.draft))
 
     <section class="sec sec--a" id="portfolio" aria-labelledby="portfolio-h"><div class="col">
       <h2 id="portfolio-h" class="sec__h">포트폴리오</h2>
-      <CardRail groups={groups} allNew noSummary />
+      <CardRail groups={groups} allNew />
     </div></section>
 
     <section class="sec sec--b" id="library" aria-labelledby="library-h"><div class="col">
