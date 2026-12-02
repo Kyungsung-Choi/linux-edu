@@ -56,7 +56,7 @@ const { Content } = await render(e);
     let slides: HTMLElement[] = [], nextUrl: string | undefined, prevUrl: string | undefined;
 
     /* ---------- 회차별 손질: 장 합치기·그림 넣기 (원고는 그대로 둔다) ---------- */
-    const MERGE: Record<number, number[][]> = { 1: [[4, 5]], 3: [[5, 6]], 8: [[9, 10, 1]], 10: [[20, 21, 1]], 11: [[6, 7]], 13: [[15, 16, 1]], 14: [[3, 4, 1], [6, 7, 1]], 15: [[6, 7]] }; // 장 번호는 표지=1 기준, 앞 장에 뒤 장을 붙인다(셋째 값 1이면 그림 옆이 아니라 아래에 이어 붙임)
+    const MERGE: Record<number, number[][]> = { 1: [[4, 5]], 3: [[5, 6]], 8: [[9, 10, 1]], 10: [[20, 21, 1]], 11: [[6, 7]], 13: [[15, 16, 1]], 14: [[3, 4, 1], [6, 7, 1]], 15: [[6, 7]], 38: [[4, 5, 1]] }; // 장 번호는 표지=1 기준, 앞 장에 뒤 장을 붙인다(셋째 값 1이면 그림 옆이 아니라 아래에 이어 붙임)
     const PHOTOS: Record<number, Record<number, string[][]>> = { // [파일, 설명, 출처]
       13: {
         4: [['pedals.svg', '중앙은행의 금리 조절은 자동차의 가속 페달과 브레이크', '']],
@@ -74,6 +74,7 @@ const { Content } = await render(e);
       33: ['graham.jpg', '벤저민 그레이엄', '작자 미상, 퍼블릭 도메인, Wikimedia Commons'],
       34: ['buffett.jpg', '워런 버핏', 'Mark Hirschey, CC BY-SA 2.0, Wikimedia Commons'],
       35: ['munger.jpg', '찰리 멍거', 'Nick, CC BY 2.0, Wikimedia Commons'],
+      38: ['marks.jpg', '하워드 막스', 'kellywritershouse, CC BY 2.0, Wikimedia Commons'],
     };
     function tweak(n: number) {
       const secs = [...deck.children] as HTMLElement[]; // secs[k-1] = k번째 장
@@ -140,6 +141,7 @@ const { Content } = await render(e);
     for (const el of src) {
       if (isHead(el)) skip = /^해 ?보기$/.test(el.textContent!.trim()); // 발표에서는 '해 보기'(숙제) 블록만 뺀다
       if (skip) continue;
+      if (el.classList.contains('books__src')) continue; // 표지·서지 출처 장은 슬라이드에서 뺀다(글 페이지에는 그대로)
       if (isHead(el)) {
         open(); head = el; el.className = 'h'; cur.append(el);
         headOnce = /배울 것/.test(el.textContent!); // 학습 목표 상자는 다음 슬라이드로 제목을 끌고 가지 않는다
