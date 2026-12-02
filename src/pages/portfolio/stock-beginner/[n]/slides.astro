@@ -73,6 +73,7 @@ const { Content } = await render(e);
     const addHead = () => { if (head) { const h = head.cloneNode(true) as HTMLElement; h.className = 'h cont'; cur.append(h); } };
     open();
     for (const el of src) {
+      if (isHead(el) && /^해 ?보기$/.test(el.textContent!.trim())) break; // 발표에서는 '해 보기'(맨 끝 숙제)를 뺀다
       if (isHead(el)) {
         open(); head = el; el.className = 'h'; cur.append(el);
         headOnce = /배울 것/.test(el.textContent!); // 학습 목표 상자는 다음 슬라이드로 제목을 끌고 가지 않는다
@@ -102,11 +103,12 @@ const { Content } = await render(e);
     }
     open();
     deck.querySelectorAll('section').forEach(s => { if (s.children.length === 1 && s.firstElementChild!.classList.contains('cont')) s.remove(); });
-    deck.append(document.querySelector('#end section')!);
-    slides = [...deck.children] as HTMLElement[];
-    deck.querySelectorAll<HTMLImageElement>('img[src$=".svg"]').forEach(inline);
     nextUrl = document.querySelector<HTMLAnchorElement>('#bar a[title="다음 회차"]')?.href;
     prevUrl = document.querySelector<HTMLAnchorElement>('#bar a[title="이전 회차"]')?.href;
+    // '다음 시간' 장은 뺀다. 마지막 회차만 '강좌를 마칩니다' 장을 둔다
+    if (!nextUrl) deck.append(document.querySelector('#end section')!);
+    slides = [...deck.children] as HTMLElement[];
+    deck.querySelectorAll<HTMLImageElement>('img[src$=".svg"]').forEach(inline);
     }
 
     /* ---------- 2. 그림(SVG)을 인라인으로 바꿔 모션을 줄 수 있게 ---------- */
