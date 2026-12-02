@@ -70,6 +70,7 @@ const { Content } = await render(e);
     };
     const NEWSLIDE: Record<number, Record<number, string[]>> = { 13: { 13: ['fedwatch.svg', 'CME FedWatch 방식 금리 예상 확률 예시'] } }; // 해당 장 바로 뒤에 그림만 있는 새 장을 끼운다
     const wrap = (sec: Element, cls: string) => { const d = document.createElement('div'); d.className = cls; [...sec.children].forEach(c => d.append(c)); sec.append(d); return d; };
+    const DROP: Record<number, number[]> = { 40: [9] }; // 회차별로 뺄 장 번호(표지=1 기준, 합치기·끼우기를 끝낸 뒤 번호)
     const COVER: Record<number, string[]> = { // 표지 오른쪽 인물사진 [파일, 이름, 출처]
       33: ['graham.jpg', '벤저민 그레이엄', '작자 미상, 퍼블릭 도메인, Wikimedia Commons'],
       34: ['buffett.jpg', '워런 버핏', 'Mark Hirschey, CC BY-SA 2.0, Wikimedia Commons'],
@@ -172,6 +173,7 @@ const { Content } = await render(e);
     open();
     deck.querySelectorAll('section').forEach(s => { if (s.children.length === 1 && s.firstElementChild!.classList.contains('cont')) s.remove(); });
     tweak(ln);
+    for (const k of [...(DROP[ln] ?? [])].sort((x, y) => y - x)) (deck.children[k - 1] as HTMLElement | undefined)?.remove();
     nextUrl = document.querySelector<HTMLAnchorElement>('#bar a[title="다음 회차"]')?.href;
     prevUrl = document.querySelector<HTMLAnchorElement>('#bar a[title="이전 회차"]')?.href;
     // '다음 시간' 장은 뺀다. 마지막 회차만 '강좌를 마칩니다' 장을 둔다
