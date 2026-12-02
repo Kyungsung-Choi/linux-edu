@@ -50,6 +50,11 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
       {issues.map((i, idx) => (
         <section class="issue" data-day={i.day} data-cat={i.cat} hidden={idx !== 0}>
           <div class="paper">
+            <nav class="flip flip--top" aria-label="쪽 넘기기(위)">
+              <button type="button" class="flip__b" data-d="-1" aria-label="이전 쪽">‹ 이전 쪽</button>
+              <span class="flip__n"></span>
+              <button type="button" class="flip__b" data-d="1" aria-label="다음 쪽">다음 쪽 ›</button>
+            </nav>
             <div class="band">
               <span>{i.data.band_left ?? ''}</span>
               <b>{i.data.section ?? ''}</b>
@@ -231,6 +236,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
   .flip{display:flex; justify-content:center; align-items:center; gap:16px; margin-top:22px; padding-top:14px; border-top:1px solid #111; font-family:'Apple SD Gothic Neo','IBM Plex Sans KR',sans-serif}
   .flip__b{font:inherit; font-size:.92rem; color:#111; background:#fff; border:1px solid #111; border-radius:999px; padding:7px 18px; cursor:pointer}
   .flip__b:disabled{opacity:.3; cursor:default}
+  .flip--top{margin:0 0 18px; padding:0 0 14px; border-top:0; border-bottom:1px solid #111}
   .flip__n{font-size:.85rem; color:#555; font-variant-numeric:tabular-nums; min-width:6em; text-align:center}
   [hidden]{display:none !important}
   .fig{margin:6px 0 10px} .fig img{display:block; width:100%; height:auto; border:1px solid #ddd}
