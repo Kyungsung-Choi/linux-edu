@@ -5,9 +5,11 @@ import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
   const all = (await getCollection('stockBeginner')).sort((a, b) => a.data.n - b.data.n);
-  return all.map((e, i) => ({ params: { n: String(e.data.n) }, props: { e, prev: all[i - 1], next: all[i + 1] } }));
+  const parts: { t: string; a: number; b: number }[] = [];
+  for (const x of all) { const l = parts[parts.length - 1]; if (l && l.t === x.data.part) l.b = x.data.n; else parts.push({ t: x.data.part, a: x.data.n, b: x.data.n }); }
+  return all.map((e, i) => ({ params: { n: String(e.data.n) }, props: { e, prev: all[i - 1], next: all[i + 1], parts, total: all.length } }));
 }
-const { e, prev, next } = Astro.props;
+const { e, prev, next, parts, total } = Astro.props;
 const { Content } = await render(e);
 ---
 <!doctype html>
@@ -22,11 +24,19 @@ const { Content } = await render(e);
 </head>
 <body>
   <div id="photo" aria-hidden="true"><i></i><i></i></div>
-  <p id="credit"></p>
   <canvas id="bg" aria-hidden="true"></canvas>
   <div id="prog"><i></i></div>
   <div id="src" hidden><i id="ln" data-n={e.data.n}></i><Content /></div>
   <main id="deck">
+    {e.data.n === 1 && (
+      <section class="cover series">
+        <p class="part">강의용 프레젠테이션 · 총 {total}회</p>
+        <h1><span>강좌 전체 안내</span>주린이 경제공부</h1>
+        <p class="tag">주식보다 경제공부가 먼저입니다. 우리 집 경제에서 가치투자까지 순서대로 배웁니다.</p>
+        <ul class="plist">{parts.map((p) => <li><b>{p.t}</b><i>{p.a === p.b ? `${p.a}회` : `${p.a}–${p.b}회`}</i></li>)}</ul>
+        <p class="hint">→ · 스페이스 · 클릭: 다음 &nbsp;|&nbsp; ←: 이전 &nbsp;|&nbsp; F: 전체화면</p>
+      </section>
+    )}
     <section class="cover">
       <p class="part">주린이 경제공부 · {e.data.part}</p>
       <h1><span>{e.data.n}회</span>{e.data.title}</h1>
@@ -56,7 +66,7 @@ const { Content } = await render(e);
     let slides: HTMLElement[] = [], nextUrl: string | undefined, prevUrl: string | undefined;
 
     /* ---------- 회차별 손질: 장 합치기·그림 넣기 (원고는 그대로 둔다) ---------- */
-    const MERGE: Record<number, number[][]> = { 1: [[4, 5]], 3: [[5, 6]], 8: [[9, 10, 1]], 10: [[20, 21, 1]], 11: [[6, 7]], 13: [[15, 16, 1]], 14: [[3, 4, 1], [6, 7, 1]], 15: [[6, 7]], 38: [[4, 5, 1]], 22: [[10, 11, 1], [15, 16, 1], [20, 21, 1], [22, 23, 1]], 40: [[10, 11, 1]] }; // 장 번호는 표지=1 기준, 앞 장에 뒤 장을 붙인다(셋째 값 1이면 그림 옆이 아니라 아래에 이어 붙임)
+    const MERGE: Record<number, number[][]> = { 1: [[5, 6]], 3: [[5, 6]], 8: [[9, 10, 1]], 10: [[20, 21, 1]], 11: [[6, 7]], 13: [[15, 16, 1]], 14: [[3, 4, 1], [6, 7, 1]], 15: [[6, 7]], 38: [[4, 5, 1]], 22: [[10, 11, 1], [15, 16, 1], [20, 21, 1], [22, 23, 1]], 40: [[10, 11, 1]] }; // 장 번호는 표지=1 기준, 앞 장에 뒤 장을 붙인다(셋째 값 1이면 그림 옆이 아니라 아래에 이어 붙임)
     const PHOTOS: Record<number, Record<number, string[][]>> = { // [파일, 설명, 출처]
       13: {
         4: [['pedals.svg', '중앙은행의 금리 조절은 자동차의 가속 페달과 브레이크', '']],
@@ -344,7 +354,6 @@ const { Content } = await render(e);
       phLayer ^= 1;
       L[phLayer].style.backgroundImage = `url(/courses/stock-beginner/bg/${k}.jpg)`;
       L[phLayer].classList.add('on'); L[phLayer ^ 1].classList.remove('on');
-      document.getElementById('credit')!.textContent = '사진: ' + PH[k][0] + ', Wikimedia Commons';
     };
 
     /* ---------- 5. 넘기기 ---------- */
@@ -428,7 +437,6 @@ const { Content } = await render(e);
     body.is-cover #photo i.on{opacity:.3}
     #photo::after{content:''; position:fixed; inset:0; background:linear-gradient(90deg, rgba(13,18,32,.92) 0%, rgba(13,18,32,.55) 60%, rgba(13,18,32,.75) 100%)}
     @keyframes kb{from{transform:scale(1.04) translate(0,0)} to{transform:scale(1.12) translate(-1.5%,-1%)}}
-    #credit{position:fixed; right:14px; bottom:62px; margin:0; font-size:11px; color:rgba(238,241,247,.45); z-index:2; pointer-events:none; text-align:right}
     @media (prefers-reduced-motion: reduce){#photo i.on{animation:none}}
     #bg{position:fixed; inset:0; width:100%; height:100%; opacity:0; transition:opacity .6s; pointer-events:none}
     #bg.on{opacity:1}
@@ -488,6 +496,10 @@ const { Content } = await render(e);
     #deck .cover h1{font-size:2.5em; line-height:1.25; letter-spacing:-.035em; margin:.25em 0 .7em; font-weight:800; text-shadow:0 4px 30px rgba(0,0,0,.6)}
     #deck .cover h1 span{display:block; font-size:.42em; font-weight:700; color:var(--accent); margin-bottom:.3em}
     #deck .cover .hint{color:var(--ink3); font-size:.5em}
+    #deck .series .tag{font-size:.62em; color:var(--ink2); margin:-.3em 0 1.1em; max-width:900px}
+    #deck .series .plist{list-style:none; padding:0; margin:0 0 1.1em; columns:2; column-gap:4vw; font-size:.52em; line-height:1.95; max-width:880px}
+    #deck .series .plist li{display:flex; justify-content:space-between; gap:1em; break-inside:avoid; border-bottom:1px solid rgba(255,255,255,.1)}
+    #deck .series .plist b{font-weight:600} #deck .series .plist i{font-style:normal; color:var(--ink3); white-space:nowrap}
     #deck .cover .portrait{position:absolute; top:6vh; bottom:6vh; right:9vw; width:min(26vw,38vh); max-width:none; margin:0; display:flex; flex-direction:column; justify-content:center; pointer-events:none}
     #deck .cover .portrait img{width:100%; aspect-ratio:4/5; object-fit:cover; object-position:top; border-radius:14px; box-shadow:0 24px 60px rgba(0,0,0,.5)}
     #deck .cover .portrait figcaption{margin-top:8px; font-size:.38em; line-height:1.4; color:var(--ink3)}
