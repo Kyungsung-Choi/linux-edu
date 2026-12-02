@@ -60,7 +60,6 @@ const { Content } = await render(e);
     const PHOTOS: Record<number, Record<number, string[][]>> = { // [파일, 설명, 출처]
       13: {
         4: [['pedals.svg', '중앙은행의 금리 조절은 자동차의 가속 페달과 브레이크', '']],
-        13: [['fedwatch.svg', 'CME FedWatch 방식 금리 예상 확률 예시', '']],
         7: [['bg/fed.jpg', '미국 연방준비제도 본부(이클스 빌딩)', '사진: 미국 연방준비제도 이클스 빌딩 · 미국 연방준비제도, 퍼블릭 도메인, Wikimedia Commons']],
       },
       3: {
@@ -68,6 +67,7 @@ const { Content } = await render(e);
         4: [['newcar.jpg', '새 차 전시장', '사진: Anthony Parkes, CC BY-SA 2.0, Wikimedia Commons'], ['fuel.jpg', '기름값은 매달 나간다', '사진: Harrison Keely, CC BY 4.0, Wikimedia Commons']],
       },
     };
+    const NEWSLIDE: Record<number, Record<number, string[]>> = { 13: { 13: ['fedwatch.svg', 'CME FedWatch 방식 금리 예상 확률 예시'] } }; // 해당 장 바로 뒤에 그림만 있는 새 장을 끼운다
     const wrap = (sec: Element, cls: string) => { const d = document.createElement('div'); d.className = cls; [...sec.children].forEach(c => d.append(c)); sec.append(d); return d; };
     function tweak(n: number) {
       const secs = [...deck.children] as HTMLElement[]; // secs[k-1] = k번째 장
@@ -90,6 +90,12 @@ const { Content } = await render(e);
           [...B.children].forEach(c => A.append(c));
         }
         B.remove();
+      }
+      for (const [k, [f, alt]] of Object.entries(NEWSLIDE[n] ?? {})) {
+        const sec = secs[+k - 1]; if (!sec) continue;
+        const f2 = document.createElement('section'); f2.className = 'fig';
+        f2.innerHTML = `<p><img src="/courses/stock-beginner/${f}" alt="${alt}"></p>`;
+        sec.after(f2);
       }
       if (n === 6) { // 6회 5장: 표를 이자 수준 그림으로
         const t = secs[4]?.querySelector('table');
