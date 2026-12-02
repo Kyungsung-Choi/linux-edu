@@ -56,7 +56,7 @@ const { Content } = await render(e);
     let slides: HTMLElement[] = [], nextUrl: string | undefined, prevUrl: string | undefined;
 
     /* ---------- 회차별 손질: 장 합치기·그림 넣기 (원고는 그대로 둔다) ---------- */
-    const MERGE: Record<number, number[][]> = { 1: [[4, 5]], 3: [[5, 6]], 8: [[9, 10, 1]], 10: [[20, 21, 1]], 11: [[6, 7]], 13: [[15, 16, 1]], 14: [[3, 4, 1], [6, 7, 1]], 15: [[6, 7]], 38: [[4, 5, 1]], 40: [[11, 12, 1]] }; // 장 번호는 표지=1 기준, 앞 장에 뒤 장을 붙인다(셋째 값 1이면 그림 옆이 아니라 아래에 이어 붙임)
+    const MERGE: Record<number, number[][]> = { 1: [[4, 5]], 3: [[5, 6]], 8: [[9, 10, 1]], 10: [[20, 21, 1]], 11: [[6, 7]], 13: [[15, 16, 1]], 14: [[3, 4, 1], [6, 7, 1]], 15: [[6, 7]], 38: [[4, 5, 1]], 40: [[10, 11, 1]] }; // 장 번호는 표지=1 기준, 앞 장에 뒤 장을 붙인다(셋째 값 1이면 그림 옆이 아니라 아래에 이어 붙임)
     const PHOTOS: Record<number, Record<number, string[][]>> = { // [파일, 설명, 출처]
       13: {
         4: [['pedals.svg', '중앙은행의 금리 조절은 자동차의 가속 페달과 브레이크', '']],
@@ -70,7 +70,7 @@ const { Content } = await render(e);
     };
     const NEWSLIDE: Record<number, Record<number, string[]>> = { 13: { 13: ['fedwatch.svg', 'CME FedWatch 방식 금리 예상 확률 예시'] } }; // 해당 장 바로 뒤에 그림만 있는 새 장을 끼운다
     const wrap = (sec: Element, cls: string) => { const d = document.createElement('div'); d.className = cls; [...sec.children].forEach(c => d.append(c)); sec.append(d); return d; };
-    const DROP: Record<number, number[]> = { 40: [9, 13] }; // 회차별로 뺄 장 번호(표지=1 기준, 합치기·끼우기를 끝낸 뒤·삭제 전 번호)
+    const DROP: Record<number, number[]> = {}; // 회차별로 뺄 장 번호(표지=1 기준, 합치기·끼우기를 끝낸 뒤·삭제 전 번호)
     const COVER: Record<number, string[]> = { // 표지 오른쪽 인물사진 [파일, 이름, 출처]
       33: ['graham.jpg', '벤저민 그레이엄', '작자 미상, 퍼블릭 도메인, Wikimedia Commons'],
       34: ['buffett.jpg', '워런 버핏', 'Mark Hirschey, CC BY-SA 2.0, Wikimedia Commons'],
@@ -142,6 +142,7 @@ const { Content } = await render(e);
     for (const el of src) {
       if (isHead(el)) skip = /^해 ?보기$/.test(el.textContent!.trim()); // 발표에서는 '해 보기'(숙제) 블록만 뺀다
       if (skip) continue;
+      if (el.classList.contains('body-only')) continue; // 글 페이지에만 넣은 블록(인물사진 등)
       if (el.classList.contains('books__src')) continue; // 표지·서지 출처 장은 슬라이드에서 뺀다(글 페이지에는 그대로)
       if (isHead(el)) {
         open(); head = el; el.className = 'h'; cur.append(el);
@@ -174,7 +175,7 @@ const { Content } = await render(e);
     deck.querySelectorAll('section').forEach(s => { if (s.children.length === 1 && s.firstElementChild!.classList.contains('cont')) s.remove(); });
     tweak(ln);
     if (ln === 40) { // 40회 거인의 어깨 장: 표지와 표를 한 줄에 나란히
-      const sec = deck.children[10] as HTMLElement | undefined, t = sec?.querySelector('table'), b = sec?.querySelector('.books');
+      const sec = deck.children[9] as HTMLElement | undefined, t = sec?.querySelector('table'), b = sec?.querySelector('.books');
       if (sec && t && b) { const row = document.createElement('div'); row.className = 'row2'; t.before(row); row.append(b, t); }
     }
     for (const k of [...(DROP[ln] ?? [])].sort((x, y) => y - x)) (deck.children[k - 1] as HTMLElement | undefined)?.remove();
