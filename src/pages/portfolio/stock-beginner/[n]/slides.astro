@@ -56,10 +56,11 @@ const { Content } = await render(e);
     let slides: HTMLElement[] = [], nextUrl: string | undefined, prevUrl: string | undefined;
 
     /* ---------- 회차별 손질: 장 합치기·그림 넣기 (원고는 그대로 둔다) ---------- */
-    const MERGE: Record<number, number[][]> = { 1: [[4, 5]], 3: [[5, 6]], 8: [[9, 10, 1]], 10: [[20, 21, 1]], 11: [[6, 7]] }; // 장 번호는 표지=1 기준, 앞 장에 뒤 장을 붙인다(셋째 값 1이면 그림 옆이 아니라 아래에 이어 붙임)
+    const MERGE: Record<number, number[][]> = { 1: [[4, 5]], 3: [[5, 6]], 8: [[9, 10, 1]], 10: [[20, 21, 1]], 11: [[6, 7]], 13: [[15, 16, 1]] }; // 장 번호는 표지=1 기준, 앞 장에 뒤 장을 붙인다(셋째 값 1이면 그림 옆이 아니라 아래에 이어 붙임)
     const PHOTOS: Record<number, Record<number, string[][]>> = { // [파일, 설명, 출처]
       13: {
         4: [['pedals.svg', '중앙은행의 금리 조절은 자동차의 가속 페달과 브레이크', '']],
+        9: [['warsh.jpg', '케빈 워시, 미국 연방준비제도 의장', '사진: 케빈 워시 공식 사진 · 미국 연방준비제도, 퍼블릭 도메인, Wikimedia Commons']],
         7: [['bg/fed.jpg', '미국 연방준비제도 본부(이클스 빌딩)', '사진: 미국 연방준비제도 이클스 빌딩 · 미국 연방준비제도, 퍼블릭 도메인, Wikimedia Commons']],
       },
       3: {
@@ -81,6 +82,7 @@ const { Content } = await render(e);
       for (const [a, b, below] of [...(MERGE[n] ?? [])].sort((x, y) => y[0] - x[0])) {
         const A = secs[a - 1], B = secs[b - 1]; if (!A || !B) continue;
         if (B.firstElementChild?.classList.contains('cont')) B.firstElementChild.remove(); // 이어지는 장의 되풀이 소제목은 뺀다
+        if (below && A.querySelectorAll('tr').length > 6) A.classList.add('tight'); // 행이 많은 표는 줄 간격을 좁힌다
         if (!below && (A.classList.contains('fig') || B.classList.contains('fig'))) {
           // 그림이 있으면 왼쪽 그림, 오른쪽 글
           const m = wrap(A, 'main'); const t = document.createElement('div'); t.className = 'txt'; [...B.children].forEach(c => t.append(c)); A.append(t);
@@ -428,6 +430,7 @@ const { Content } = await render(e);
     #deck .fig{font-size:clamp(16px,1.6vw,28px)}
     #deck .fig .h{font-size:1.5em}
     #deck .h.mid{margin-top:1.4em}
+    #deck .tight{line-height:1.45} #deck .tight th,#deck .tight td{padding:.32em 1.1em} #deck .fig.tight table{font-size:1.2em} #deck .tight p{margin:.5em 0 0}
     #deck section.split.on{display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:3vw; align-content:center; align-items:center}
     #deck section.split > *{max-width:none; margin:0}
     #deck .split .pic{display:flex; flex-direction:column; gap:1.2vh}
