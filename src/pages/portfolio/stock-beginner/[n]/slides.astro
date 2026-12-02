@@ -25,7 +25,7 @@ const { Content } = await render(e);
   <p id="credit"></p>
   <canvas id="bg" aria-hidden="true"></canvas>
   <div id="prog"><i></i></div>
-  <div id="src" hidden><Content /></div>
+  <div id="src" hidden><i id="ln" data-n={e.data.n}></i><Content /></div>
   <main id="deck">
     <section class="cover">
       <p class="part">주린이 경제공부 · {e.data.part}</p>
@@ -54,12 +54,56 @@ const { Content } = await render(e);
 
     /* ---------- 1. 원고를 슬라이드로 나누기 (회차를 바꿀 때마다 다시 실행) ---------- */
     let slides: HTMLElement[] = [], nextUrl: string | undefined, prevUrl: string | undefined;
+
+    /* ---------- 회차별 손질: 장 합치기·그림 넣기 (원고는 그대로 둔다) ---------- */
+    const MERGE: Record<number, number[][]> = { 1: [[4, 5]], 3: [[5, 6]], 8: [[9, 10, 1]], 10: [[20, 21, 1]], 11: [[6, 7]] }; // 장 번호는 표지=1 기준, 앞 장에 뒤 장을 붙인다(셋째 값 1이면 그림 옆이 아니라 아래에 이어 붙임)
+    const PHOTOS: Record<number, Record<number, string[][]>> = { // [파일, 설명, 출처]
+      13: {
+        4: [['pedals.svg', '중앙은행의 금리 조절은 자동차의 가속 페달과 브레이크', '']],
+        13: [['fedwatch.svg', 'CME FedWatch 방식 금리 예상 확률 예시', '']],
+        7: [['bg/fed.jpg', '미국 연방준비제도 본부(이클스 빌딩)', '사진: 미국 연방준비제도 이클스 빌딩 · 미국 연방준비제도, 퍼블릭 도메인, Wikimedia Commons']],
+      },
+      3: {
+        3: [['kiyosaki.jpg', '로버트 기요사키', '사진: Gage Skidmore, CC BY-SA 3.0, Wikimedia Commons']],
+        4: [['newcar.jpg', '새 차 전시장', '사진: Anthony Parkes, CC BY-SA 2.0, Wikimedia Commons'], ['fuel.jpg', '기름값은 매달 나간다', '사진: Harrison Keely, CC BY 4.0, Wikimedia Commons']],
+      },
+    };
+    const wrap = (sec: Element, cls: string) => { const d = document.createElement('div'); d.className = cls; [...sec.children].forEach(c => d.append(c)); sec.append(d); return d; };
+    function tweak(n: number) {
+      const secs = [...deck.children] as HTMLElement[]; // secs[k-1] = k번째 장
+      for (const [k, list] of Object.entries(PHOTOS[n] ?? {})) {
+        const sec = secs[+k - 1]; if (!sec) continue;
+        wrap(sec, 'main'); sec.classList.add('split');
+        const pic = document.createElement('div'); pic.className = 'pic';
+        pic.innerHTML = list.map(([f, alt, cr]) => `<figure><img src="/courses/stock-beginner/${f.includes('/') || f.endsWith('.svg') ? f : 'photos/' + f}" alt="${alt}">${cr ? `<figcaption>${cr}</figcaption>` : ''}</figure>`).join('');
+        sec.append(pic);
+      }
+      for (const [a, b, below] of [...(MERGE[n] ?? [])].sort((x, y) => y[0] - x[0])) {
+        const A = secs[a - 1], B = secs[b - 1]; if (!A || !B) continue;
+        if (B.firstElementChild?.classList.contains('cont')) B.firstElementChild.remove(); // 이어지는 장의 되풀이 소제목은 뺀다
+        if (!below && (A.classList.contains('fig') || B.classList.contains('fig'))) {
+          // 그림이 있으면 왼쪽 그림, 오른쪽 글
+          const m = wrap(A, 'main'); const t = document.createElement('div'); t.className = 'txt'; [...B.children].forEach(c => t.append(c)); A.append(t);
+          A.classList.add('split', 'fig'); void m;
+        } else {
+          B.firstElementChild?.classList.contains('h') && B.firstElementChild.classList.add('mid');
+          [...B.children].forEach(c => A.append(c));
+        }
+        B.remove();
+      }
+      if (n === 6) { // 6회 5장: 표를 이자 수준 그림으로
+        const t = secs[4]?.querySelector('table');
+        if (t) { const p = document.createElement('p'); p.innerHTML = '<img src="/courses/stock-beginner/debt-rate.svg" alt="빚마다 이자 수준이 다르다">'; t.replaceWith(p); }
+      }
+    }
     function build() {
     const srcBox = document.getElementById('src')!;
     // 원고에서 마크다운이 굵게 처리하지 못한 **…**(괄호 뒤 한글 등)를 슬라이드에서만 굵게 보여준다
     srcBox.querySelectorAll('p,li,td,blockquote').forEach(el => {
       if (el.innerHTML.includes('**')) el.innerHTML = el.innerHTML.replace(/\*\*([^*<]+?)\*\*/g, '<strong>$1</strong>');
     });
+    const ln = Number(srcBox.querySelector<HTMLElement>('#ln')?.dataset.n);
+    srcBox.querySelector('#ln')?.remove();
     const src = [...srcBox.children] as HTMLElement[];
     // 굵은 글씨만 있는 문단 = 소제목 (회차 페이지 CSS와 같은 기준)
     const isHead = (el: Element) => el.tagName === 'P' && el.children.length === 1 &&
@@ -72,8 +116,10 @@ const { Content } = await render(e);
     };
     const addHead = () => { if (head) { const h = head.cloneNode(true) as HTMLElement; h.className = 'h cont'; cur.append(h); } };
     open();
+    let skip = false;
     for (const el of src) {
-      if (isHead(el) && /^해 ?보기$/.test(el.textContent!.trim())) break; // 발표에서는 '해 보기'(맨 끝 숙제)를 뺀다
+      if (isHead(el)) skip = /^해 ?보기$/.test(el.textContent!.trim()); // 발표에서는 '해 보기'(숙제) 블록만 뺀다
+      if (skip) continue;
       if (isHead(el)) {
         open(); head = el; el.className = 'h'; cur.append(el);
         headOnce = /배울 것/.test(el.textContent!); // 학습 목표 상자는 다음 슬라이드로 제목을 끌고 가지 않는다
@@ -103,6 +149,7 @@ const { Content } = await render(e);
     }
     open();
     deck.querySelectorAll('section').forEach(s => { if (s.children.length === 1 && s.firstElementChild!.classList.contains('cont')) s.remove(); });
+    tweak(ln);
     nextUrl = document.querySelector<HTMLAnchorElement>('#bar a[title="다음 회차"]')?.href;
     prevUrl = document.querySelector<HTMLAnchorElement>('#bar a[title="이전 회차"]')?.href;
     // '다음 시간' 장은 뺀다. 마지막 회차만 '강좌를 마칩니다' 장을 둔다
@@ -374,6 +421,17 @@ const { Content } = await render(e);
     #deck blockquote{margin:0 0 .7em; padding:.4em 1em; border-left:4px solid var(--accent); background:rgba(255,255,255,.04); border-radius:0 10px 10px 0; color:var(--ink2)}
     #deck .fig{font-size:clamp(16px,1.6vw,28px)}
     #deck .fig .h{font-size:1.5em}
+    #deck .h.mid{margin-top:1.4em}
+    #deck section.split.on{display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:3vw; align-content:center; align-items:center}
+    #deck section.split > *{max-width:none; margin:0}
+    #deck .split .pic{display:flex; flex-direction:column; gap:1.2vh}
+    #deck .split .pic figure{margin:0} #deck .split .pic img{display:block; width:100%; max-height:34vh; object-fit:cover; border-radius:14px; box-shadow:0 18px 44px rgba(0,0,0,.45)}
+    #deck .split .pic:has(figure:only-child) img{max-height:62vh; object-position:top}
+    #deck section.split:has(.pic svg.chart){grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+    #deck .split .pic svg.chart{width:100%; max-height:56vh; height:auto}
+    #deck .split .pic figcaption{font-size:.5em; color:var(--ink3); line-height:1.4; margin-top:.3em}
+    #deck .split.fig .main p > img, #deck .split.fig .main svg.chart{max-height:60vh}
+    #deck .split .txt{font-size:.95em}
     #deck .fig .lead{font-size:1.25em; color:var(--ink2)}
     #deck svg.chart,#deck .fig p > img{display:block; width:auto; max-width:100%; max-height:66vh; margin:0 auto; background:#fff; border-radius:16px; box-shadow:0 24px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.08)}
     #deck svg.chart{width:100%}
