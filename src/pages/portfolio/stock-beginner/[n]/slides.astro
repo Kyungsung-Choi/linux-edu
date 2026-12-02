@@ -70,8 +70,20 @@ const { Content } = await render(e);
     };
     const NEWSLIDE: Record<number, Record<number, string[]>> = { 13: { 13: ['fedwatch.svg', 'CME FedWatch 방식 금리 예상 확률 예시'] } }; // 해당 장 바로 뒤에 그림만 있는 새 장을 끼운다
     const wrap = (sec: Element, cls: string) => { const d = document.createElement('div'); d.className = cls; [...sec.children].forEach(c => d.append(c)); sec.append(d); return d; };
+    const COVER: Record<number, string[]> = { // 표지 오른쪽 인물사진 [파일, 이름, 출처]
+      33: ['graham.jpg', '벤저민 그레이엄', '작자 미상, 퍼블릭 도메인, Wikimedia Commons'],
+      34: ['buffett.jpg', '워런 버핏', 'Mark Hirschey, CC BY-SA 2.0, Wikimedia Commons'],
+      35: ['munger.jpg', '찰리 멍거', 'Nick, CC BY 2.0, Wikimedia Commons'],
+    };
     function tweak(n: number) {
       const secs = [...deck.children] as HTMLElement[]; // secs[k-1] = k번째 장
+      const cv = COVER[n];
+      if (cv && secs[0]) {
+        secs[0].querySelector('.portrait')?.remove();
+        const f = document.createElement('figure'); f.className = 'portrait';
+        f.innerHTML = `<img src="/courses/stock-beginner/people/${cv[0]}" alt="${cv[1]} 사진"><figcaption>사진: ${cv[1]} · ${cv[2]}</figcaption>`;
+        secs[0].append(f);
+      }
       for (const [k, list] of Object.entries(PHOTOS[n] ?? {})) {
         const sec = secs[+k - 1]; if (!sec) continue;
         wrap(sec, 'main'); sec.classList.add('split');
@@ -464,6 +476,9 @@ const { Content } = await render(e);
     #deck .cover h1{font-size:2.5em; line-height:1.25; letter-spacing:-.035em; margin:.25em 0 .7em; font-weight:800; text-shadow:0 4px 30px rgba(0,0,0,.6)}
     #deck .cover h1 span{display:block; font-size:.42em; font-weight:700; color:var(--accent); margin-bottom:.3em}
     #deck .cover .hint{color:var(--ink3); font-size:.5em}
+    #deck .cover .portrait{position:absolute; top:6vh; bottom:6vh; right:9vw; width:min(26vw,38vh); max-width:none; margin:0; display:flex; flex-direction:column; justify-content:center; pointer-events:none}
+    #deck .cover .portrait img{width:100%; aspect-ratio:4/5; object-fit:cover; object-position:top; border-radius:14px; box-shadow:0 24px 60px rgba(0,0,0,.5)}
+    #deck .cover .portrait figcaption{margin-top:8px; font-size:.38em; line-height:1.4; color:var(--ink3)}
     #bar{position:fixed; left:0; right:0; bottom:0; height:56px; display:flex; align-items:center; justify-content:center; gap:14px; font-size:15px; color:var(--ink3); border-top:1px solid var(--rule); background:rgba(13,18,32,.85); backdrop-filter:blur(8px); z-index:3}
     #bar a{color:var(--ink3); text-decoration:none; min-width:60px} #bar a:hover{color:var(--accent)}
     #bar button{font:inherit; background:rgba(255,255,255,.04); border:1px solid var(--rule); color:var(--ink2); border-radius:8px; padding:6px 12px; cursor:pointer}
