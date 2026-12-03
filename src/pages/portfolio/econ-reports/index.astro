@@ -1,0 +1,90 @@
+---
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+
+// 경제 리포트 목록: 연준·뉴욕 연은·CBO·BIS·한국은행·KDI·국회예산정책처의 새 자료(public/data/econ-list.json, scripts/econ-sync.mjs 와 econ-kr-collect.ego.js 가 덧붙임).
+// 브리핑은 src/data/press/*.json 중 category 가 '경제 리포트'인 것. 브리핑에 담긴 자료는 public/data/econ-briefed.json({자료ID: 브리핑 날짜키})로 표시한다.
+const press = Object.entries(import.meta.glob<{ title: string; category?: string; date: string }>('../../../data/press/*.json', { eager: true, import: 'default' }))
+  .map(([f, d]) => ({ day: f.match(/(\d{4}-\d{2}-\d{2}(?:_[a-z0-9]+)?)\.json$/)?.[1] ?? '', d }))
+  .filter((x) => x.day && x.d.category === '경제 리포트').sort((a, b) => b.day.localeCompare(a.day));
+
+const TITLE = '경제 리포트 브리핑 · 앵두아빠의 AI공부방';
+const DESC = '중앙은행과 국책연구기관이 새로 올린 경제 리포트 목록과, 그중 고른 자료를 신문처럼 요약한 브리핑.';
+const TABS: [string, string][] = [['all', '전체'], ['A', '중요'], ['us', '미국'], ['intl', '국제(BIS)'], ['kr', '국내']];
+---
+<SiteLayout title={TITLE} description={DESC} path="/portfolio/econ-reports/" active="portfolio">
+  <h1 class="ec__h">경제 리포트 브리핑</h1>
+  <p class="ec__p">연준, 뉴욕 연은, 미 의회예산처(CBO), BIS, 한국은행, KDI, 국회예산정책처가 새로 올린 자료의 목록입니다. 내용이 많아서 <b>중요</b>한 자료(통화정책, 전망, 안정보고서 등)를 먼저 고르고, 그중에서 읽은 자료를 신문 형태의 <b>브리핑</b>으로 요약해 올립니다. 목록에 있어도 브리핑이 없는 자료는 아직 요약하지 않은 것입니다. 미국·BIS 자료의 제목은 영어 원문입니다.</p>
+  {press.length > 0 && (
+    <p class="ec__latest">최신 브리핑: <a href={`/portfolio/press/?d=${press[0].day}`} target="_blank" rel="noopener">{press[0].d.title}</a> · {press[0].d.date}{press.length > 1 && <span> (이전 브리핑 {press.length - 1}건은 <a href="/portfolio/press/" target="_blank" rel="noopener">언론 브리핑</a> 화면의 ‘경제 리포트’ 분류)</span>}</p>
+  )}
+  <div class="ec__tabs" role="tablist" aria-label="구분">{TABS.map(([k, l], i) => <button type="button" class={`ec__tab${i === 0 ? ' is-on' : ''}`} data-k={k}>{l}</button>)}</div>
+  <div class="ec__row"><input id="ec-q" class="ec__q" type="search" placeholder="제목·소개 검색" aria-label="목록 검색" /><select id="ec-src" class="ec__sel" aria-label="기관"><option value="">모든 기관</option></select></div>
+  <p id="ec-upd" class="ec__u"></p>
+  <ul id="ec-list" class="ec__list" aria-live="polite"></ul>
+  <p id="ec-msg" class="ec__msg">목록을 불러오는 중입니다.</p>
+  <div class="ec__pg"><button type="button" id="ec-prev" class="ec__b" disabled>← 이전</button><span id="ec-n"></span><button type="button" id="ec-next" class="ec__b" disabled>다음 →</button></div>
+</SiteLayout>
+
+<script>
+  type Item = { id: string; src: string; srcName: string; region: string; grade: string; title: string; url: string; date: string; desc: string };
+  const $ = (id: string) => document.getElementById(id)!;
+  const list = $('ec-list'), msg = $('ec-msg'), prev = $('ec-prev') as HTMLButtonElement, next = $('ec-next') as HTMLButtonElement, nEl = $('ec-n'), q = $('ec-q') as HTMLInputElement, upd = $('ec-upd'), sel = $('ec-src') as HTMLSelectElement;
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.ec__tab'));
+  const GRADE: Record<string, string> = { A: '중요', B: '일반', C: '참고' }, SIZE = 20;
+  let items: Item[] = [], briefed: Record<string, string> = {}, tab = 'all', page = 0, term = '', srcKey = '';
+  const mk = (t: string, c?: string) => { const e = document.createElement(t); if (c) e.className = c; return e; };
+  const view = () => items.filter((i) => (tab === 'all' || (tab === 'A' ? i.grade === 'A' : i.region === tab)) && (!srcKey || i.src === srcKey) && (!term || (i.title + ' ' + i.desc + ' ' + i.srcName).toLowerCase().includes(term)));
+  function render() {
+    const v = view(), pages = Math.max(1, Math.ceil(v.length / SIZE)); page = Math.min(page, pages - 1);
+    list.replaceChildren(); msg.hidden = v.length > 0; if (!v.length) msg.textContent = '해당하는 자료가 없습니다.';
+    for (const i of v.slice(page * SIZE, page * SIZE + SIZE)) {
+      const li = mk('li', 'ec__it'), a = mk('a', 'ec__t') as HTMLAnchorElement; a.href = i.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = i.title;
+      const m = mk('p', 'ec__m'); m.append(`${i.srcName} · ${i.date} · `); const g = mk('span', `ec__g ec__g--${i.grade}`); g.textContent = GRADE[i.grade] || i.grade; m.append(g);
+      li.append(a, m);
+      if (i.desc) { const d = mk('p', 'ec__d'); d.textContent = i.desc; li.append(d); }
+      if (briefed[i.id]) { const b = mk('a', 'ec__b ec__b--on') as HTMLAnchorElement; b.href = `/portfolio/press/?d=${briefed[i.id]}`; b.target = '_blank'; b.rel = 'noopener'; b.textContent = '브리핑 보기'; li.append(b); }
+      list.append(li);
+    }
+    nEl.textContent = `${page + 1} / ${pages}쪽 · ${v.length}건`; prev.disabled = page === 0; next.disabled = page >= pages - 1;
+  }
+  const go = () => { page = 0; render(); };
+  tabs.forEach((t) => t.addEventListener('click', () => { tab = t.dataset.k || 'all'; tabs.forEach((x) => x.classList.toggle('is-on', x === t)); go(); }));
+  sel.addEventListener('change', () => { srcKey = sel.value; go(); });
+  let tm = 0; q.addEventListener('input', () => { clearTimeout(tm); tm = window.setTimeout(() => { term = q.value.trim().toLowerCase(); go(); }, 200); });
+  prev.addEventListener('click', () => { page--; render(); window.scrollTo(0, 0); });
+  next.addEventListener('click', () => { page++; render(); window.scrollTo(0, 0); });
+  Promise.all([fetch('/data/econ-list.json').then((r) => r.json()), fetch('/data/econ-briefed.json').then((r) => r.json()).catch(() => ({}))]).then(([l, b]) => {
+    items = l.items; briefed = b; upd.textContent = `목록 갱신 ${l.updated} · 저장 ${items.length}건`;
+    const names = new Map(items.map((i) => [i.src, i.srcName])); for (const [k, n] of names) { const o = document.createElement('option'); o.value = k; o.textContent = n; sel.append(o); }
+    render();
+  }).catch(() => { msg.textContent = '목록을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.'; });
+</script>
+
+<style is:global>
+  .ec__h{font-size:clamp(1.5rem,3vw,2rem); letter-spacing:-.03em; margin:8px 0 10px}
+  .ec__p{color:var(--ink2); line-height:1.75; max-width:46em; margin:0 0 14px; word-break:keep-all}
+  .ec__latest{margin:0 0 18px; padding:10px 14px; background:var(--surface2); border:1px solid var(--rule); border-radius:8px; font-size:.92rem}
+  .ec__tabs{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px}
+  .ec__tab{font:inherit; font-size:.9rem; color:var(--ink2); background:var(--surface2); border:1px solid var(--rule); border-radius:999px; padding:6px 14px; cursor:pointer}
+  .ec__tab:hover{border-color:var(--accent-line); color:var(--accent)}
+  .ec__tab.is-on{background:var(--ink); color:var(--bg,#fff); border-color:var(--ink)}
+  .ec__row{display:flex; flex-wrap:wrap; gap:10px; margin:0 0 6px}
+  .ec__q,.ec__sel{font:inherit; font-size:.95rem; color:var(--ink); background:var(--surface); border:1px solid var(--rule2); border-radius:8px; padding:8px 12px}
+  .ec__q{flex:1 1 16em; max-width:30em}
+  .ec__u{font-size:.8rem; color:var(--ink3); margin:0 0 12px}
+  .ec__list{list-style:none; margin:0; padding:0; border-top:1px solid var(--rule)}
+  .ec__it{padding:14px 0; border-bottom:1px solid var(--rule)}
+  .ec__t{display:block; font-size:1.05rem; font-weight:600; line-height:1.45; color:var(--ink); text-decoration:none; word-break:keep-all}
+  .ec__t:hover{color:var(--accent); text-decoration:underline}
+  .ec__m{margin:4px 0 0; font-size:.84rem; color:var(--ink3)}
+  .ec__g{display:inline-block; padding:0 7px; border-radius:999px; border:1px solid var(--rule2); font-size:.76rem}
+  .ec__g--A{background:var(--ink); color:var(--bg,#fff); border-color:var(--ink)}
+  .ec__d{margin:6px 0 0; color:var(--ink2); font-size:.9rem; line-height:1.6; max-width:52em; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  .ec__b{display:inline-block; margin-top:8px; font:inherit; font-size:.85rem; color:var(--ink2); background:var(--surface2); border:1px solid var(--rule); border-radius:8px; padding:5px 12px; cursor:pointer; text-decoration:none}
+  .ec__b:hover:not(:disabled){border-color:var(--accent-line); color:var(--accent)}
+  .ec__b:disabled{opacity:.4; cursor:default}
+  .ec__b--on{background:var(--ink); color:var(--bg,#fff); border-color:var(--ink)}
+  .ec__msg{color:var(--ink2); padding:20px 0}
+  .ec__pg{display:flex; align-items:center; justify-content:center; gap:16px; padding:22px 0 60px; color:var(--ink2)}
+  [hidden]{display:none !important}
+</style>

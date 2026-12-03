@@ -120,6 +120,20 @@ export const projects: Project[] = [
     newWindow: true,
   },
   {
+    slug: 'econ-reports',
+    section: 'portfolio',
+    category: '경제·뉴스',
+    title: '경제 리포트 브리핑',
+    kind: '자료 브리핑',
+    summary:
+      '연준, 뉴욕 연은, 미 의회예산처, BIS, 한국은행, KDI, 국회예산정책처가 새로 올린 자료를 모아 중요도별로 보여 주고, 그중 고른 리포트는 신문 형태로 요약해 올립니다.',
+    tags: ['중앙은행', '국책연구', '새 자료 목록', '브리핑 요약'],
+    href: '/portfolio/econ-reports/',
+    status: '진행 중',
+    year: 2026,
+    newWindow: true,
+  },
+  {
     slug: 'tube-amp',
     section: 'portfolio',
     category: '전자·하드웨어',
