@@ -480,8 +480,9 @@ const { Content } = await render(e);
     #deck td{font-variant-numeric:tabular-nums}
     #deck .fig table{font-size:1.35em}
     #deck tr:last-child td{border-bottom:0}
-    #deck .books{list-style:none; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:26px}
-    #deck .books a{display:flex; flex-direction:column; gap:6px; color:var(--ink); text-decoration:none; line-height:1.4}
+    #deck .books{list-style:none; padding:0; display:flex; flex-wrap:wrap; justify-content:center; gap:26px}
+    #deck .books li{flex:0 1 190px; min-width:120px; max-width:210px}
+    #deck .books a{display:flex; flex-direction:column; align-items:center; text-align:center; gap:6px; color:var(--ink); text-decoration:none; line-height:1.4}
     #deck .books img{width:100%; aspect-ratio:3/4.3; object-fit:cover; border-radius:6px; margin:0; box-shadow:0 14px 30px rgba(0,0,0,.5)}
     #deck .books span,#deck .books__src{color:var(--ink3); font-size:.8em}
     #deck .people{display:grid; grid-template-columns:repeat(3,1fr); gap:26px}
