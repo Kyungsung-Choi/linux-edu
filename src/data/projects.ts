@@ -14,6 +14,8 @@ export interface Project {
   year: number;
   /** true면 카드를 눌렀을 때 새 창(탭)으로 연다 */
   newWindow?: boolean;
+  /** true면 운영자(ADMIN_UIDS)로 로그인했을 때만 카드가 보인다. 주소 자체는 공개 페이지 소스에 남는다 */
+  adminOnly?: boolean;
 }
 
 /** 항목을 추가하려면 이 배열에 객체 하나만 넣으면 된다. section 으로 포트폴리오/자료실을 가른다. */
@@ -87,6 +89,21 @@ export const projects: Project[] = [
     status: '진행 중',
     year: 2026,
     newWindow: true,
+  },
+  {
+    slug: 'stock-screener',
+    section: 'portfolio',
+    category: '경제·뉴스',
+    title: '한국 주식 스크리너',
+    kind: '개인 도구',
+    summary:
+      '재무제표·이익수익률·안전마진으로 한국 종목을 걸러 보고, 관심종목에 매수가 알림을 걸어 두는 스크리너. 내 컴퓨터의 데이터베이스를 쓰므로 이 컴퓨터에서 앱(3000번 포트)을 켜 둔 때만 열립니다.',
+    tags: ['스크리너', '재무제표', '안전마진', '관심종목'],
+    href: 'http://localhost:3000/kr',
+    status: '진행 중',
+    year: 2026,
+    newWindow: true,
+    adminOnly: true,
   },
   {
     slug: 'tube-amp',

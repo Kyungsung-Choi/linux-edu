@@ -12,7 +12,7 @@ const { groups, allNew = false } = Astro.props;
         <h3 class="cat__h">{g.c}</h3>
         <ul class="cards">
           {g.items.map((p) => (
-            <li>
+            <li hidden={p.adminOnly} data-admin={p.adminOnly ? '' : undefined}>
               <a class="card" href={p.href} target={allNew || p.newWindow ? '_blank' : undefined} rel={allNew || p.newWindow ? 'noopener' : undefined}>
                 <img class="card__img" src={`/cards/${p.slug}.svg`} alt="" width="320" height="200" loading="lazy" />
                 <span class="card__body">
@@ -39,4 +39,9 @@ const { groups, allNew = false } = Astro.props;
     r.addEventListener('click', () => t.scrollBy({ left: t.clientWidth * 0.9, behavior: 'smooth' }));
     t.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
   }
+  // 운영자 로그인일 때만 adminOnly 카드를 보인다(로그인 확인 실패 시 숨긴 채 둔다)
+  const adminCards = document.querySelectorAll('li[data-admin]');
+  if (adminCards.length) fetch('/api/auth/me', { credentials: 'same-origin' }).then((r) => r.json()).then((j) => {
+    if (j.user?.admin) { adminCards.forEach((li) => ((li as HTMLElement).hidden = false)); dispatchEvent(new Event('resize')); }
+  }).catch(() => {});
 </script>

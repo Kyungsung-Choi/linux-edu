@@ -13,6 +13,8 @@ const issues = Object.entries(files)
   .map((i) => ({ ...i, cat: i.data.category ?? (/WSJ|월스트리트/.test(i.data.band_left ?? i.data.title) ? 'WSJ' : /Economist|이코노미스트/.test(i.data.band_left ?? i.data.title) ? '이코노미스트' : /블로그/.test(i.data.band_left ?? i.data.title) ? '블로그' : '기타') }))
   .sort((a, b) => b.day.localeCompare(a.day));
 const cats = [...new Set(issues.map((i) => i.cat))];
+// WSJ 기사별 음성: public/press/audio/<날짜>/NN.mp3 (NN은 기사 순번, scripts/press-audio.py 가 만든다)
+const audio = new Set(Object.keys(import.meta.glob('../../../../public/press/audio/*/*.mp3')).map((f) => f.match(/audio\/([^/]+)\/(\d+)\.mp3$/)).filter(Boolean).map((m) => `${m![1]}:${Number(m![2])}`));
 const pdfs = new Set(Object.keys(import.meta.glob('../../../../public/press/*.pdf')).map((f) => f.match(/(\d{4}-\d{2}-\d{2}(?:_[a-z0-9]+)?)\.pdf$/)?.[1]));
 
 // 본문 끝에 ' ▶ 첨언: ...' 이 붙은 기사는 요약과 첨언을 나눠 보여 준다.
@@ -44,6 +46,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
           <button type="button" id="fs-down" class="pbtn" aria-label="글자 작게">가−</button>
           <button type="button" id="fs-up" class="pbtn" aria-label="글자 크게">가＋</button>
         </span>
+        <button type="button" id="playall" class="pbtn" hidden>▶ 전체 듣기</button>
         <span class="picker__n">{issues.length}건 보관</span>
       </div>
 
@@ -72,6 +75,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
               <article class="top">
                 {a.kicker && <span class="kick">{a.kicker}</span>}
                 <h2 class="top__h">{a.headline}</h2>
+                {audio.has(`${i.day}:0`) && <button type="button" class="aud" data-day={i.day} data-n="0" hidden>▶ 듣기</button>}
                 {a.sub && <p class="sub">{a.sub}</p>}
                 <p class="tx cols">{parts(a.body)[0]}</p>
                 {parts(a.body)[1] && <p class="note"><b>첨언</b>{parts(a.body)[1]}</p>}
@@ -80,10 +84,11 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
             ))}
             </div>
             <div class="others">
-              {i.data.articles.slice(1).map((a) => (
+              {i.data.articles.slice(1).map((a, k) => (
                 <article class="art">
                   {a.kicker && <span class="kick">{a.kicker}</span>}
                   <h2 class="art__h">{a.headline}</h2>
+                  {audio.has(`${i.day}:${k + 1}`) && <button type="button" class="aud" data-day={i.day} data-n={k + 1} hidden>▶ 듣기</button>}
                   {a.sub && <p class="sub sub--s">{a.sub}</p>}
                   {a.images && a.images.map((im) => <figure class="fig"><img src={im.src} alt={im.alt} loading="lazy" /></figure>)}
                   <p class="tx">{parts(a.body)[0]}</p>
@@ -103,6 +108,15 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
       ))}
     </>
   )}
+<div id="ply" class="ply" hidden>
+    <button type="button" id="ply-prev" class="ply__b" aria-label="이전 기사">⏮</button>
+    <button type="button" id="ply-pp" class="ply__b ply__b--main" aria-label="재생/멈춤">⏸</button>
+    <button type="button" id="ply-next" class="ply__b" aria-label="다음 기사">⏭</button>
+    <span id="ply-t" class="ply__t"></span>
+    <label class="ply__o"><input type="checkbox" id="ply-cont" /> 연속 재생</label>
+    <select id="ply-rate" aria-label="재생 속도"><option value="1">1.0배</option><option value="1.1" selected>1.1배</option><option value="1.25">1.25배</option><option value="1.5">1.5배</option></select>
+    <button type="button" id="ply-x" class="ply__b" aria-label="플레이어 닫기">✕</button>
+  </div>
 </SiteLayout>
 
 <script>
@@ -128,7 +142,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
     if (!Array.from(sel.options).some((o) => o.value === day)) day = sel.options[0].value;
     sel.value = day;
     secs.forEach((s) => { s.hidden = s.dataset.day !== day; });
-    cur = secs.find((s) => s.dataset.day === day) ?? null; page = 0; paginate();
+    cur = secs.find((s) => s.dataset.day === day) ?? null; page = 0; paginate(); syncAll();
     const i = sel.selectedIndex;
     if (newer) newer.disabled = i === 0;
     if (older) older.disabled = i === sel.options.length - 1;
@@ -186,6 +200,47 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
   down?.addEventListener('click', () => { zi = Math.max(0, zi - 1); applyZoom(); });
   up?.addEventListener('click', () => { zi = Math.min(STEPS.length - 1, zi + 1); applyZoom(); });
   applyZoom();
+
+  // 기사별 음성: 운영자 로그인일 때만 버튼이 보인다. 한 기사 듣기, 연속 재생(다음 기사로 자동), 속도 조절
+  const au = new Audio(); au.preload = 'auto';
+  const ply = document.getElementById('ply') as HTMLElement, plyT = document.getElementById('ply-t') as HTMLElement;
+  const plyPP = document.getElementById('ply-pp') as HTMLButtonElement, cont = document.getElementById('ply-cont') as HTMLInputElement, rateSel = document.getElementById('ply-rate') as HTMLSelectElement;
+  const playAll = document.getElementById('playall') as HTMLButtonElement | null;
+  let isAdmin = false, list: HTMLElement[] = [], pos = -1;
+  const audBtns = () => (cur ? Array.from(cur.querySelectorAll<HTMLElement>('.aud')) : []);
+  const srcOf = (b: HTMLElement) => `/press/audio/${b.dataset.day}/${String(b.dataset.n).padStart(2, '0')}.mp3`;
+  const headline = (b: HTMLElement) => b.closest('article')?.querySelector('h2')?.textContent ?? '';
+  function syncAll() { if (playAll) playAll.hidden = !(isAdmin && audBtns().length); }
+  function mark() { document.querySelectorAll<HTMLElement>('.aud').forEach((b) => { const on = b === list[pos] && !au.paused; b.classList.toggle('is-on', on); b.textContent = on ? '⏸ 멈춤' : '▶ 듣기'; }); plyPP.textContent = au.paused ? '▶' : '⏸'; }
+  function goTo(b: HTMLElement) { // 듣는 기사가 있는 쪽으로 넘긴다
+    const art = b.closest('article'); if (!art || !cur) return;
+    const arts = Array.from(cur.querySelectorAll<HTMLElement>('.others > .art'));
+    page = art.classList.contains('top') ? 0 : Math.floor(arts.indexOf(art as HTMLElement) / per()) + 1; paginate();
+  }
+  function play(l: HTMLElement[], k: number) {
+    list = l; pos = k; const b = l[k]; au.src = srcOf(b); au.defaultPlaybackRate = au.playbackRate = Number(rateSel.value);
+    au.play().catch(() => {}); ply.hidden = false; plyT.textContent = headline(b); goTo(b);
+    if (l[k + 1]) fetch(srcOf(l[k + 1])).catch(() => {}); // 다음 기사 미리 받기
+    if ('mediaSession' in navigator) { navigator.mediaSession.metadata = new MediaMetadata({ title: headline(b), artist: '언론기사 브리핑' }); navigator.mediaSession.setActionHandler('previoustrack', () => step(-1)); navigator.mediaSession.setActionHandler('nexttrack', () => step(1)); }
+  }
+  function step(d: number) { const k = pos + d; if (k >= 0 && k < list.length) play(list, k); }
+  document.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('.aud'); if (!b) return;
+    if (list[pos] === b) { au.paused ? au.play() : au.pause(); return; }
+    const l = audBtns(); play(l, l.indexOf(b));
+  });
+  playAll?.addEventListener('click', () => { cont.checked = true; const l = audBtns(); if (l.length) play(l, 0); });
+  plyPP.addEventListener('click', () => (au.paused ? au.play() : au.pause()));
+  document.getElementById('ply-prev')?.addEventListener('click', () => step(-1));
+  document.getElementById('ply-next')?.addEventListener('click', () => step(1));
+  document.getElementById('ply-x')?.addEventListener('click', () => { au.pause(); ply.hidden = true; list = []; pos = -1; mark(); });
+  au.addEventListener('play', mark); au.addEventListener('pause', mark);
+  au.addEventListener('ended', () => { if (cont.checked && pos + 1 < list.length) step(1); else mark(); });
+  try { const r = localStorage.getItem('press-rate'); if (r && Array.from(rateSel.options).some((o) => o.value === r)) rateSel.value = r; } catch (e) {}
+  rateSel.addEventListener('change', () => { au.playbackRate = au.defaultPlaybackRate = Number(rateSel.value); try { localStorage.setItem('press-rate', rateSel.value); } catch (e) {} });
+  fetch('/api/auth/me', { credentials: 'same-origin' }).then((r) => r.json()).then((j) => {
+    if (j.user?.admin) { isAdmin = true; document.querySelectorAll<HTMLElement>('.aud').forEach((b) => (b.hidden = false)); syncAll(); }
+  }).catch(() => {});
   {
     const d0 = new URLSearchParams(location.search).get('d') ?? '';
     const c0 = allOpts.find((o) => o.v === d0)?.c ?? '';
@@ -196,6 +251,15 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
 
 <style is:global>
   .empty{color:var(--ink2); padding:20px 0 80px}
+  .aud{display:inline-block; margin:2px 0 8px; font-family:'Apple SD Gothic Neo','IBM Plex Sans KR',sans-serif; font-size:.78rem; color:#111; background:#fff; border:1px solid #111; border-radius:999px; padding:2px 11px; cursor:pointer}
+  .aud.is-on{background:#111; color:#fff}
+  .top .aud{display:table; margin-left:auto; margin-right:auto}
+  .ply{position:fixed; left:0; right:0; bottom:0; z-index:30; display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px)); background:#111; color:#fff; font-size:.85rem; box-shadow:0 -6px 20px rgba(0,0,0,.25)}
+  .ply__b{font:inherit; color:#fff; background:transparent; border:1px solid #666; border-radius:999px; min-width:36px; height:34px; padding:0 10px; cursor:pointer}
+  .ply__b--main{background:#fff; color:#111; border-color:#fff}
+  .ply__t{flex:1 1 180px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .ply__o{display:flex; align-items:center; gap:5px; white-space:nowrap}
+  .ply select{font:inherit; color:#111; background:#fff; border:0; border-radius:6px; padding:4px 6px}
   .picker{display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:0 0 28px}
   .picker__l{font-size:.85rem; color:var(--ink2)}
   #day{font:inherit; font-size:.95rem; color:var(--ink); background:var(--surface); border:1px solid var(--rule2); border-radius:8px; padding:6px 12px}
