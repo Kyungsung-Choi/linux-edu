@@ -1,0 +1,79 @@
+---
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+
+// OECD 보고서·연구논문 목록(OECD 공식 RSS를 /api/oecd 가 중계). 브리핑은 요청한 보고서만 만들어 언론기사 브리핑(/portfolio/press/)에 올린다.
+// 브리핑 파일 이름이 src/data/press/<날짜>_<보고서 ID 8자리>.json 이면 그 보고서의 "브리핑 보기" 버튼이 켜진다.
+const files = Object.keys(import.meta.glob('../../../data/press/*.json'));
+const done: Record<string, string> = {};
+for (const f of files) { const m = f.match(/(\d{4}-\d{2}-\d{2}_([0-9a-f]{8}))\.json$/); if (m) done[m[2]] = m[1]; }
+
+const TITLE = 'OECD 보고서 및 연구논문 · 앵두아빠의 AI공부방';
+const DESC = 'OECD가 펴낸 보고서와 연구논문 목록. 필요한 보고서는 읽고 브리핑으로 요약해 올립니다.';
+const TYPES: [string, string][] = [['all', '전체'], ['reports', '보고서'], ['working-papers', '연구논문(워킹페이퍼)'], ['policy-papers', '정책 논문'], ['policy-briefs', '정책 브리프'], ['case-studies', '사례 연구']];
+---
+<SiteLayout title={TITLE} description={DESC} path="/portfolio/oecd/" active="portfolio">
+  <h1 class="oe__h">OECD 보고서 및 연구논문</h1>
+  <p class="oe__p">OECD 사이트 출판물 메뉴의 목록입니다. 최신순이고 OECD가 올리면 따라서 바뀝니다. 제목을 누르면 OECD 원문 페이지가 열립니다. 읽어 둔 보고서에는 <b>브리핑 보기</b>가 붙고, 아직 없는 보고서는 아래 <b>요약 요청 문구 복사</b>를 눌러 알려 주시면 읽고 요약해 올립니다.</p>
+  <div class="oe__tabs" role="tablist" aria-label="종류">{TYPES.map(([k, l], i) => <button type="button" class={`oe__tab${i === 0 ? ' is-on' : ''}`} data-type={k}>{l}</button>)}</div>
+  <ul id="oe-list" class="oe__list" aria-live="polite"></ul>
+  <p id="oe-msg" class="oe__msg">목록을 불러오는 중입니다.</p>
+  <div class="oe__pg"><button type="button" id="oe-prev" class="oe__b" disabled>← 이전</button><span id="oe-n"></span><button type="button" id="oe-next" class="oe__b" disabled>다음 →</button></div>
+  <script is:inline type="application/json" id="oe-done" set:html={JSON.stringify(done)}></script>
+</SiteLayout>
+
+<script>
+  const done: Record<string, string> = JSON.parse(document.getElementById('oe-done')!.textContent || '{}');
+  const list = document.getElementById('oe-list')!, msg = document.getElementById('oe-msg')!, prev = document.getElementById('oe-prev') as HTMLButtonElement, next = document.getElementById('oe-next') as HTMLButtonElement, nEl = document.getElementById('oe-n')!;
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.oe__tab'));
+  let type = 'all', page = 0, token = 0;
+  const KO: Record<string, string> = { Report: '보고서', 'Working paper': '연구논문', 'Policy paper': '정책 논문', 'Policy brief': '정책 브리프', 'Case study': '사례 연구' };
+  const mk = (t: string, c?: string) => { const e = document.createElement(t); if (c) e.className = c; return e; };
+  async function load() {
+    const my = ++token; msg.hidden = false; msg.textContent = '목록을 불러오는 중입니다.'; list.replaceChildren(); prev.disabled = next.disabled = true;
+    try {
+      const r = await fetch(`/api/oecd?type=${type}&page=${page}&size=20`); const j = await r.json();
+      if (my !== token) return; if (!r.ok) throw new Error();
+      for (const i of j.items) {
+        const li = mk('li', 'oe__it'), a = mk('a', 'oe__t') as HTMLAnchorElement; a.href = i.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = i.title;
+        const m = mk('p', 'oe__m'); m.textContent = [KO[i.type] || i.type, i.date, ...i.areas].filter(Boolean).join(' · ');
+        const row = mk('div', 'oe__r');
+        if (done[i.id]) { const b = mk('a', 'oe__b oe__b--on') as HTMLAnchorElement; b.href = `/portfolio/press/?d=${done[i.id]}`; b.target = '_blank'; b.rel = 'noopener'; b.textContent = '브리핑 보기'; row.append(b); }
+        else {
+          const w = mk('span', 'oe__w'); w.textContent = '요약 대기'; const c = mk('button', 'oe__b') as HTMLButtonElement; c.type = 'button'; c.textContent = '요약 요청 문구 복사';
+          c.onclick = async () => { const t = `OECD 보고서 요약해줘: ${i.title} ${i.url}`; try { await navigator.clipboard.writeText(t); c.textContent = '복사됨'; } catch { prompt('아래 문구를 복사하세요', t); } setTimeout(() => (c.textContent = '요약 요청 문구 복사'), 1800); };
+          row.append(w, c);
+        }
+        li.append(a, m, row); list.append(li);
+      }
+      msg.hidden = j.items.length > 0; if (!j.items.length) msg.textContent = '더 이상 목록이 없습니다.';
+      nEl.textContent = `${page + 1}쪽`; prev.disabled = page === 0; next.disabled = !j.more; window.scrollTo(0, 0);
+    } catch { if (my === token) msg.textContent = 'OECD 목록을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.'; }
+  }
+  tabs.forEach((t) => t.addEventListener('click', () => { type = t.dataset.type || 'all'; page = 0; tabs.forEach((x) => x.classList.toggle('is-on', x === t)); load(); }));
+  prev.addEventListener('click', () => { page = Math.max(0, page - 1); load(); });
+  next.addEventListener('click', () => { page++; load(); });
+  load();
+</script>
+
+<style is:global>
+  .oe__h{font-size:clamp(1.5rem,3vw,2rem); letter-spacing:-.03em; margin:8px 0 10px}
+  .oe__p{color:var(--ink2); line-height:1.75; max-width:46em; margin:0 0 18px; word-break:keep-all}
+  .oe__tabs{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px}
+  .oe__tab{font:inherit; font-size:.9rem; color:var(--ink2); background:var(--surface2); border:1px solid var(--rule); border-radius:999px; padding:6px 14px; cursor:pointer}
+  .oe__tab:hover{border-color:var(--accent-line); color:var(--accent)}
+  .oe__tab.is-on{background:var(--ink); color:var(--bg,#fff); border-color:var(--ink)}
+  .oe__list{list-style:none; margin:0; padding:0; border-top:1px solid var(--rule)}
+  .oe__it{padding:16px 0; border-bottom:1px solid var(--rule)}
+  .oe__t{display:block; font-size:1.08rem; font-weight:600; line-height:1.45; color:var(--ink); text-decoration:none; word-break:keep-all}
+  .oe__t:hover{color:var(--accent); text-decoration:underline}
+  .oe__m{margin:4px 0 8px; font-size:.84rem; color:var(--ink3)}
+  .oe__r{display:flex; flex-wrap:wrap; align-items:center; gap:10px}
+  .oe__w{font-size:.8rem; color:var(--ink3)}
+  .oe__b{font:inherit; font-size:.85rem; color:var(--ink2); background:var(--surface2); border:1px solid var(--rule); border-radius:8px; padding:5px 12px; cursor:pointer; text-decoration:none}
+  .oe__b:hover:not(:disabled){border-color:var(--accent-line); color:var(--accent)}
+  .oe__b:disabled{opacity:.4; cursor:default}
+  .oe__b--on{background:var(--ink); color:var(--bg,#fff); border-color:var(--ink)}
+  .oe__msg{color:var(--ink2); padding:20px 0}
+  .oe__pg{display:flex; align-items:center; justify-content:center; gap:16px; padding:22px 0 60px; color:var(--ink2)}
+  [hidden]{display:none !important}
+</style>

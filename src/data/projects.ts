@@ -106,6 +106,20 @@ export const projects: Project[] = [
     adminOnly: true,
   },
   {
+    slug: 'oecd',
+    section: 'portfolio',
+    category: '경제·뉴스',
+    title: 'OECD 보고서 및 연구논문',
+    kind: '자료 브리핑',
+    summary:
+      'OECD 출판물 메뉴의 보고서·연구논문·정책 브리프 목록을 최신순으로 보여 줍니다. 필요한 보고서는 읽고 브리핑으로 요약해 올리며, 요약이 된 보고서에는 브리핑 보기 버튼이 붙습니다.',
+    tags: ['OECD', '보고서 목록', '연구논문', '브리핑 요약'],
+    href: '/portfolio/oecd/',
+    status: '진행 중',
+    year: 2026,
+    newWindow: true,
+  },
+  {
     slug: 'tube-amp',
     section: 'portfolio',
     category: '전자·하드웨어',
