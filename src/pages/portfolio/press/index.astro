@@ -55,6 +55,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
           <div class="paper">
             <nav class="flip flip--top" aria-label="쪽 넘기기(위)">
               <button type="button" class="flip__b" data-d="-1" aria-label="이전 쪽">‹ 이전 쪽</button>
+              <button type="button" class="flip__b" data-d="0" aria-label="목록으로">☰ 목록</button>
               <span class="flip__n"></span>
               <button type="button" class="flip__b" data-d="1" aria-label="다음 쪽">다음 쪽 ›</button>
             </nav>
@@ -100,6 +101,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
             {i.data.footnote && <p class="foot">{i.data.footnote}</p>}
             <nav class="flip" aria-label="쪽 넘기기">
               <button type="button" class="flip__b" data-d="-1" aria-label="이전 쪽">‹ 이전 쪽</button>
+              <button type="button" class="flip__b" data-d="0" aria-label="목록으로">☰ 목록</button>
               <span class="flip__n"></span>
               <button type="button" class="flip__b" data-d="1" aria-label="다음 쪽">다음 쪽 ›</button>
             </nav>
@@ -168,7 +170,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
     const others = cur.querySelector<HTMLElement>('.others'); if (others) others.hidden = page === 0;
     ps.forEach((g, k) => g.forEach((a) => { a.hidden = k !== page; }));
     const foot = cur.querySelector<HTMLElement>('.foot'); if (foot) foot.hidden = page !== ps.length - 1;
-    cur.querySelectorAll<HTMLButtonElement>('.flip__b').forEach((b) => { b.disabled = b.dataset.d === '-1' ? page === 0 : page === ps.length - 1; });
+    cur.querySelectorAll<HTMLButtonElement>('.flip__b').forEach((b) => { b.disabled = b.dataset.d === '-1' || b.dataset.d === '0' ? page === 0 : page === ps.length - 1; });
     cur.querySelectorAll('.flip__n').forEach((n) => { n.textContent = `${page + 1} / ${ps.length}쪽`; });
     if (scroll) cur.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -181,10 +183,10 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
     if (n === 0) cur?.querySelector('.top')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }));
   const turn = (d: number) => { page += d; paginate(true); };
-  document.querySelectorAll<HTMLButtonElement>('.flip__b').forEach((b) => b.addEventListener('click', () => turn(Number(b.dataset.d))));
+  document.querySelectorAll<HTMLButtonElement>('.flip__b').forEach((b) => b.addEventListener('click', () => { if (b.dataset.d === '0') { page = 0; paginate(true); } else turn(Number(b.dataset.d)); }));
   addEventListener('keydown', (e) => {
     if ((e.target as HTMLElement).closest('select,input,textarea')) return;
-    if (e.key === 'ArrowRight') turn(1); else if (e.key === 'ArrowLeft') turn(-1);
+    if (e.key === 'ArrowRight') turn(1); else if (e.key === 'ArrowLeft') turn(-1); else if (e.key === 'Home') { e.preventDefault(); page = 0; paginate(true); }
   });
   let tx = 0, ty = 0;
   addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
