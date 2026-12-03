@@ -73,7 +73,7 @@ const TYPES: [string, string][] = [['all', '전체'], ['reports', '보고서'], 
   prev.addEventListener('click', () => { page--; render(); window.scrollTo(0, 0); });
   next.addEventListener('click', () => { page++; render(); window.scrollTo(0, 0); });
   fetch('/api/oecd-request').then((r) => r.json()).then((j) => (j.requests || []).forEach((x: { id: string }) => queued.add(x.id))).catch(() => {});
-  Promise.all([fetch('/data/oecd-list.json').then((r) => r.json()), fetch('/data/oecd-ko.json').then((r) => r.json())]).then(([l, k]) => { items = l.items; ko = k; upd.textContent = `목록 갱신 ${l.updated} · 저장 ${items.length}건(최근 1년)`; render(); })
+  Promise.all([fetch('/data/oecd-list.json').then((r) => r.json()), fetch('/data/oecd-ko.json').then((r) => r.json()), fetch('/data/oecd-briefed.json').then((r) => r.json()).then((j) => Object.assign(done, j)).catch(() => {})]).then(([l, k]) => { items = l.items; ko = k; upd.textContent = `목록 갱신 ${l.updated} · 저장 ${items.length}건(최근 1년)`; render(); })
     .catch(() => { msg.textContent = '목록을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.'; });
 </script>
 
