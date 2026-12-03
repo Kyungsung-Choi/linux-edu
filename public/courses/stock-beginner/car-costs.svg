@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" font-family="Apple SD Gothic Neo,Noto Sans KR,sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C8432F"/></marker></defs>
+<rect width="640" height="440" fill="#fff"/>
+<rect x="30" y="22" width="170" height="62" rx="12" fill="#FBE9E6"/>
+<text x="115" y="50" text-anchor="middle" font-size="18" font-weight="700" fill="#C8432F">− 기름값</text>
+<text x="115" y="72" text-anchor="middle" font-size="12.5" fill="#7A2A1E">매달 나간다</text>
+<path d="M115 246 V92" stroke="#C8432F" stroke-width="2.2" stroke-dasharray="6 5" fill="none" marker-end="url(#a)"/>
+<rect x="235" y="22" width="170" height="62" rx="12" fill="#FBE9E6"/>
+<text x="320" y="50" text-anchor="middle" font-size="18" font-weight="700" fill="#C8432F">− 보험료</text>
+<text x="320" y="72" text-anchor="middle" font-size="12.5" fill="#7A2A1E">해마다 낸다</text>
+<path d="M320 182 V92" stroke="#C8432F" stroke-width="2.2" stroke-dasharray="6 5" fill="none" marker-end="url(#a)"/>
+<rect x="440" y="22" width="170" height="62" rx="12" fill="#FBE9E6"/>
+<text x="525" y="50" text-anchor="middle" font-size="18" font-weight="700" fill="#C8432F">− 할부금</text>
+<text x="525" y="72" text-anchor="middle" font-size="12.5" fill="#7A2A1E">매달 갚는다</text>
+<path d="M525 252 V92" stroke="#C8432F" stroke-width="2.2" stroke-dasharray="6 5" fill="none" marker-end="url(#a)"/>
+<circle cx="115" cy="128" r="15" fill="#F2C94C" stroke="#B8901E" stroke-width="2"/><text x="115" y="133" text-anchor="middle" font-size="14" font-weight="700" fill="#7A5B00">₩</text>
+<circle cx="320" cy="128" r="15" fill="#F2C94C" stroke="#B8901E" stroke-width="2"/><text x="320" y="133" text-anchor="middle" font-size="14" font-weight="700" fill="#7A5B00">₩</text>
+<circle cx="525" cy="128" r="15" fill="#F2C94C" stroke="#B8901E" stroke-width="2"/><text x="525" y="133" text-anchor="middle" font-size="14" font-weight="700" fill="#7A5B00">₩</text>
+<ellipse cx="320" cy="358" rx="230" ry="12" fill="#e8e8e8"/>
+<path d="M95 300 Q95 255 140 250 L190 246 L228 196 Q236 186 252 186 H392 Q408 186 418 196 L456 246 L505 252 Q545 258 545 300 V318 H95 Z" fill="#2E6FBF"/>
+<path d="M246 204 H318 V246 H208 Z" fill="#D5E6F8"/>
+<path d="M332 204 H394 L430 246 H332 Z" fill="#D5E6F8"/>
+<rect x="520" y="268" width="26" height="14" rx="4" fill="#FFE28A"/>
+<rect x="94" y="272" width="16" height="12" rx="3" fill="#E57373"/>
+<rect x="300" y="262" width="34" height="6" rx="3" fill="#1D4F8E"/>
+<circle cx="190" cy="324" r="36" fill="#222"/><circle cx="190" cy="324" r="16" fill="#bbb"/>
+<circle cx="450" cy="324" r="36" fill="#222"/><circle cx="450" cy="324" r="16" fill="#bbb"/>
+<text x="320" y="398" text-anchor="middle" font-size="18" font-weight="700" fill="#222">새 차 = 돈이 계속 빠져나가는 쪽</text>
+<text x="320" y="424" text-anchor="middle" font-size="13" fill="#555">값도 해마다 떨어져서, 자산이라기보다 부채에 가깝다</text>
+<text x="620" y="432" text-anchor="end" font-size="10.5" fill="#999">자체 제작</text>
+</svg>
