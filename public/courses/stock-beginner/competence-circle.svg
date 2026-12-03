@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 360" font-family="Apple SD Gothic Neo,Noto Sans KR,sans-serif">
+<rect width="700" height="360" fill="#fff"/>
+<text x="20" y="30" text-anchor="start" font-size="17" font-weight="700" fill="#222">내 능력의 범위: 원 안은 개별주, 원 밖은 ETF</text>
+<circle cx="190" cy="198" r="140" fill="#EAF1FB"/>
+<text x="190" y="92" text-anchor="middle" font-size="14" font-weight="700" fill="#1F4E8C">원 밖: 시장 전체</text>
+<text x="190" y="112" text-anchor="middle" font-size="12" fill="#555">ETF로 산다 (19회)</text>
+<circle cx="190" cy="215" r="78" fill="#FDF1E1" stroke="#B5651D" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="190" y="208" text-anchor="middle" font-size="14.5" font-weight="700" fill="#B5651D">내 능력의 범위</text>
+<text x="190" y="229" text-anchor="middle" font-size="12" fill="#555">개별주는</text>
+<text x="190" y="246" text-anchor="middle" font-size="12" fill="#555">여기서만</text>
+<text x="410" y="70" text-anchor="start" font-size="15" font-weight="700" fill="#222">원 안인지 3가지 질문</text>
+<rect x="410" y="96" width="270" height="62" rx="10" fill="#F6F0E4"/>
+<circle cx="440" cy="127" r="14" fill="#B5651D"/><text x="440" y="132" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">1</text>
+<text x="466" y="123" text-anchor="start" font-size="13.5" font-weight="600" fill="#333">무엇으로 돈을 버는지</text><text x="466" y="143" text-anchor="start" font-size="13.5" font-weight="600" fill="#333">한 문장으로 말할 수 있나?</text>
+<rect x="410" y="168" width="270" height="62" rx="10" fill="#F6F0E4"/>
+<circle cx="440" cy="199" r="14" fill="#B5651D"/><text x="440" y="204" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">2</text>
+<text x="466" y="195" text-anchor="start" font-size="13.5" font-weight="600" fill="#333">10년 뒤 모습을</text><text x="466" y="215" text-anchor="start" font-size="13.5" font-weight="600" fill="#333">어느 정도 그릴 수 있나?</text>
+<rect x="410" y="240" width="270" height="62" rx="10" fill="#F6F0E4"/>
+<circle cx="440" cy="271" r="14" fill="#B5651D"/><text x="440" y="276" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">3</text>
+<text x="466" y="267" text-anchor="start" font-size="13.5" font-weight="600" fill="#333">내가 틀렸다면</text><text x="466" y="287" text-anchor="start" font-size="13.5" font-weight="600" fill="#333">그 이유를 말할 수 있나?</text>
+<rect x="410" y="310" width="270" height="32" rx="8" fill="#FBE9E6"/><text x="545" y="331" text-anchor="middle" font-size="14.5" font-weight="700" fill="#C8432F">하나라도 막히면 → 패스</text>
+<text x="680" y="356" text-anchor="end" font-size="10.5" fill="#999">자체 제작</text>
+</svg>
