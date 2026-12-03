@@ -23,10 +23,7 @@ const pressAll = Object.entries(pressFiles)
   .filter((i) => i.day)
   .map((i) => { const t = i.d.band_left ?? i.d.title; return { ...i, cat: i.d.category ?? (/WSJ|월스트리트/.test(t) ? 'WSJ' : /Economist|이코노미스트/.test(t) ? '이코노미스트' : /블로그/.test(t) ? '블로그' : '기타') }; })
   .sort((a, b) => b.day.localeCompare(a.day));
-const pressCats = [...new Set(pressAll.map((i) => i.cat))];
-// 분류별 최근 3건 (맨 앞 '전체'는 분류와 상관없이 최근 3건)
-const pressTabs = [{ c: '전체', n: pressAll.length, items: pressAll.slice(0, 3) }, ...pressCats.map((c) => ({ c, n: pressAll.filter((i) => i.cat === c).length, items: pressAll.filter((i) => i.cat === c).slice(0, 3) }))];
-const press = pressTabs[0].items;
+const press = pressAll.slice(0, 3);
 
 const posts = (await getCollection('posts', (p) => !p.data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
@@ -46,20 +43,15 @@ const posts = (await getCollection('posts', (p) => !p.data.draft))
     {press.length > 0 && (
       <section class="sec sec--a" id="press-brief" aria-labelledby="press-brief-h"><div class="col">
         <h2 id="press-brief-h" class="sec__h">언론 브리핑</h2>
-        <div class="pr__tabs" role="tablist" aria-label="언론 브리핑 분류">
-          {pressTabs.map((t, k) => <button type="button" class={`pr__tab${k === 0 ? ' is-on' : ''}`} data-c={t.c} role="tab" aria-selected={k === 0 ? 'true' : 'false'}>{t.c} <i>{t.n}</i></button>)}
-        </div>
-        {pressTabs.map((t, k) => (
-          <ul class="list pr__list" data-c={t.c} hidden={k !== 0}>{t.items.map((i) => (
-            <li>
-              <a class="row" href={`/portfolio/press/?d=${i.day}`} target="_blank" rel="noopener">
-                <time class="row__d" datetime={i.day.slice(0, 10)}>{i.day.slice(2, 10).replaceAll('-', '.')}</time>
-                <span class="row__t"><b class="pr__c">{i.cat}</b>{i.d.title}</span>
-                <span class="row__s">{i.d.glance?.[0] ?? i.d.articles?.[0]?.headline ?? ''}</span>
-              </a>
-            </li>
-          ))}</ul>
-        ))}
+        <ul class="list">{press.map((i) => (
+          <li>
+            <a class="row" href={`/portfolio/press/?d=${i.day}`} target="_blank" rel="noopener">
+              <time class="row__d" datetime={i.day.slice(0, 10)}>{i.day.slice(2, 10).replaceAll('-', '.')}</time>
+              <span class="row__t"><b class="pr__c">{i.cat}</b>{i.d.title}</span>
+              <span class="row__s">{i.d.glance?.[0] ?? i.d.articles?.[0]?.headline ?? ''}</span>
+            </a>
+          </li>
+        ))}</ul>
         <p class="pr__all"><a href="/portfolio/press/" target="_blank" rel="noopener">언론 브리핑 전체 보기 ({pressAll.length}건) →</a></p>
       </div></section>
     )}
@@ -97,15 +89,6 @@ const posts = (await getCollection('posts', (p) => !p.data.draft))
     </div></section>
 </SiteLayout>
 
-<script>
-  // 언론 브리핑 분류 탭: 누른 분류의 목록만 보인다
-  const tabs = document.querySelectorAll<HTMLButtonElement>('.pr__tab');
-  tabs.forEach((b) => b.addEventListener('click', () => {
-    tabs.forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-selected', String(on)); });
-    document.querySelectorAll<HTMLElement>('.pr__list').forEach((l) => { l.hidden = l.dataset.c !== b.dataset.c; });
-  }));
-</script>
-
 <style is:global>
   .hero{padding-block:28px 16px; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:24px; align-items:center}
   .hero .hero__h{font-size:clamp(1.5rem,2.8vw,2.1rem); word-break:keep-all; font-weight:700; letter-spacing:-.03em; line-height:1.25; margin-bottom:10px}
@@ -131,12 +114,6 @@ const posts = (await getCollection('posts', (p) => !p.data.draft))
   @media (max-width:600px){ .cards{grid-auto-columns:72vw} .rail__btn--l{left:-8px} .rail__btn--r{right:-8px} }
 
   .pr__c{display:inline-block; font-size:.72rem; font-weight:600; color:var(--ink2); background:var(--surface2, #f1f1ee); border:1px solid var(--rule, #e3e3df); border-radius:999px; padding:1px 9px; margin-right:8px; vertical-align:1px}
-  .pr__tabs{display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 8px}
-  .pr__tab{font:inherit; font-size:.88rem; color:var(--ink2); background:var(--surface2, #f1f1ee); border:1px solid var(--rule, #e3e3df); border-radius:999px; padding:5px 13px; cursor:pointer}
-  .pr__tab i{font-style:normal; font-size:.74rem; color:var(--ink3); margin-left:3px}
-  .pr__tab:hover{border-color:var(--ink3); color:var(--ink)}
-  .pr__tab.is-on{background:var(--ink); color:var(--ground, #fff); border-color:var(--ink)} .pr__tab.is-on i{color:inherit; opacity:.7}
-  .pr__list[hidden]{display:none}
   .pr__all{margin:6px 0 0; font-size:.88rem} .pr__all a{color:var(--ink3); text-decoration:none} .pr__all a:hover{color:var(--ink)}
   .contact__lead{word-break:keep-all}
   .contact__lead a{color:var(--ink); text-decoration:none}
