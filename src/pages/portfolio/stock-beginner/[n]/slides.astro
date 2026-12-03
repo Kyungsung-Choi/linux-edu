@@ -56,8 +56,17 @@ const { Content } = await render(e);
     <span id="pg"></span>
     <button id="nextB" aria-label="다음 슬라이드">▶</button>
     <button id="fsB" aria-label="전체화면">⛶</button>
+    <button id="editB" aria-label="편집 모드 (E)" title="편집 모드 (E)">✎</button>
     {next ? <a href={`/portfolio/stock-beginner/${next.data.n}/slides/`} title="다음 회차">{next.data.n}회 ›</a> : <span></span>}
   </nav>
+  <div id="editbar" hidden>
+    <b>✎ 편집 모드</b><span>글을 눌러 고치세요. 이 브라우저에만 저장됩니다.</span>
+    <button type="button" data-a="page">이 쪽 되돌리기</button>
+    <button type="button" data-a="copy">수정 내용 복사</button>
+    <button type="button" data-a="save">내려받기</button>
+    <button type="button" data-a="reset">전체 되돌리기</button>
+    <button type="button" data-a="done">끝내기</button>
+  </div>
   <script>
     const deck = document.getElementById('deck')!;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -197,6 +206,7 @@ const { Content } = await render(e);
     if (!nextUrl) deck.append(document.querySelector('#end section')!);
     slides = [...deck.children] as HTMLElement[];
     deck.querySelectorAll<HTMLImageElement>('img[src$=".svg"]').forEach(inline);
+    curN = ln; applyEdits();
     }
 
     /* ---------- 2. 그림(SVG)을 인라인으로 바꿔 모션을 줄 수 있게 ---------- */
@@ -358,6 +368,60 @@ const { Content } = await render(e);
       L[phLayer].classList.add('on'); L[phLayer ^ 1].classList.remove('on');
     };
 
+    /* ---------- 4-2. 편집 모드: 슬라이드 글을 브라우저에서 고친다 (이 브라우저의 localStorage에만 저장) ---------- */
+    type EditEntry = { o: string; oh: string; h: string };
+    let editing = false, curN = 0;
+    const EDITABLE = 'h1,p,li,td,th,figcaption,blockquote';
+    const editables = (sec: Element) => [...sec.querySelectorAll<HTMLElement>(EDITABLE)].filter(e => !e.closest('svg,.books,.people,pre') && !e.querySelector(EDITABLE));
+    const eKey = () => 'sb-edit-' + curN;
+    const eLoad = (): Record<string, EditEntry> => { try { return JSON.parse(localStorage.getItem(eKey()) || '{}'); } catch { return {}; } };
+    const eSave = (m: Record<string, EditEntry>) => { try { if (Object.keys(m).length) localStorage.setItem(eKey(), JSON.stringify(m)); else localStorage.removeItem(eKey()); } catch { /* 저장 못 해도 화면에서는 고쳐진다 */ } };
+    const slideOf = (el: HTMLElement) => el.closest('#deck > section') as HTMLElement | null;
+    // 저장된 수정을 다시 입힌다. 원문이 그때와 같을 때만 적용해서, 원고가 바뀐 장은 건드리지 않는다.
+    function applyEdits() {
+      const m = eLoad();
+      Object.entries(m).forEach(([k, v]) => {
+        const [j, idx] = k.split('|').map(Number); const sec = slides[j]; if (!sec) return;
+        const el = editables(sec)[idx]; if (!el || el.textContent !== v.o) return;
+        el.dataset.o = v.o; el.dataset.oh = v.oh; el.innerHTML = v.h; el.classList.add('edited');
+      });
+    }
+    function markEditable(sec: HTMLElement | undefined) {
+      document.querySelectorAll('#deck [contenteditable]').forEach(e => e.removeAttribute('contenteditable'));
+      if (!editing || !sec) return;
+      sec.getAnimations({ subtree: true }).forEach(a => a.finish()); // 움직임이 끝난 글을 고친다
+      editables(sec).forEach(e => e.setAttribute('contenteditable', 'true'));
+    }
+    function setEdit(on: boolean) {
+      editing = on; document.body.classList.toggle('editing', on);
+      (document.getElementById('editbar') as HTMLElement).hidden = !on;
+      markEditable(slides[i]);
+    }
+    deck.addEventListener('focusin', ev => { const el = ev.target as HTMLElement; if (editing && el.dataset && el.dataset.o === undefined && el.hasAttribute('contenteditable')) { el.dataset.o = el.textContent || ''; el.dataset.oh = el.innerHTML; } });
+    deck.addEventListener('input', ev => {
+      const el = ev.target as HTMLElement, sec = slideOf(el); if (!editing || !sec || el.dataset.o === undefined) return;
+      const key = slides.indexOf(sec) + '|' + editables(sec).indexOf(el), m = eLoad();
+      if (el.textContent === el.dataset.o && el.innerHTML === el.dataset.oh) { delete m[key]; el.classList.remove('edited'); }
+      else { m[key] = { o: el.dataset.o, oh: el.dataset.oh || '', h: el.innerHTML }; el.classList.add('edited'); }
+      eSave(m); fit(sec);
+    });
+    const eReport = () => Object.entries(eLoad()).map(([k, v]) => { const j = Number(k.split('|')[0]); const t = document.createElement('div'); t.innerHTML = v.h; return `[${curN}회 ${j + 1}쪽] 원문: ${v.o}\n수정: ${t.textContent}`; }).join('\n\n');
+    document.getElementById('editbar')!.addEventListener('click', async ev => {
+      const a = (ev.target as HTMLElement).closest('button')?.dataset.a; if (!a) return;
+      const m = eLoad();
+      if (a === 'done') setEdit(false);
+      else if (a === 'copy') { const t = eReport(); try { await navigator.clipboard.writeText(t || '(수정한 내용이 없습니다)'); alert(t ? '수정 내용을 복사했습니다.' : '수정한 내용이 없습니다.'); } catch { prompt('복사해서 쓰세요', t); } }
+      else if (a === 'save') {
+        const out = Object.entries(m).map(([k, v]) => ({ 회차: curN, 쪽: Number(k.split('|')[0]) + 1, 원문: v.o, 수정: (() => { const t = document.createElement('div'); t.innerHTML = v.h; return t.textContent; })() }));
+        const url = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }));
+        const l = document.createElement('a'); l.href = url; l.download = `주린이-${curN}회-수정.json`; l.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      else if (a === 'page') {
+        const sec = slides[i]; Object.keys(m).forEach(k => { if (Number(k.split('|')[0]) !== i) return; const el = editables(sec)[Number(k.split('|')[1])]; if (el) { el.innerHTML = m[k].oh; el.classList.remove('edited'); } delete m[k]; }); eSave(m); fit(sec);
+      }
+      else if (a === 'reset' && confirm('이 회차의 모든 수정을 원래대로 되돌릴까요?')) { Object.keys(m).forEach(k => { const j = Number(k.split('|')[0]); const el = slides[j] && editables(slides[j])[Number(k.split('|')[1])]; if (el) { el.innerHTML = m[k].oh; el.classList.remove('edited'); } }); eSave({}); }
+    });
+
     /* ---------- 5. 넘기기 ---------- */
     const bar = document.querySelector('#prog i') as HTMLElement;
     build();
@@ -404,19 +468,22 @@ const { Content } = await render(e);
       document.getElementById('pg')!.textContent = `${i + 1} / ${slides.length}`;
       bar.style.width = (slides.length > 1 ? i / (slides.length - 1) * 100 : 100) + '%';
       history.replaceState(null, '', '#' + (i + 1));
+      if (editing) markEditable(s);
     };
     const fs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
     addEventListener('keydown', ev => {
       if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      if (editing) { if (ev.key === 'Escape') setEdit(false); return; } // 편집 중에는 글자 입력·커서 이동에 키를 양보한다
       const k = ev.key;
       if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { ev.preventDefault(); show(i + 1); }
       else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { ev.preventDefault(); show(i - 1); }
       else if (k === 'Home') show(0);
       else if (k === 'End') show(slides.length - 1);
       else if (k === 'f' || k === 'F') fs();
+      else if (k === 'e' || k === 'E') setEdit(true);
     });
     deck.addEventListener('click', ev => {
-      if ((ev.target as HTMLElement).closest('a')) return;
+      if (editing || (ev.target as HTMLElement).closest('a')) return;
       show(i + 1); // 클릭은 어디든 다음 (이전은 ← 키·◀ 버튼)
     });
     // 아래 막대는 회차를 바꿀 때 새로 끼워지므로 이벤트를 막대 전체에 건다
@@ -425,6 +492,7 @@ const { Content } = await render(e);
       if (a) { ev.preventDefault(); go(a.href, false); return; }
       const b = t.closest('button')?.id;
       if (b === 'prevB') show(i - 1); else if (b === 'nextB') show(i + 1); else if (b === 'fsB') fs();
+      else if (b === 'editB') setEdit(!editing);
     });
     addEventListener('hashchange', () => show((parseInt(location.hash.slice(1)) || 1) - 1));
     show(i);
@@ -507,6 +575,13 @@ const { Content } = await render(e);
     #deck .cover .portrait{position:absolute; top:6vh; bottom:6vh; right:9vw; width:min(26vw,38vh); max-width:none; margin:0; display:flex; flex-direction:column; justify-content:center; pointer-events:none}
     #deck .cover .portrait img{width:100%; aspect-ratio:4/5; object-fit:cover; object-position:top; border-radius:14px; box-shadow:0 24px 60px rgba(0,0,0,.5)}
     #deck .cover .portrait figcaption{margin-top:8px; font-size:.38em; line-height:1.4; color:var(--ink3)}
+    body.editing #deck [contenteditable]{outline:1px dashed rgba(245,185,66,.45); outline-offset:4px; border-radius:4px; cursor:text}
+    body.editing #deck [contenteditable]:focus{outline:2px solid var(--accent); background:rgba(245,185,66,.08)}
+    body.editing #deck .edited{box-shadow:0 2px 0 rgba(96,165,250,.7)}
+    #editbar{position:fixed; top:10px; right:14px; z-index:6; max-width:min(480px,92vw); display:flex; flex-wrap:wrap; align-items:center; gap:8px; background:rgba(21,28,46,.97); border:1px solid var(--accent); border-radius:12px; padding:8px 12px; font-size:13px; color:var(--ink2); box-shadow:0 10px 30px rgba(0,0,0,.5)}
+    #editbar[hidden]{display:none} #editbar b{color:var(--accent)} #editbar span{flex:1 1 100%}
+    #editbar button{font:inherit; font-size:12.5px; background:rgba(255,255,255,.05); border:1px solid var(--rule); color:var(--ink2); border-radius:8px; padding:5px 10px; cursor:pointer} #editbar button:hover{border-color:var(--accent); color:var(--accent)}
+    body.editing #editB{border-color:var(--accent); color:var(--accent)}
     #bar{position:fixed; left:0; right:0; bottom:0; height:56px; display:flex; align-items:center; justify-content:center; gap:14px; font-size:15px; color:var(--ink3); border-top:1px solid var(--rule); background:rgba(13,18,32,.85); backdrop-filter:blur(8px); z-index:3}
     #bar a{color:var(--ink3); text-decoration:none; min-width:60px} #bar a:hover{color:var(--accent)}
     #bar button{font:inherit; background:rgba(255,255,255,.04); border:1px solid var(--rule); color:var(--ink2); border-radius:8px; padding:6px 12px; cursor:pointer}
