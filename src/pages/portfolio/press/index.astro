@@ -46,7 +46,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
           <button type="button" id="fs-down" class="pbtn" aria-label="글자 작게">가−</button>
           <button type="button" id="fs-up" class="pbtn" aria-label="글자 크게">가＋</button>
         </span>
-        <button type="button" id="playall" class="pbtn" hidden>▶ 전체 듣기</button>
+        <button type="button" id="playall" class="pbtn">▶ 전체 듣기</button>
         <span class="picker__n">{issues.length}건 보관</span>
       </div>
 
@@ -75,7 +75,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
               <article class="top">
                 {a.kicker && <span class="kick">{a.kicker}</span>}
                 <h2 class="top__h">{a.headline}</h2>
-                {audio.has(`${i.day}:0`) && <button type="button" class="aud" data-day={i.day} data-n="0" hidden>▶ 듣기</button>}
+                {audio.has(`${i.day}:0`) && <button type="button" class="aud" data-day={i.day} data-n="0">▶ 듣기</button>}
                 {a.sub && <p class="sub">{a.sub}</p>}
                 <p class="tx cols">{parts(a.body)[0]}</p>
                 {parts(a.body)[1] && <p class="note"><b>첨언</b>{parts(a.body)[1]}</p>}
@@ -88,7 +88,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
                 <article class="art">
                   {a.kicker && <span class="kick">{a.kicker}</span>}
                   <h2 class="art__h">{a.headline}</h2>
-                  {audio.has(`${i.day}:${k + 1}`) && <button type="button" class="aud" data-day={i.day} data-n={k + 1} hidden>▶ 듣기</button>}
+                  {audio.has(`${i.day}:${k + 1}`) && <button type="button" class="aud" data-day={i.day} data-n={k + 1}>▶ 듣기</button>}
                   {a.sub && <p class="sub sub--s">{a.sub}</p>}
                   {a.images && a.images.map((im) => <figure class="fig"><img src={im.src} alt={im.alt} loading="lazy" /></figure>)}
                   <p class="tx">{parts(a.body)[0]}</p>
@@ -201,16 +201,16 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
   up?.addEventListener('click', () => { zi = Math.min(STEPS.length - 1, zi + 1); applyZoom(); });
   applyZoom();
 
-  // 기사별 음성: 운영자 로그인일 때만 버튼이 보인다. 한 기사 듣기, 연속 재생(다음 기사로 자동), 속도 조절
+  // 기사별 음성: 누구나 들을 수 있다. 한 기사 듣기, 연속 재생(다음 기사로 자동), 속도 조절
   const au = new Audio(); au.preload = 'auto';
   const ply = document.getElementById('ply') as HTMLElement, plyT = document.getElementById('ply-t') as HTMLElement;
   const plyPP = document.getElementById('ply-pp') as HTMLButtonElement, cont = document.getElementById('ply-cont') as HTMLInputElement, rateSel = document.getElementById('ply-rate') as HTMLSelectElement;
   const playAll = document.getElementById('playall') as HTMLButtonElement | null;
-  let isAdmin = false, list: HTMLElement[] = [], pos = -1;
+  let list: HTMLElement[] = [], pos = -1;
   const audBtns = () => (cur ? Array.from(cur.querySelectorAll<HTMLElement>('.aud')) : []);
   const srcOf = (b: HTMLElement) => `/press/audio/${b.dataset.day}/${String(b.dataset.n).padStart(2, '0')}.mp3`;
   const headline = (b: HTMLElement) => b.closest('article')?.querySelector('h2')?.textContent ?? '';
-  function syncAll() { if (playAll) playAll.hidden = !(isAdmin && audBtns().length); }
+  function syncAll() { if (playAll) playAll.hidden = !audBtns().length; }
   function mark() { document.querySelectorAll<HTMLElement>('.aud').forEach((b) => { const on = b === list[pos] && !au.paused; b.classList.toggle('is-on', on); b.textContent = on ? '⏸ 멈춤' : '▶ 듣기'; }); plyPP.textContent = au.paused ? '▶' : '⏸'; }
   function goTo(b: HTMLElement) { // 듣는 기사가 있는 쪽으로 넘긴다
     const art = b.closest('article'); if (!art || !cur) return;
@@ -238,9 +238,6 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
   au.addEventListener('ended', () => { if (cont.checked && pos + 1 < list.length) step(1); else mark(); });
   try { const r = localStorage.getItem('press-rate'); if (r && Array.from(rateSel.options).some((o) => o.value === r)) rateSel.value = r; } catch (e) {}
   rateSel.addEventListener('change', () => { au.playbackRate = au.defaultPlaybackRate = Number(rateSel.value); try { localStorage.setItem('press-rate', rateSel.value); } catch (e) {} });
-  fetch('/api/auth/me', { credentials: 'same-origin' }).then((r) => r.json()).then((j) => {
-    if (j.user?.admin) { isAdmin = true; document.querySelectorAll<HTMLElement>('.aud').forEach((b) => (b.hidden = false)); syncAll(); }
-  }).catch(() => {});
   {
     const d0 = new URLSearchParams(location.search).get('d') ?? '';
     const c0 = allOpts.find((o) => o.v === d0)?.c ?? '';
