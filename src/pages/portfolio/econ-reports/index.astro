@@ -15,7 +15,7 @@ const TABS: [string, string][] = [['all', '전체'], ['A', '중요'], ['us', '�
   <h1 class="ec__h">경제 리포트 브리핑</h1>
   <p class="ec__p">연준, 뉴욕 연은, 미 의회예산처(CBO), BIS, 한국은행, KDI, 국회예산정책처가 새로 올린 자료의 목록입니다. 내용이 많아서 <b>중요</b>한 자료(통화정책, 전망, 안정보고서 등)를 먼저 고르고, 그중에서 읽은 자료를 신문 형태의 <b>브리핑</b>으로 요약해 올립니다. 목록에 있어도 브리핑이 없는 자료는 아직 요약하지 않은 것입니다. 미국·BIS 자료의 제목은 영어 원문입니다.</p>
   {press.length > 0 && (
-    <p class="ec__latest">최신 브리핑: <a href={`/portfolio/press/?d=${press[0].day}`} target="_blank" rel="noopener">{press[0].d.title}</a> · {press[0].d.date}{press.length > 1 && <span> (이전 브리핑 {press.length - 1}건은 <a href="/portfolio/press/" target="_blank" rel="noopener">브리핑 자료</a> 화면의 ‘경제 리포트’ 분류)</span>}</p>
+    <p class="ec__latest">최신 브리핑: {press.slice(0, 2).map((x, k) => <span>{k > 0 && ' · '}<a href={`/portfolio/press/?d=${x.day}`} target="_blank" rel="noopener">{x.d.title}</a></span>)} · {press[0].d.date}{press.length > 2 && <span> (이전 브리핑 {press.length - 2}건은 <a href="/portfolio/press/" target="_blank" rel="noopener">브리핑 자료</a> 화면의 ‘경제 리포트’ 분류)</span>}</p>
   )}
   <div class="ec__tabs" role="tablist" aria-label="구분">{TABS.map(([k, l], i) => <button type="button" class={`ec__tab${i === 0 ? ' is-on' : ''}`} data-k={k}>{l}</button>)}</div>
   <div class="ec__row"><input id="ec-q" class="ec__q" type="search" placeholder="제목·소개 검색" aria-label="목록 검색" /><select id="ec-src" class="ec__sel" aria-label="기관"><option value="">모든 기관</option></select></div>
