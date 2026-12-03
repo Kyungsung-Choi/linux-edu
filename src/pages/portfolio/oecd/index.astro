@@ -36,6 +36,7 @@ const TYPES: [string, string][] = [['all', '전체'], ['reports', '보고서'], 
       for (const i of j.items) {
         const li = mk('li', 'oe__it'), a = mk('a', 'oe__t') as HTMLAnchorElement; a.href = i.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = i.title;
         const m = mk('p', 'oe__m'); m.textContent = [KO[i.type] || i.type, i.date, ...i.areas].filter(Boolean).join(' · ');
+        const d = mk('p', 'oe__d'); d.textContent = i.desc || '';
         const row = mk('div', 'oe__r');
         if (done[i.id]) { const b = mk('a', 'oe__b oe__b--on') as HTMLAnchorElement; b.href = `/portfolio/press/?d=${done[i.id]}`; b.target = '_blank'; b.rel = 'noopener'; b.textContent = '브리핑 보기'; row.append(b); }
         else {
@@ -43,7 +44,7 @@ const TYPES: [string, string][] = [['all', '전체'], ['reports', '보고서'], 
           c.onclick = async () => { const t = `OECD 보고서 요약해줘: ${i.title} ${i.url}`; try { await navigator.clipboard.writeText(t); c.textContent = '복사됨'; } catch { prompt('아래 문구를 복사하세요', t); } setTimeout(() => (c.textContent = '요약 요청 문구 복사'), 1800); };
           row.append(w, c);
         }
-        li.append(a, m, row); list.append(li);
+        li.append(a, m, ...(i.desc ? [d] : []), row); list.append(li);
       }
       msg.hidden = j.items.length > 0; if (!j.items.length) msg.textContent = '더 이상 목록이 없습니다.';
       nEl.textContent = `${page + 1}쪽`; prev.disabled = page === 0; next.disabled = !j.more; window.scrollTo(0, 0);
@@ -67,6 +68,7 @@ const TYPES: [string, string][] = [['all', '전체'], ['reports', '보고서'], 
   .oe__t{display:block; font-size:1.08rem; font-weight:600; line-height:1.45; color:var(--ink); text-decoration:none; word-break:keep-all}
   .oe__t:hover{color:var(--accent); text-decoration:underline}
   .oe__m{margin:4px 0 8px; font-size:.84rem; color:var(--ink3)}
+  .oe__d{margin:0 0 10px; color:var(--ink2); font-size:.92rem; line-height:1.65; max-width:52em; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
   .oe__r{display:flex; flex-wrap:wrap; align-items:center; gap:10px}
   .oe__w{font-size:.8rem; color:var(--ink3)}
   .oe__b{font:inherit; font-size:.85rem; color:var(--ink2); background:var(--surface2); border:1px solid var(--rule); border-radius:8px; padding:5px 12px; cursor:pointer; text-decoration:none}
