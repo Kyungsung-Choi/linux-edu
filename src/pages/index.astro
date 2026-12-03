@@ -16,6 +16,15 @@ const library = projects.filter((p) => p.section === 'library');
 const LIB_CATS = ['AI 활용', '개발 도구'] as const;
 const libGroups = LIB_CATS.map((c) => ({ c, items: library.filter((p) => p.category === c) })).filter((g) => g.items.length);
 
+// 최근 언론 브리핑: src/data/press/*.json (언론 브리핑 페이지와 같은 데이터·같은 분류 규칙)
+const pressFiles = import.meta.glob<any>('../data/press/*.json', { eager: true, import: 'default' });
+const pressAll = Object.entries(pressFiles)
+  .map(([f, d]) => ({ day: f.match(/(\d{4}-\d{2}-\d{2}(?:_[a-z0-9]+)?)\.json$/)?.[1] ?? '', d }))
+  .filter((i) => i.day)
+  .map((i) => { const t = i.d.band_left ?? i.d.title; return { ...i, cat: i.d.category ?? (/WSJ|월스트리트/.test(t) ? 'WSJ' : /Economist|이코노미스트/.test(t) ? '이코노미스트' : /블로그/.test(t) ? '블로그' : '기타') }; })
+  .sort((a, b) => b.day.localeCompare(a.day));
+const press = pressAll.slice(0, 5);
+
 const posts = (await getCollection('posts', (p) => !p.data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 ---
@@ -33,6 +42,22 @@ const posts = (await getCollection('posts', (p) => !p.data.draft))
 
     <section class="sec sec--b" id="blog" aria-labelledby="blog-h"><div class="col">
       <h2 id="blog-h" class="sec__h">블로그</h2>
+      {press.length > 0 && (
+        <div class="pr">
+          <h3 class="pr__h">최근 언론 브리핑</h3>
+          <ul class="list">{press.map((i) => (
+            <li>
+              <a class="row" href={`/portfolio/press/?d=${i.day}`} target="_blank" rel="noopener">
+                <time class="row__d" datetime={i.day.slice(0, 10)}>{i.day.slice(2, 10).replaceAll('-', '.')}</time>
+                <span class="row__t"><b class="pr__c">{i.cat}</b>{i.d.title}</span>
+                <span class="row__s">{i.d.glance?.[0] ?? i.d.articles?.[0]?.headline ?? ''}</span>
+              </a>
+            </li>
+          ))}</ul>
+          <p class="pr__all"><a href="/portfolio/press/" target="_blank" rel="noopener">언론 브리핑 전체 보기 ({pressAll.length}건) →</a></p>
+        </div>
+      )}
+      <h3 class="pr__h">블로그 글</h3>
       {posts.length === 0 ? (
         <p class="empty">첫 글을 준비하고 있습니다.</p>
       ) : (
@@ -88,6 +113,10 @@ const posts = (await getCollection('posts', (p) => !p.data.draft))
   .card__s{color:var(--ink2); font-size:.92rem; line-height:1.55; word-break:keep-all; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; min-height:4.65em}
   @media (max-width:600px){ .cards{grid-auto-columns:72vw} .rail__btn--l{left:-8px} .rail__btn--r{right:-8px} }
 
+  .pr{margin-bottom:22px}
+  .pr__h{font-size:.95rem; font-weight:600; color:var(--ink2); margin:6px 0 2px; letter-spacing:-.01em}
+  .pr__c{display:inline-block; font-size:.72rem; font-weight:600; color:var(--ink2); background:var(--surface2, #f1f1ee); border:1px solid var(--rule, #e3e3df); border-radius:999px; padding:1px 9px; margin-right:8px; vertical-align:1px}
+  .pr__all{margin:6px 0 0; font-size:.88rem} .pr__all a{color:var(--ink3); text-decoration:none} .pr__all a:hover{color:var(--ink)}
   .contact__lead{word-break:keep-all}
   .contact__lead a{color:var(--ink); text-decoration:none}
 
