@@ -13,8 +13,10 @@ const TYPES: [string, string][] = [['all', '전체'], ['reports', '보고서'], 
 ---
 <SiteLayout title={TITLE} description={DESC} path="/portfolio/oecd/" active="portfolio">
   <h1 class="oe__h">OECD 보고서 및 연구논문</h1>
-  <p class="oe__p">OECD 사이트 출판물 메뉴의 목록입니다. 최신순이고 OECD가 올리면 따라서 바뀝니다. 제목과 소개문은 한국어로 번역해 보여 주며(번역은 최신 항목부터 채웁니다), 번역이 아직 없는 항목은 영어 원문에 '번역 대기'가 붙습니다. 제목을 누르면 OECD 원문 페이지가 열립니다. 읽어 둔 보고서에는 <b>브리핑 보기</b>가 붙습니다. 필요한 보고서는 <b>브리핑 요청</b>을 누르면 운영자의 Claude Code가 보고서를 읽고 요약해 언론 브리핑에 올립니다(운영자 로그인 필요. Claude Code가 열려 있으면 바로 시작하고 몇 분~수십 분 걸립니다).</p>
+  <p class="oe__p">OECD 사이트 출판물 메뉴(보고서와 연구논문)의 목록을 저장해 두고 새로 올라온 것만 덧붙입니다. 최신순입니다. 제목과 소개문은 한국어로 번역해 보여 주며(번역은 최신 항목부터 채웁니다), 번역이 아직 없는 항목은 영어 원문에 '번역 대기'가 붙습니다. 제목을 누르면 OECD 원문 페이지가 열립니다. 읽어 둔 보고서에는 <b>브리핑 보기</b>가 붙습니다. 필요한 보고서는 <b>브리핑 요청</b>을 누르면 운영자의 Claude Code가 보고서를 읽고 요약해 언론 브리핑에 올립니다(운영자 로그인 필요. Claude Code가 열려 있으면 바로 시작하고 몇 분~수십 분 걸립니다).</p>
   <div class="oe__tabs" role="tablist" aria-label="종류">{TYPES.map(([k, l], i) => <button type="button" class={`oe__tab${i === 0 ? ' is-on' : ''}`} data-type={k}>{l}</button>)}</div>
+  <input id="oe-q" class="oe__q" type="search" placeholder="제목·소개문 검색 (한국어 또는 영어)" aria-label="목록 검색" />
+  <p id="oe-upd" class="oe__u"></p>
   <ul id="oe-list" class="oe__list" aria-live="polite"></ul>
   <p id="oe-msg" class="oe__msg">목록을 불러오는 중입니다.</p>
   <div class="oe__pg"><button type="button" id="oe-prev" class="oe__b" disabled>← 이전</button><span id="oe-n"></span><button type="button" id="oe-next" class="oe__b" disabled>다음 →</button></div>
@@ -22,57 +24,64 @@ const TYPES: [string, string][] = [['all', '전체'], ['reports', '보고서'], 
 </SiteLayout>
 
 <script>
+  type Item = { id: string; title: string; desc: string; url: string; date: string; type: string; areas: string[] };
+  type Ko = Record<string, { t: string; d?: string }>;
   const done: Record<string, string> = JSON.parse(document.getElementById('oe-done')!.textContent || '{}');
-  const list = document.getElementById('oe-list')!, msg = document.getElementById('oe-msg')!, prev = document.getElementById('oe-prev') as HTMLButtonElement, next = document.getElementById('oe-next') as HTMLButtonElement, nEl = document.getElementById('oe-n')!;
+  const list = document.getElementById('oe-list')!, msg = document.getElementById('oe-msg')!, prev = document.getElementById('oe-prev') as HTMLButtonElement, next = document.getElementById('oe-next') as HTMLButtonElement, nEl = document.getElementById('oe-n')!, q = document.getElementById('oe-q') as HTMLInputElement, upd = document.getElementById('oe-upd')!;
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.oe__tab'));
-  let type = 'all', page = 0, token = 0;
-  const queued = new Set<string>(); // 이미 요청돼 작업기가 처리 중인 보고서
   const KO: Record<string, string> = { Report: '보고서', 'Working paper': '연구논문', 'Policy paper': '정책 논문', 'Policy brief': '정책 브리프', 'Case study': '사례 연구' };
-  const today = new Date().toISOString().slice(0, 10); // OECD 목록에는 발간 예정(미래 날짜) 항목도 섞여 있다
+  const TYPE: Record<string, string> = { reports: 'Report', 'working-papers': 'Working paper', 'policy-papers': 'Policy paper', 'policy-briefs': 'Policy brief', 'case-studies': 'Case study' };
+  const SIZE = 20, today = new Date().toISOString().slice(0, 10); // OECD 목록에는 발간 예정(미래 날짜) 항목도 섞여 있다
+  let items: Item[] = [], ko: Ko = {}, type = 'all', page = 0, term = '';
+  const queued = new Set<string>(); // 이미 요청돼 처리 중인 보고서
   const mk = (t: string, c?: string) => { const e = document.createElement(t); if (c) e.className = c; return e; };
-  async function load() {
-    const my = ++token; msg.hidden = false; msg.textContent = '목록을 불러오는 중입니다.'; list.replaceChildren(); prev.disabled = next.disabled = true;
-    try {
-      const r = await fetch(`/api/oecd?type=${type}&page=${page}&size=20`); const j = await r.json();
-      if (my !== token) return; if (!r.ok) throw new Error();
-      for (const i of j.items) {
-        const li = mk('li', 'oe__it'), a = mk('a', 'oe__t') as HTMLAnchorElement; a.href = i.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = i.ko ? i.ko.t : i.title;
-        const m = mk('p', 'oe__m'); m.textContent = [KO[i.type] || i.type, i.date, ...i.areas, ...(i.date > today ? ['발간 예정'] : []), ...(i.ko ? [] : ['번역 대기(영어 원문)'])].filter(Boolean).join(' · ');
-        const o = mk('p', 'oe__o'); o.textContent = i.title;
-        const dt = i.ko ? i.ko.d || '' : i.desc || '', d = mk('p', 'oe__d'); d.textContent = dt;
-        const row = mk('div', 'oe__r');
-        if (i.date > today && !done[i.id]) { const w = mk('span', 'oe__w'); w.textContent = '발간 예정: OECD가 본문을 아직 공개하지 않아 요약할 수 없습니다 (발간 후 요청해 주세요)'; row.append(w); }
-        else if (done[i.id]) { const b = mk('a', 'oe__b oe__b--on') as HTMLAnchorElement; b.href = `/portfolio/press/?d=${done[i.id]}`; b.target = '_blank'; b.rel = 'noopener'; b.textContent = '브리핑 보기'; row.append(b); }
-        else if (queued.has(i.id)) { const w = mk('span', 'oe__w'); w.textContent = '요청됨: 운영자의 Claude Code가 열려 있으면 바로 읽고 요약합니다(몇 분~수십 분). 닫혀 있으면 다음에 열 때 처리합니다. 끝나면 이 자리에 "브리핑 보기"가 나옵니다.'; row.append(w); }
-        else {
-          const w = mk('span', 'oe__w'); w.textContent = '브리핑 없음'; const c = mk('button', 'oe__b') as HTMLButtonElement; c.type = 'button'; c.textContent = '브리핑 요청';
-          c.onclick = async () => {
-            c.disabled = true; c.textContent = '요청 중…';
-            try {
-              const r = await fetch('/api/oecd-request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: i.url, title: i.title }) });
-              if (r.ok) { queued.add(i.id); c.remove(); w.textContent = '요청됨: 운영자의 Claude Code가 열려 있으면 바로 읽고 요약합니다(몇 분~수십 분). 닫혀 있으면 다음에 열 때 처리합니다. 끝나면 이 자리에 "브리핑 보기"가 나옵니다.'; return; }
-              if (r.status === 401) { const t = `OECD 보고서 요약해줘: ${i.title} ${i.url}`; try { await navigator.clipboard.writeText(t); } catch {} w.textContent = '운영자 로그인이 필요합니다(요청 문구는 복사했습니다)'; }
-              else w.textContent = '요청하지 못했습니다. 잠시 뒤 다시 눌러 주세요.';
-            } catch { w.textContent = '요청하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; }
-            c.disabled = false; c.textContent = '브리핑 요청';
-          };
-          row.append(w, c);
-        }
-        li.append(a, ...(i.ko ? [o] : []), m, ...(dt ? [d] : []), row); list.append(li);
+  const hay = (i: Item) => [i.title, i.desc, ko[i.id]?.t, ko[i.id]?.d, ...i.areas].join(' ').toLowerCase();
+  const view = () => items.filter((i) => (type === 'all' || i.type === TYPE[type]) && (!term || hay(i).includes(term)));
+  function render() {
+    const v = view(), pages = Math.max(1, Math.ceil(v.length / SIZE)); page = Math.min(page, pages - 1);
+    list.replaceChildren(); msg.hidden = v.length > 0; if (!v.length) msg.textContent = term ? '검색 결과가 없습니다.' : '목록이 없습니다.';
+    for (const i of v.slice(page * SIZE, page * SIZE + SIZE)) {
+      const k = ko[i.id], li = mk('li', 'oe__it'), a = mk('a', 'oe__t') as HTMLAnchorElement; a.href = i.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = k ? k.t : i.title;
+      const o = mk('p', 'oe__o'); o.textContent = i.title;
+      const m = mk('p', 'oe__m'); m.textContent = [KO[i.type] || i.type, i.date, ...i.areas, ...(i.date > today ? ['발간 예정'] : []), ...(k ? [] : ['번역 대기(영어 원문)'])].filter(Boolean).join(' · ');
+      const dt = k ? k.d || '' : i.desc || '', d = mk('p', 'oe__d'); d.textContent = dt;
+      const row = mk('div', 'oe__r');
+      if (i.date > today && !done[i.id]) { const w = mk('span', 'oe__w'); w.textContent = '발간 예정: OECD가 본문을 아직 공개하지 않아 요약할 수 없습니다 (발간 후 요청해 주세요)'; row.append(w); }
+      else if (done[i.id]) { const b = mk('a', 'oe__b oe__b--on') as HTMLAnchorElement; b.href = `/portfolio/press/?d=${done[i.id]}`; b.target = '_blank'; b.rel = 'noopener'; b.textContent = '브리핑 보기'; row.append(b); }
+      else if (queued.has(i.id)) { const w = mk('span', 'oe__w'); w.textContent = '요청됨: 운영자의 Claude Code가 열려 있으면 바로 읽고 요약합니다(몇 분~수십 분). 닫혀 있으면 다음에 열 때 처리합니다. 끝나면 이 자리에 "브리핑 보기"가 나옵니다.'; row.append(w); }
+      else {
+        const w = mk('span', 'oe__w'); w.textContent = '브리핑 없음'; const c = mk('button', 'oe__b') as HTMLButtonElement; c.type = 'button'; c.textContent = '브리핑 요청';
+        c.onclick = async () => {
+          c.disabled = true; c.textContent = '요청 중…';
+          try {
+            const r = await fetch('/api/oecd-request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: i.url, title: i.title }) });
+            if (r.ok) { queued.add(i.id); c.remove(); w.textContent = '요청됨: 운영자의 Claude Code가 열려 있으면 바로 읽고 요약합니다(몇 분~수십 분). 닫혀 있으면 다음에 열 때 처리합니다. 끝나면 이 자리에 "브리핑 보기"가 나옵니다.'; return; }
+            if (r.status === 401) { const t = `OECD 보고서 요약해줘: ${i.title} ${i.url}`; try { await navigator.clipboard.writeText(t); } catch {} w.textContent = '운영자 로그인이 필요합니다(요청 문구는 복사했습니다)'; }
+            else w.textContent = '요청하지 못했습니다. 잠시 뒤 다시 눌러 주세요.';
+          } catch { w.textContent = '요청하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; }
+          c.disabled = false; c.textContent = '브리핑 요청';
+        };
+        row.append(w, c);
       }
-      msg.hidden = j.items.length > 0; if (!j.items.length) msg.textContent = '더 이상 목록이 없습니다.';
-      nEl.textContent = `${page + 1}쪽`; prev.disabled = page === 0; next.disabled = !j.more; window.scrollTo(0, 0);
-    } catch { if (my === token) msg.textContent = 'OECD 목록을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.'; }
+      li.append(a, ...(k ? [o] : []), m, ...(dt ? [d] : []), row); list.append(li);
+    }
+    nEl.textContent = `${page + 1} / ${pages}쪽 · ${v.length}건`; prev.disabled = page === 0; next.disabled = page >= pages - 1;
   }
-  tabs.forEach((t) => t.addEventListener('click', () => { type = t.dataset.type || 'all'; page = 0; tabs.forEach((x) => x.classList.toggle('is-on', x === t)); load(); }));
-  prev.addEventListener('click', () => { page = Math.max(0, page - 1); load(); });
-  next.addEventListener('click', () => { page++; load(); });
-  fetch('/api/oecd-request').then((r) => r.json()).then((j) => (j.requests || []).forEach((x: { id: string }) => queued.add(x.id))).catch(() => {}).finally(load);
+  const go = () => { page = 0; render(); };
+  tabs.forEach((t) => t.addEventListener('click', () => { type = t.dataset.type || 'all'; tabs.forEach((x) => x.classList.toggle('is-on', x === t)); go(); }));
+  let tm = 0; q.addEventListener('input', () => { clearTimeout(tm); tm = window.setTimeout(() => { term = q.value.trim().toLowerCase(); go(); }, 200); });
+  prev.addEventListener('click', () => { page--; render(); window.scrollTo(0, 0); });
+  next.addEventListener('click', () => { page++; render(); window.scrollTo(0, 0); });
+  fetch('/api/oecd-request').then((r) => r.json()).then((j) => (j.requests || []).forEach((x: { id: string }) => queued.add(x.id))).catch(() => {});
+  Promise.all([fetch('/data/oecd-list.json').then((r) => r.json()), fetch('/data/oecd-ko.json').then((r) => r.json())]).then(([l, k]) => { items = l.items; ko = k; upd.textContent = `목록 갱신 ${l.updated} · 저장 ${items.length}건(최근 1년)`; render(); })
+    .catch(() => { msg.textContent = '목록을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.'; });
 </script>
 
 <style is:global>
   .oe__h{font-size:clamp(1.5rem,3vw,2rem); letter-spacing:-.03em; margin:8px 0 10px}
   .oe__p{color:var(--ink2); line-height:1.75; max-width:46em; margin:0 0 18px; word-break:keep-all}
+  .oe__q{width:100%; max-width:34em; font:inherit; font-size:.95rem; color:var(--ink); background:var(--surface); border:1px solid var(--rule2); border-radius:8px; padding:8px 12px; margin:0 0 6px}
+  .oe__u{font-size:.8rem; color:var(--ink3); margin:0 0 12px}
   .oe__tabs{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px}
   .oe__tab{font:inherit; font-size:.9rem; color:var(--ink2); background:var(--surface2); border:1px solid var(--rule); border-radius:999px; padding:6px 14px; cursor:pointer}
   .oe__tab:hover{border-color:var(--accent-line); color:var(--accent)}
