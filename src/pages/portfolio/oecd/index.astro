@@ -27,6 +27,7 @@ const TYPES: [string, string][] = [['all', '전체'], ['reports', '보고서'], 
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.oe__tab'));
   let type = 'all', page = 0, token = 0;
   const KO: Record<string, string> = { Report: '보고서', 'Working paper': '연구논문', 'Policy paper': '정책 논문', 'Policy brief': '정책 브리프', 'Case study': '사례 연구' };
+  const today = new Date().toISOString().slice(0, 10); // OECD 목록에는 발간 예정(미래 날짜) 항목도 섞여 있다
   const mk = (t: string, c?: string) => { const e = document.createElement(t); if (c) e.className = c; return e; };
   async function load() {
     const my = ++token; msg.hidden = false; msg.textContent = '목록을 불러오는 중입니다.'; list.replaceChildren(); prev.disabled = next.disabled = true;
@@ -35,11 +36,12 @@ const TYPES: [string, string][] = [['all', '전체'], ['reports', '보고서'], 
       if (my !== token) return; if (!r.ok) throw new Error();
       for (const i of j.items) {
         const li = mk('li', 'oe__it'), a = mk('a', 'oe__t') as HTMLAnchorElement; a.href = i.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = i.ko ? i.ko.t : i.title;
-        const m = mk('p', 'oe__m'); m.textContent = [KO[i.type] || i.type, i.date, ...i.areas, ...(i.ko ? [] : ['번역 대기(영어 원문)'])].filter(Boolean).join(' · ');
+        const m = mk('p', 'oe__m'); m.textContent = [KO[i.type] || i.type, i.date, ...i.areas, ...(i.date > today ? ['발간 예정'] : []), ...(i.ko ? [] : ['번역 대기(영어 원문)'])].filter(Boolean).join(' · ');
         const o = mk('p', 'oe__o'); o.textContent = i.title;
         const dt = i.ko ? i.ko.d || '' : i.desc || '', d = mk('p', 'oe__d'); d.textContent = dt;
         const row = mk('div', 'oe__r');
-        if (done[i.id]) { const b = mk('a', 'oe__b oe__b--on') as HTMLAnchorElement; b.href = `/portfolio/press/?d=${done[i.id]}`; b.target = '_blank'; b.rel = 'noopener'; b.textContent = '브리핑 보기'; row.append(b); }
+        if (i.date > today && !done[i.id]) { const w = mk('span', 'oe__w'); w.textContent = '발간 예정: OECD가 본문을 아직 공개하지 않아 요약할 수 없습니다 (발간 후 요청해 주세요)'; row.append(w); }
+        else if (done[i.id]) { const b = mk('a', 'oe__b oe__b--on') as HTMLAnchorElement; b.href = `/portfolio/press/?d=${done[i.id]}`; b.target = '_blank'; b.rel = 'noopener'; b.textContent = '브리핑 보기'; row.append(b); }
         else {
           const w = mk('span', 'oe__w'); w.textContent = '요약 대기'; const c = mk('button', 'oe__b') as HTMLButtonElement; c.type = 'button'; c.textContent = '요약 요청 문구 복사';
           c.onclick = async () => { const t = `OECD 보고서 요약해줘: ${i.title} ${i.url}`; try { await navigator.clipboard.writeText(t); c.textContent = '복사됨'; } catch { prompt('아래 문구를 복사하세요', t); } setTimeout(() => (c.textContent = '요약 요청 문구 복사'), 1800); };
