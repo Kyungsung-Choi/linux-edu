@@ -1,0 +1,199 @@
+{
+  "title": "경제 리포트 주간 브리핑 · 미국·국제 편",
+  "band_left": "연준·뉴욕 연은·BIS 리포트",
+  "section": "미국·국제",
+  "category": "경제 리포트",
+  "date": "2026년 12월 3일 목요일 (11월 17일~12월 3일 자료)",
+  "source_label": "연준, 뉴욕 연방준비은행, BIS, CBO 자료 요약",
+  "glance": [
+    "연준 10월 FOMC: 금리 3.75~4.0% 동결, 10대 2(2명은 0.25%p 인상 요구), 12월 8~9일 회의에서 인상 가능성",
+    "연준 스태프: AI 생산성 기대는 장기금리를 올리지 않고 낮춘다(기간프리미엄 하락). 최근 금리 상승은 AI로 설명 안 됨",
+    "무역정책 뉴스가 요란해도 실제 무역 흐름이 예측 가능하면 무역은 줄지 않았다(선적 앞당기기, 경로 변경으로 적응)",
+    "헤지펀드 레포 담보 할인율은 중앙청산 영향도 위기 때 급등도 확인되지 않음. 증폭은 선물 증거금 쪽을 봐야",
+    "미국 노동력은 이민 급감으로 정체 위험. 한국은 2014~2025년 생산연령인구 -3.1%, 노동력 +10.3%",
+    "BIS 모형: 중앙은행 대차대조표를 크게 줄이면 신용 스프레드·물가 변동성이 커진다(초록만 읽음)"
+  ],
+  "footnote": "이 문서는 연준, 뉴욕 연방준비은행, BIS, 미 의회예산처가 공개한 자료를 정리한 정보 제공용 브리핑입니다. 번역이 아니며 숫자와 설명은 각 원문 기준입니다. 기사마다 읽은 범위를 적었고, 단신은 소개문이나 제목만 읽은 것이어서 내용 판단을 하지 않았습니다. 위원·연구자 개인 견해는 기관의 공식 견해가 아닐 수 있습니다. 한국 자료는 별도의 ‘한국 편’에 있습니다. 투자 권유가 아니며 판단과 책임은 본인에게 있습니다.",
+  "articles": [
+    {
+      "kicker": "통화정책",
+      "headline": "연준은 10월에 금리를 동결했지만 “박빙”이었고, 12월 인상 가능성이 열려 있다",
+      "sub": "FOMC 의사록(10월 27~28일 회의, 11월 18일 공개): 10대 2로 동결, 2명은 0.25%p 인상을 원했습니다.",
+      "body": "미국 연방준비제도(연준)의 통화정책 결정기구인 연방공개시장위원회(FOMC)는 10월 회의에서 기준금리(연방기금금리) 목표 범위를 3.75~4.0%로 유지했습니다. 표결은 10대 2였고, 리사 쿡과 베스 해맥 두 위원은 0.25%p 인상을 원해 반대표를 던졌습니다. 의사록에 따르면 동결을 지지한 위원도 다수가 ‘지켜볼 정보가 더 필요하다’는 이유를 댔고, 소수의 위원은 ‘박빙의 결정’이었다고 말했습니다. 인상을 원한 일부 위원은 물가가 너무 높고 내려갈 조짐이 거의 없다고 보았습니다. 앞으로의 방향에는 거의 모든 위원이 의견을 모았습니다. 기본 전망대로라면 9월 경제전망(SEP)과 비슷하게 목표 범위를 더 올리는 것이 적절할 것 같다는 것입니다. 두 위원은 다음 회의에서 물가 지표가 나쁘면 0.25%p보다 큰 인상도 검토할 수 있다고 했습니다. 다음 회의는 12월 8~9일입니다. 배경은 이렇습니다. 연준 스태프(실무진)가 추정한 9월 개인소비지출(PCE) 물가는 전년 대비 3.6%, 식품·에너지를 뺀 근원은 3.1%로 둘 다 목표(2%)를 크게 웃돕니다. 관세 인상, 에너지 가격 상승(중동 분쟁), 인공지능(AI) 설비 확충에 따른 소비재 가격 압력이 원인으로 꼽혔습니다. 실업률은 4.2%였고 3개월 평균 일자리 증가는 월 약 5만 개였습니다. 위원들은 노동시장을 ‘안정적’으로 보았고 성장은 ‘강하다’고 평가했습니다. 시장은 12월 0.25%p 인상 가능성을 높게 보았고, 공개시장데스크(뉴욕 연은의 시장 운영 부서) 설문의 중앙값은 12월과 내년 3월에 한 번씩 인상한 뒤 2028년 초에 인하하는 경로였습니다. 시장 조사의 장기 기준금리 중앙값은 약 3.4%로 올랐습니다. 이번 의사록은 금융안정 논의도 비중 있게 다룹니다. 거의 모든 위원이 AI 투자 수익이 기대에 못 미칠 때의 위험을 언급했고, 대부분이 AI 관련 빚이 복잡하고 불투명한 구조로 빠르게 늘었다고 보았습니다. 스태프는 헤지펀드의 높은 레버리지(빚 활용)와 비싼 자산 가격을 가장 눈에 띄는 취약점으로 꼽았고, 은행과 가계 재무는 튼튼하다고 평가했습니다. 프랑스 국채 금리가 급등해 프랑스-독일 10년물 금리차가 2011년 유로존 위기 이후 최고였다는 점도 시장 변동 요인으로 적혔습니다. 시사점은 이렇습니다. 연준은 금리를 올릴지가 아니라 ‘언제 올릴지’를 논의하는 국면이고, 12월 회의 때까지 나오는 물가와 AI 투자 관련 금융 여건이 결정을 좌우할 것입니다. 한국에는 환율과 금리 경로를 통해 영향이 오므로 12월 회의 결과가 다음 확인 지점입니다. 다만 의사록은 위원들의 토론 요약이어서 개별 위원의 확정된 입장은 아니고, 전망은 위원 사이에서도 불확실하다고 반복해서 적혀 있습니다.",
+      "source_title": "Minutes of the Federal Open Market Committee, October 27-28, 2026",
+      "scope": "전체 읽음 · https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm",
+      "images": []
+    },
+    {
+      "kicker": "금리와 AI",
+      "headline": "생산성이 오를 것 같으면 금리도 오를까? 연준 스태프 분석은 “오히려 내린다”",
+      "sub": "FEDS Note(11월 20일): 최근 장기금리 상승은 AI 생산성 기대로 설명되지 않는다고 합니다.",
+      "body": "교과서 이론은 미래 생산성이 빨라질 것이라는 기대가 소비를 늘리고 기업 투자를 앞당겨 금리를 올린다고 설명합니다. 연준 스태프는 이를 1990~2019년 데이터로 시험했습니다. 방법은 구조적 벡터자기회귀(VAR) 모형이고, 총요소생산성(TFP)이 앞으로 지속적으로 오른다는 ‘뉴스’ 충격을 따로 뽑아냈습니다. 결과는 이론과 반대였습니다. 이런 충격이 오면 10년 만기 미국 국채금리와 장기 균형 실질금리(r*의 대용 지표)가 둘 다 내렸습니다. 10년물 금리가 내린 것은 단기금리가 조금, 잠깐 오르는 효과보다 기간프리미엄(장기채를 들고 있는 대가로 요구하는 추가 수익)이 더 크게 떨어졌기 때문입니다. 이유로는 경기가 좋아지면 투자자가 위험 보상을 덜 요구하고, 물가를 자극하지 않고 생산이 늘면 통화정책 불확실성이 줄며, 세수 기반이 커져 재정 여력이 늘어난다는 점이 제시됐습니다. 이 모형으로 2022년 4분기 이후를 보면 TFP에 대한 좋은 뉴스가 계속 있었는데도 최근 장기금리의 급등은 설명되지 않았습니다. 결론은 AI 낙관만으로는 장기금리 상승을 설명할 수 없으므로 다른 거시 요인을 봐야 한다는 것입니다. 시사점은 두 가지입니다. 하나는 앞의 FOMC 의사록에서도 AI가 생산성을 높여 ‘노동시장을 조이지 않고 생산을 늘릴 수 있다’는 견해와 ‘AI 수요가 물가를 올린다’는 견해가 함께 나왔다는 점이고, 이 노트는 후자의 ‘금리 상승 압력’ 논리에 반론을 제공합니다. 다른 하나는 앞의 한국은행 이슈노트가 AI 확산이 중립금리를 높일 가능성을 언급한 것과 결론이 엇갈린다는 점입니다. 같은 질문에 서로 다른 기관이 다른 방향의 단서를 내놓고 있어 정답이 아직 없다는 뜻입니다. 이 노트는 연준 스태프 개인의 분석이며 연준의 공식 견해가 아니고, 노트는 결과가 1990년대 기술 호황이라는 한 번의 큰 사례에서 얻은 정보의 영향을 받았다고 스스로 설명합니다.",
+      "source_title": "FEDS Note: When productivity booms, do interest rates rise?",
+      "scope": "도입·결과·결론 읽음, 부록 일부 훑음 · https://www.federalreserve.gov/econres/notes/feds-notes/when-productivity-booms-do-interest-rates-rise-20261120.html",
+      "images": []
+    },
+    {
+      "kicker": "기업 자금조달",
+      "headline": "회사채 시장이 커지면 은행 대출은 줄어든다? 나라마다 이유가 다르다",
+      "sub": "뉴욕 연은 Liberty Street Economics(11월 24일): 미국은 ‘빚이 늘어서’, 일본·이탈리아는 ‘은행에서 시장으로 갈아타서’ 커졌습니다.",
+      "body": "뉴욕 연은의 니나 보야르첸코와 레오나르도 엘리아스는 회사채 시장의 성장이 어디서 왔는지 나눠 봤습니다. 2024년 말 미국 비금융기업 회사채는 GDP의 29%, 다른 선진국은 평균 11%였습니다. 이 비율이 오르는 이유는 두 가지가 섞여 있습니다. 하나는 기업이 은행 대출 대신 회사채를 더 쓰는 구성 변화이고, 다른 하나는 기업이 모든 형태의 빚을 늘리는 ‘신용 심화’입니다. 구분이 중요한 이유는 구성이 바뀌면 시장 상황이 기업 자금의 더 큰 몫을 좌우하고, 신용이 깊어지기만 한 것이면 기업이 은행과 시장 양쪽에 더 노출될 뿐이기 때문입니다. 결과는 나라마다 달랐습니다. 미국은 1996~2019년 회사채 비율 증가 대부분이 신용 심화 때문이었고, 더 이른 1980~95년에는 증가분의 40% 이상이 은행에서 시장으로의 구성 변화였습니다. 다른 선진국을 보면 뉴질랜드, 일본, 이탈리아는 구성 변화가 주된 이유였고, 프랑스와 독일은 대략 반반, 영국은 신용 심화가 약 5분의 3이었습니다. 코로나 시기(2019~21년)에는 조사 대상 24개국 중 16개국에서 신용이 깊어졌고(빚이 늘었고), 유로 지역 대부분은 회사채 쪽으로 이동했지만 미국과 나머지 국가 다수는 오히려 대출이 회사채보다 빨리 늘었습니다. 2021~24년에는 24개국 중 17개국에서 회사채 비율이 내렸는데 미국은 회사채가 8.0조 달러에서 8.6조 달러로 늘었지만 GDP가 23.7조 달러에서 29.4조 달러로 더 빨리 커졌기 때문입니다. 은행 대출로 되돌아간 것은 아니어서, 회사채 비중이 내린 나라는 조사 대상의 절반에 그쳤습니다. 분석의 주의점도 밝혔습니다. 비금융기업의 범위, 시장가·액면가 중 무엇을 쓰는지, 포함하는 부채 상품에 따라 크기뿐 아니라 추세의 방향까지 바뀔 수 있어, 기업별 상품 단위 자료가 필요하다고 합니다. 시사점은 ‘회사채가 늘었으니 은행 중심 구조가 약해졌다’는 단순한 이야기가 맞지 않는다는 점입니다. 연준 의사록이 AI 관련 빚과 회사채 스프레드 확대를 걱정한 것을 감안하면, 기업 부채가 어느 시장에서 어떻게 쌓이는지를 구분해 보는 것이 중요합니다.",
+      "source_title": "As Corporate Bond Markets Grow, Is Bank Lending Shrinking?",
+      "scope": "본문 읽음(주석 일부 제외) · https://libertystreeteconomics.newyorkfed.org/2026/11/as-corporate-bond-markets-grow-is-bank-lending-shrinking/",
+      "images": []
+    },
+    {
+      "kicker": "무역",
+      "headline": "무역 정책 불확실성이 커도 세계 무역이 버틴 이유: “뉴스는 시끄러워도 흐름이 예측되면 괜찮다”",
+      "sub": "FEDS Note(11월 24일): 정책 뉴스가 많아도 실제 무역 흐름이 불확실해진 나라만 무역이 크게 줄었습니다.",
+      "body": "연준 스태프(런던노, 마, 친)는 2025년 역대급으로 높아진 무역정책 불확실성에도 세계 무역이 계속 늘어난 이유를 분석했습니다. 핵심은 불확실성을 2가지로 나눠 본 것입니다. 하나는 뉴스에 무역 불확실성 관련 말이 얼마나 많이 나오는가(TNU, 뉴스 기반 지수)이고, 다른 하나는 실제 무역 수지가 얼마나 예측하기 어려운가(TFU, 자료 기반 지수)입니다. 26개국(세계 GDP의 77.3%)의 1960년 7월~2026년 5월 월별 자료를 썼습니다. 2025년에는 거의 모든 나라에서 TNU가 높아졌지만 TFU가 역대 높은 수준까지 오른 나라는 소수였습니다. 분석 결과, TNU가 오르면 무역이 줄어드는 효과는 TFU가 이미 높을 때만 뚜렷했습니다. TFU가 높은 시기에 TNU가 표준편차 1만큼 오르면 12개월 뒤 세계 무역이 1.5% 줄었고, TFU가 낮을 때는 영향이 작아 통계적으로 0과 구분되지 않았습니다. TFU가 낮았던 나라들은 적응한 것으로 보입니다. 미국의 4월 2일 관세 발표 전에 수입을 앞당겨 들여오는 선적 앞당기기를 했고(TNU가 높은 나라 중 TFU가 낮은 나라의 2025년 1분기 수입 증가율이 TFU가 높은 나라보다 10.5%p 높았음), 2026년 3월 호르무즈 해협 차질 뒤에는 컨테이너선 경로를 더 크게 바꿨습니다(경로 조정 지표가 1.3 표준편차 더 크게 상승). 시사점은 정책 이야기가 시끄러워도 기업이 조달처와 선적 시기, 경로를 바꿔 흡수할 수 있으면 무역 충격은 제한된다는 점입니다. 그래서 뉴스 기반 지표는 변화를 빨리 알려 주는 신호로, 자료 기반 지표는 그것이 실제 차질로 이어지는지 확인하는 용도로 같이 쓰는 것이 좋다는 것이 노트의 결론입니다. 이 노트는 연준 스태프 개인의 분석이며 연준의 공식 견해가 아닙니다.",
+      "source_title": "FEDS Note: Why Has Global Trade Remained Resilient Despite High Trade Policy Uncertainty?",
+      "scope": "본문과 결론 읽음, 회귀 표 일부와 부록은 훑음 · https://www.federalreserve.gov/econres/notes/feds-notes/why-has-global-trade-remained-resilient-despite-high-trade-policy-uncertainty-20261124.html",
+      "images": []
+    },
+    {
+      "kicker": "금융안정",
+      "headline": "헤지펀드 환매조건부채권(레포) 담보 할인율은 생각보다 안정적이다",
+      "sub": "FEDS Note(11월 25일): 중앙청산이 할인율을 높인다는 우려도, 위기 때 할인율이 급등해 충격을 키운다는 우려도 자료로는 확인되지 않았습니다.",
+      "body": "미국 국채 레포 시장은 약 12조 달러 규모이고, 돈을 빌려주는 쪽은 담보 가치 하락에 대비해 담보 할인율(헤어컷)을 적용합니다. 특히 딜러가 헤지펀드에 빌려줄 때는 할인율이 0인 경우가 흔해, 호황에는 너무 낮아 빚을 키우고 위기에는 급등해 충격을 키운다(경기순응적)는 우려가 컸습니다. 미국 증권거래위원회(SEC)가 국채 레포의 중앙청산을 의무화한 이유의 하나도 이것입니다. 연준 스태프는 2019년 11월~2026년 9월의 중앙청산되는 딜러-고객 양자 레포 거래 단위 자료를 만들었습니다. 거래의 현금과 담보 쪽 값을 같은 증권의 딜러 간 거래 가격과 비교해 할인율을 추정하는 새 방법을 썼습니다. 결과는 2가지입니다. 첫째, 중앙청산이 할인율에 영향을 주는 것으로 보이지 않았습니다. 이미 청산되는 구간이 그렇지 않은 구간과 비슷했습니다. 둘째, 2020년 3월을 포함해 할인율이 경기순응적이지 않았습니다. 레포 시장의 약 37%가 중앙청산되고 있고, 그중 후원(sponsored) 레포에서는 머니마켓펀드가 주된 대출자, 헤지펀드가 주된 차입자입니다. 증거금은 청산회원과 고객이 양자로 정합니다. 노트는 중앙청산의 이점이 없다는 뜻은 아니고 다른 경로(고객 증거금이 아닌 경로)로 나타날 것이라고 설명합니다. 또 시장 스트레스 증폭을 막으려면 레포 할인율보다 선물 증거금과 딜러의 중개 능력을 봐야 할 수 있다고 제안합니다. 시사점은 앞의 FOMC 의사록에서 ‘헤지펀드 레버리지’가 가장 눈에 띄는 취약점으로 꼽힌 만큼, 이 노트는 그 취약점의 경로 하나(할인율)는 우려만큼 크지 않을 수 있다는 근거를 준다는 점입니다. 다만 방법이 새롭고 자료가 이 시장의 일부 구간이며, 중앙청산 이후 장기 효과는 노트도 단정하지 않습니다.",
+      "source_title": "FEDS Note: The Surprising Stability of Hedge Fund Repo Haircuts",
+      "scope": "도입·방법 개요·결론 읽음, 본문 중간 표와 부록은 훑음 · https://www.federalreserve.gov/econres/notes/feds-notes/the-surprising-stability-of-hedge-fund-repo-haircuts-20261125.html",
+      "images": []
+    },
+    {
+      "kicker": "노동공급",
+      "headline": "미국 노동력이 줄기 시작할 수 있다: 이민 감소가 만든 인구 정체, 이미 겪은 나라들의 교훈",
+      "sub": "뉴욕 연은 Liberty Street(11월 23일): 한국은 2014~2025년 생산연령인구가 3.1% 줄었지만 노동력은 10.3% 늘었습니다.",
+      "body": "미국의 생산연령인구(15~64세) 증가율이 순이민 급감으로 거의 0으로 떨어졌고, 미국 출생 생산연령인구는 줄고 있어서 노동 공급이 곧 줄기 시작할 수 있다는 것이 출발점입니다. 뉴욕 연은의 도슨, 히긴스, 김찬우(한국은행에서 파견된 이코노미스트)는 이미 같은 인구 흐름을 겪은 다른 선진국 경험을 봤습니다. 16개 대형 선진국의 2014~2025년 변화를 보면 생산연령인구는 미국 +3.0%, 일본 -6.7%, 독일 -2.1%, 이탈리아 -4.4%, 한국 -3.1%이고(36개 선진국 중앙값 -1.4%), 노동력은 미국 +9.6%, 일본 +6.0%, 독일 +5.8%, 이탈리아 +0.7%, 한국 +10.3%(중앙값 +8.5%)였습니다. 인구는 줄었는데 노동력은 늘어난 이유는 노동 참여율이 올랐기 때문이고, 여성과 65~74세 연령층의 참여 증가가 큰 몫을 했습니다. 생산연령인구가 늘어난 나라는 예외 없이 상당한 순이민을 기록했습니다. 미국은 규모에 비해 특별히 이민을 많이 받은 편이 아니었고 영국, 스웨덴, 스위스 등의 영향이 더 컸습니다. 결론은 참여율 상승은 유한한 완충이고, 이민이 제한된 나라는 이 여유가 소진되자 노동력 증가가 빠르게 둔화했으므로, 미국의 앞으로 노동 공급은 이민과 참여율에 관한 정책 선택에 점점 더 달려 있다는 것입니다. 시사점은 한국에는 거울이 된다는 점입니다. 한국도 같은 표에서 생산연령인구(-3.1%)와 핵심 연령대(25~54세 -6.8%)는 줄었지만 노동력은 늘었기 때문에, 같은 방식으로 참여율 여력이 소진되면 노동력 증가가 둔화할 수 있습니다. 이 포스트는 사실 정리 중심이고 앞으로의 인과 예측을 하지는 않으며, 견해는 저자 개인의 것입니다.",
+      "source_title": "What Do Foreign Trends Tell Us About Future U.S. Labor Force Dynamics?",
+      "scope": "본문 읽음 · https://libertystreeteconomics.newyorkfed.org/2026/11/what-do-foreign-trends-tell-us-about-future-u-s-labor-force-dynamics/",
+      "images": []
+    },
+    {
+      "kicker": "통화정책",
+      "headline": "중앙은행 대차대조표는 얼마나 커야 하나: BIS 모형은 “꽤 큰 규모를 유지하는 것이 낫다”",
+      "sub": "BIS 워킹페이퍼 1403(12월 2일): 대차대조표를 줄이면 신용 스프레드와 물가의 변동성이 커집니다. 초록과 핵심 결과만 읽었습니다.",
+      "body": "공공 부채는 많고 은행이 상당 부분을 갖고 있습니다. 부도 위험은 낮지만 금리가 오르면 장기채 가치가 떨어져 손실이 은행 자본에 돌아갑니다. 중앙은행은 2008년 이후 이 부채를 대량으로 샀고 지금은 대차대조표를 줄이고 있습니다. BIS의 잭슨과 롬바르도는 은행, 중앙은행, 정부의 대차대조표가 모두 들어간 거시 모형을 만들었습니다. 금리와 대차대조표 규모를 가계 후생이 최대가 되도록 함께 정했고, 2010~24년 미국 자료로 보정했습니다. 결과는 이렇습니다. 금리와 대차대조표를 함께 정하는 중앙은행은 큰 대차대조표를 유지합니다. 공공 부채의 약 21%를 보유하고 자산은 GDP의 22%로, 2010~24년 연준 평균(24.5%)과 비슷합니다. 대차대조표가 작아지면 은행 장부에 장기 부채가 더 많이 남아 금리를 최적으로 정해도 경제 안정이 어려워집니다. 은행 대출 대비 준비금이 최적 비율의 10분의 1이 되면 중앙은행의 공공부채 보유 비중은 21%에서 7.5%로 낮아지고, 신용 스프레드 변동성은 2배, 물가 변동성은 2.5배 넘게, 산출 갭 변동성은 약 3분의 1 커집니다. 효과는 공공 부채의 만기가 길수록 크고, 은행이 아닌 투자자가 채권을 들고 있으면 대부분 사라집니다. 일단 장기 균형 규모가 정해지면 충격에 맞춰 사고파는 것의 추가 효과는 작습니다. 시사점은 양적긴축(QT)의 적정 종착점을 논의할 때 ‘얼마나 줄이느냐’뿐 아니라 ‘누가 채권을 들고 있느냐’가 중요하다는 점입니다. 이 결과는 하나의 이론 모형이 미국 자료에 맞춰진 것이어서 현실 정책에 바로 적용할 수는 없고, 47쪽 논문 본문은 읽지 못했습니다.",
+      "source_title": "Monetary policy in a world of high debt: the role of the central bank’s balance sheet",
+      "scope": "소개 페이지의 초점·기여·핵심 결과만 읽음(논문 47쪽은 읽지 않음) · https://www.bis.org/publications/working-paper-1403-monetary-policy-world-high-debt-role-central-banks-balance-sheet",
+      "images": []
+    },
+    {
+      "kicker": "스테이블코인",
+      "headline": "달러 스테이블코인의 3분의 2~4분의 3은 해외에서 보유",
+      "sub": "",
+      "body": "BIS 불렛틴 141호(12월 3일) 핵심 요약: 스테이블코인이 늘면 미 단기 국채 금리가 내리고 달러가 강해지지만 효과는 몇 주 안에 사라집니다. 신흥국에는 자국 통화에서 이탈하는 흐름을 뜻할 수 있습니다. 8쪽 PDF 본문은 읽지 못했습니다.",
+      "source_title": "Foreign demand for stablecoins and the US dollar",
+      "scope": "소개문(RSS)·제목만 읽음 · https://www.bis.org/publications/bulletin-141-foreign-demand-stablecoins-and-us-dollar",
+      "images": []
+    },
+    {
+      "kicker": "물가",
+      "headline": "중국발 충격은 “중국이 살 때”와 “팔 때” 세계 물가에 다르게 영향",
+      "sub": "",
+      "body": "BIS 워킹페이퍼(11월 30일): 2007~2025년 56개국 자료로 중국의 수요 충격과 공급 충격이 각국 물가에 미치는 효과를 구조 모형으로 나눠 분석했습니다. 제목은 중국의 수요 때와 공급 때 영향이 서로 다르다고 시사하지만 결과 수치는 읽지 않았습니다.",
+      "source_title": "When China buys, not when it sells: the divergent global inflation effects of Chinese shocks",
+      "scope": "소개문(RSS)·제목만 읽음 · https://www.bis.org/publications/working-paper-1401-when-china-buys-not-when-it-sells-divergent-global-inflation-effects-chinese-shocks",
+      "images": []
+    },
+    {
+      "kicker": "통화정책 인식",
+      "headline": "극단적 사건이 터졌을 때 대중은 통화정책을 어떻게 받아들이나",
+      "sub": "",
+      "body": "BIS 워킹페이퍼(11월 24일): 중앙은행이 소통을 개선해도 대중은 정책당국이 충격에 어떻게 대응하는지를 불완전하게 이해하며, 이 문제가 드물고 심각한 사건에서 특히 두드러진다는 문제의식의 연구입니다. 본문은 읽지 않았습니다.",
+      "source_title": "When the unthinkable happens: perceptions of monetary policy in tail events",
+      "scope": "소개문(RSS)·제목만 읽음 · https://www.bis.org/publications/working-paper-1398-when-unthinkable-happens-perceptions-monetary-policy-tail-events",
+      "images": []
+    },
+    {
+      "kicker": "국제 은행",
+      "headline": "글로벌 은행이 어디서 빌려주느냐는 업종에 따라 다르다",
+      "sub": "",
+      "body": "BIS 워킹페이퍼(11월 27일): BIS 국제은행통계로 모회사 국적, 대출이 기록되는 지역, 차입국을 구분해 국경 간 은행 대출의 지리를 분석했습니다. 결과는 읽지 않았습니다.",
+      "source_title": "Banking across borders: where to lend from differs by sector",
+      "scope": "소개문(RSS)·제목만 읽음 · https://www.bis.org/publications/working-paper-1400-banking-across-borders-where-lend-differs-sector",
+      "images": []
+    },
+    {
+      "kicker": "기후·물가",
+      "headline": "기후변화에 대한 생각이 가계의 장기 물가 기대를 바꾼다",
+      "sub": "",
+      "body": "BIS 워킹페이퍼(11월 26일): 네덜란드 가계 대표 설문으로 기후변화, 녹색 전환, 기후정책에 대한 인식과 장기 물가 기대의 관계를 살폈습니다. 결과는 읽지 않았습니다.",
+      "source_title": "Inflation expectations in the context of climate change and the green transition",
+      "scope": "소개문(RSS)·제목만 읽음 · https://www.bis.org/publications/working-paper-1399-inflation-expectations-context-climate-change-and-green-transition",
+      "images": []
+    },
+    {
+      "kicker": "오픈파이낸스",
+      "headline": "빅테크가 오픈파이낸스(고객 허락 데이터 공유)에 미치는 영향",
+      "sub": "",
+      "body": "BIS 금융안정연구소(11월 26일): 오픈파이낸스가 경쟁, 혁신, 효율, 금융 포용을 높일 수 있다는 점에서 빅테크의 역할을 다룹니다. 소개문 첫 문장만 읽었습니다.",
+      "source_title": "The carrot, the stick and the yardstick: big techs’ implications for open finance",
+      "scope": "소개문(RSS)·제목만 읽음 · https://www.bis.org/publications/fsi-insight-79-carrot-stick-and-yardstick-big-techs-implications-open-finance",
+      "images": []
+    },
+    {
+      "kicker": "은행 규제",
+      "headline": "거래상대방 신용위험 관리 지침(요약본)",
+      "sub": "",
+      "body": "BIS 금융안정연구소(11월 26일): 거래상대방 신용위험(결제 완료 전 상대방이 부도나는 위험) 관리 지침의 요약입니다. 소개문 첫 문장만 읽었습니다.",
+      "source_title": "Guidelines on counterparty credit risk management – Executive Summary",
+      "scope": "소개문(RSS)·제목만 읽음 · https://www.bis.org/publications/fsi-insight-guidelines-counterparty-credit-risk-management-executive-summary",
+      "images": []
+    },
+    {
+      "kicker": "에너지",
+      "headline": "유럽은 이번 겨울 가스 재고가 사상 최저 수준으로 시작",
+      "sub": "",
+      "body": "연준 FEDS Note(11월 20일): 2026년 9월 말 EU 가스 저장률은 약 72%로 9월 기준 EU 통계(2011년~) 중 가장 낮고 전년보다 약 11%p 낮았습니다. 소개문만 읽었고 겨울 전망 본문은 읽지 않았습니다.",
+      "source_title": "FEDS Note: Europe’s Natural Gas Outlook for the Upcoming Winter 2026/2027",
+      "scope": "소개문(RSS)·제목만 읽음 · https://www.federalreserve.gov/econres/notes/feds-notes/europes-natural-gas-outlook-for-the-upcoming-winter-2026-2027-20261120.html",
+      "images": []
+    },
+    {
+      "kicker": "공급망",
+      "headline": "공급망이 깊어질수록 한 나라의 충격이 다른 나라 물가와 생산에 더 크게 번진다",
+      "sub": "",
+      "body": "연준 FEDS Note(11월 20일): 국제 생산이 기업 간 네트워크로 조직되면서 한 나라의 여건이 다른 나라의 생산과 물가에 더 영향을 준다는 문제의식을 다룹니다. 소개문만 읽었습니다.",
+      "source_title": "FEDS Note: Increasing International Interdependence: Global Supply Chains and Cross-Border Macroeconomic Spillovers",
+      "scope": "소개문(RSS)·제목만 읽음 · https://www.federalreserve.gov/econres/notes/feds-notes/increasing-international-interdependence-global-supply-chains-and-cross-border-macroeconomic-spillovers-20261120.html",
+      "images": []
+    },
+    {
+      "kicker": "은행 낙인",
+      "headline": "연준에서 빌린 은행에 증시는 낙인을 찍을까?",
+      "sub": "",
+      "body": "뉴욕 연은 Liberty Street(11월 17일): 공황 때 연준 대출이 낙인(시장이 약한 은행으로 보는 것) 때문에 막힐 수 있으며, 주가가 즉시 반응하는 상장은행에서 특히 심각할 수 있다는 문제의식입니다. 소개문만 읽었습니다.",
+      "source_title": "Does the Stock Market Stigmatize Banks that Borrow from the Fed?",
+      "scope": "소개문(RSS)·제목만 읽음 · https://libertystreeteconomics.newyorkfed.org/2026/11/does-the-stock-market-stigmatize-banks-that-borrow-from-the-fed/",
+      "images": []
+    },
+    {
+      "kicker": "연준 연설",
+      "headline": "연준 이사들의 11월 연설 4건",
+      "sub": "",
+      "body": "제퍼슨 부의장 ‘빈번하고 복잡한 충격 속 통화정책’(11월 19일, 브라질리아 인플레이션 목표제 25년 콘퍼런스), 쿡 이사 ‘세계 속 미국 경제’(11월 20일, 칠레 중앙은행 콘퍼런스), 월러 이사 ‘결제와 토큰화 시장의 접점’(11월 17일, 클리어링하우스 연례 콘퍼런스), 보먼 부의장 ‘은행 감독 현대화’(11월 25일, 미주 은행감독 회의 영상). 연설 본문은 읽지 않았고 제목과 행사만 정리했습니다.",
+      "source_title": "연준 연설",
+      "scope": "제목·행사만 정리 · https://angdo.vercel.app/portfolio/econ-reports/",
+      "images": []
+    },
+    {
+      "kicker": "의료 재정",
+      "headline": "상업보험이 내는 가격에 상한을 두면 연방 재정에는 어떤 영향이 있나",
+      "sub": "",
+      "body": "미 의회예산처(CBO) 발표(11월 23일): 보건시장연구팀장이 병원 가격 관련 프로그램에서 상업보험이 지급하는 가격 상한 정책의 연방 예산 효과를 추정할 때의 고려사항을 발표했습니다. 소개문만 읽었습니다.",
+      "source_title": "Policies to Cap the Prices Paid by Commercial Insurers: Considerations for Estimating Federal Budgetary Effects",
+      "scope": "소개문(RSS)·제목만 읽음 · https://www.cbo.gov/publication/62882",
+      "images": []
+    },
+    {
+      "kicker": "데이터",
+      "headline": "148개국 분기 GDP 장기 데이터베이스가 BIS에서 공개",
+      "sub": "",
+      "body": "BIS 워킹페이퍼(12월 1일): 1947년 2분기~2026년 3분기 148개 경제, 21,944개 관측치의 계절조정 분기 실질 GDP 성장률을 모았습니다. 국민계정을 주 출처로 국제 자료와 학술 복원 자료를 보완했다고 합니다. 소개문만 읽었습니다.",
+      "source_title": "A global long-run quarterly GDP database: sources, construction and validation",
+      "scope": "소개문(RSS)·제목만 읽음 · https://www.bis.org/publications/working-paper-1402-global-long-run-quarterly-gdp-database-sources-construction-and-validation",
+      "images": []
+    }
+  ]
+}
