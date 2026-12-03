@@ -15,6 +15,8 @@ export const SOURCES = [
   { key: 'bis-fsi', name: 'BIS 금융안정연구소', region: 'intl', grade: 'B', url: 'https://www.bis.org/doclist/bis_fsi_publs.rss' },
 ];
 const A_WORDS = /(?<!schedule for )FOMC|Monetary Policy Report|Beige Book|minutes|Budget and Economic Outlook|Financial Stability Report|Economic Projections|Long-Term Budget Outlook/i;
+// CBO 는 법안별 비용 추계가 대부분이라 참고(C)로 내린다. 분석 보고서는 B 유지
+const C_CBO = /^(H\.R\.|S\.|H\.J\.Res|S\.J\.Res|H\.Con\.Res|Legislation considered|Recent and Upcoming|Release Dates)/;
 const decode = (s) => s.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&amp;/g, '&');
 const text = (s) => decode(s).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const pick = (x, names) => { for (const n of names) { const m = x.match(new RegExp(`<${n}(?:\\s[^>]*)?>([\\s\\S]*?)</${n}>`, 'i')); if (m && m[1].trim()) return m[1]; } return ''; };
@@ -35,7 +37,7 @@ if (process.argv[1] && process.argv[1].endsWith('econ-sync.mjs')) {
       const r = await fetch(s.url, { headers: { 'user-agent': 'angdo-econ-list/1.0' }, signal: AbortSignal.timeout(15000) });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const items = parseFeed(await r.text()); let n = 0;
-      for (const i of items) { const id = idOf(i.url); if (known.has(id)) continue; known.set(id, { id, src: s.key, srcName: s.name, region: s.region, grade: A_WORDS.test(i.title) ? 'A' : s.grade, ...i }); n++; }
+      for (const i of items) { const id = idOf(i.url); if (known.has(id)) continue; known.set(id, { id, src: s.key, srcName: s.name, region: s.region, grade: A_WORDS.test(i.title) ? 'A' : s.key === 'cbo' && C_CBO.test(i.title) ? 'C' : s.grade, ...i }); n++; }
       added += n; report.push(`${s.name}: 받은 ${items.length}건 중 새 항목 ${n}건`);
     } catch (e) { report.push(`${s.name}: 실패(${e.message})`); }
   }
