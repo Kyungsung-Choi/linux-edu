@@ -75,7 +75,7 @@ const { Content } = await render(e);
     let slides: HTMLElement[] = [], nextUrl: string | undefined, prevUrl: string | undefined;
 
     /* ---------- 회차별 손질: 장 합치기·그림 넣기 (원고는 그대로 둔다) ---------- */
-    const MERGE: Record<number, number[][]> = { 1: [[5, 6]], 3: [[5, 6]], 8: [[9, 10, 1]], 10: [[20, 21, 1]], 11: [[6, 7]], 13: [[15, 16, 1]], 14: [[3, 4, 1], [6, 7, 1]], 15: [[6, 7]], 38: [[4, 5, 1]], 22: [[10, 11, 1], [15, 16, 1], [20, 21, 1], [22, 23, 1]], 40: [[10, 11, 1]] }; // 장 번호는 표지=1 기준, 앞 장에 뒤 장을 붙인다(셋째 값 1이면 그림 옆이 아니라 아래에 이어 붙임)
+    const MERGE: Record<number, number[][]> = { 1: [[5, 6]], 3: [[5, 6]], 8: [[9, 10, 1]], 10: [[20, 21, 1]], 11: [[6, 7]], 13: [[15, 16, 1]], 14: [[3, 4, 1], [6, 7, 1]], 15: [[6, 7]], 37: [[4, 5, 1]], 22: [[10, 11, 1], [15, 16, 1], [20, 21, 1], [22, 23, 1]], 39: [[10, 11, 1]] }; // 장 번호는 표지=1 기준, 앞 장에 뒤 장을 붙인다(셋째 값 1이면 그림 옆이 아니라 아래에 이어 붙임)
     const PHOTOS: Record<number, Record<number, string[][]>> = { // [파일, 설명, 출처]
       13: {
         4: [['pedals.svg', '중앙은행의 금리 조절은 자동차의 가속 페달과 브레이크', '']],
@@ -91,18 +91,19 @@ const { Content } = await render(e);
     const wrap = (sec: Element, cls: string) => { const d = document.createElement('div'); d.className = cls; [...sec.children].forEach(c => d.append(c)); sec.append(d); return d; };
     const DROP: Record<number, number[]> = {}; // 회차별로 뺄 장 번호(표지=1 기준, 합치기·끼우기를 끝낸 뒤·삭제 전 번호)
     const COVER: Record<number, string[]> = { // 표지 오른쪽 인물사진 [파일, 이름, 출처]
-      33: ['graham.jpg', '벤저민 그레이엄', '작자 미상, 퍼블릭 도메인, Wikimedia Commons'],
-      34: ['buffett.jpg', '워런 버핏', 'Mark Hirschey, CC BY-SA 2.0, Wikimedia Commons'],
-      35: ['munger.jpg', '찰리 멍거', 'Nick, CC BY 2.0, Wikimedia Commons'],
-      38: ['marks.jpg', '하워드 막스', 'kellywritershouse, CC BY 2.0, Wikimedia Commons'],
+      32: ['graham.jpg', '벤저민 그레이엄', '작자 미상, 퍼블릭 도메인, Wikimedia Commons'],
+      33: ['buffett.jpg', '워런 버핏', 'Mark Hirschey, CC BY-SA 2.0, Wikimedia Commons'],
+      34: ['munger.jpg', '찰리 멍거', 'Nick, CC BY 2.0, Wikimedia Commons'],
+      37: ['marks.jpg', '하워드 막스', 'kellywritershouse, CC BY 2.0, Wikimedia Commons'],
+      30: ['castle-moat.jpg', '해자로 둘러싸인 중세 성(영국 보디암 성)', 'Antony McCallum, CC BY-SA 3.0, Wikimedia Commons', 'wide'],
     };
     function tweak(n: number) {
       const secs = [...deck.children] as HTMLElement[]; // secs[k-1] = k번째 장
       const cv = COVER[n];
       if (cv && secs[0]) {
         secs[0].querySelector('.portrait')?.remove();
-        const f = document.createElement('figure'); f.className = 'portrait';
-        f.innerHTML = `<img src="/courses/stock-beginner/people/${cv[0]}" alt="${cv[1]} 사진"><figcaption>사진: ${cv[1]} · ${cv[2]}</figcaption>`;
+        const f = document.createElement('figure'); f.className = 'portrait' + (cv[3] ? ' ' + cv[3] : '');
+        f.innerHTML = `<img src="/courses/stock-beginner/${cv[3] === 'wide' ? '' : 'people/'}${cv[0]}" alt="${cv[1]} 사진"><figcaption>사진: ${cv[1]} · ${cv[2]}</figcaption>`;
         secs[0].append(f);
       }
       for (const [k, list] of Object.entries(PHOTOS[n] ?? {})) {
@@ -195,7 +196,7 @@ const { Content } = await render(e);
     open();
     deck.querySelectorAll('section').forEach(s => { if (s.children.length === 1 && s.firstElementChild!.classList.contains('cont')) s.remove(); });
     tweak(ln);
-    if (ln === 40) { // 40회 거인의 어깨 장: 표지와 표를 한 줄에 나란히
+    if (ln === 39) { // 39회 거인의 어깨 장: 표지와 표를 한 줄에 나란히
       const sec = deck.children[9] as HTMLElement | undefined, t = sec?.querySelector('table'), b = sec?.querySelector('.books');
       if (sec && t && b) { const row = document.createElement('div'); row.className = 'row2'; t.before(row); row.append(b, t); }
     }
@@ -574,6 +575,7 @@ const { Content } = await render(e);
     #deck .series .plist b{font-weight:600} #deck .series .plist i{font-style:normal; color:var(--ink3); white-space:nowrap}
     #deck .cover .portrait{position:absolute; top:6vh; bottom:6vh; right:9vw; width:min(26vw,38vh); max-width:none; margin:0; display:flex; flex-direction:column; justify-content:center; pointer-events:none}
     #deck .cover .portrait img{width:100%; aspect-ratio:4/5; object-fit:cover; object-position:top; border-radius:14px; box-shadow:0 24px 60px rgba(0,0,0,.5)}
+    #deck .cover .portrait.wide{width:min(38vw,56vh)} #deck .cover .portrait.wide img{aspect-ratio:3/2; object-position:center}
     #deck .cover .portrait figcaption{margin-top:8px; font-size:.38em; line-height:1.4; color:var(--ink3)}
     body.editing #deck [contenteditable]{outline:1px dashed rgba(245,185,66,.45); outline-offset:4px; border-radius:4px; cursor:text}
     body.editing #deck [contenteditable]:focus{outline:2px solid var(--accent); background:rgba(245,185,66,.08)}
