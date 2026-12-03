@@ -1,7 +1,7 @@
 ---
 import SiteLayout from '../../../layouts/SiteLayout.astro';
 
-// OECD 보고서·연구논문 목록(OECD 공식 RSS를 /api/oecd 가 중계). 브리핑은 요청한 보고서만 만들어 언론기사 브리핑(/portfolio/press/)에 올린다.
+// OECD 보고서·연구논문 목록(OECD 공식 RSS를 /api/oecd 가 중계). 브리핑은 요청한 보고서만 만들어 브리핑 자료(/portfolio/press/)에 올린다.
 // 브리핑 파일 이름이 src/data/press/<날짜>_<보고서 ID 8자리>.json 이면 그 보고서의 "브리핑 보기" 버튼이 켜진다.
 const files = Object.keys(import.meta.glob('../../../data/press/*.json'));
 const done: Record<string, string> = {};
@@ -13,7 +13,7 @@ const TYPES: [string, string][] = [['all', '전체'], ['reports', '보고서'], 
 ---
 <SiteLayout title={TITLE} description={DESC} path="/portfolio/oecd/" active="portfolio">
   <h1 class="oe__h">OECD 보고서 및 연구논문</h1>
-  <p class="oe__p">OECD 사이트 출판물 메뉴(보고서와 연구논문)의 목록을 저장해 두고 새로 올라온 것만 덧붙입니다. 최신순입니다. 제목과 소개문은 한국어로 번역해 보여 주며(번역은 최신 항목부터 채웁니다), 번역이 아직 없는 항목은 영어 원문에 '번역 대기'가 붙습니다. 제목을 누르면 OECD 원문 페이지가 열립니다. 읽어 둔 보고서에는 <b>브리핑 보기</b>가 붙습니다. 필요한 보고서는 <b>브리핑 요청</b>을 누르면 운영자의 Claude Code가 보고서를 읽고 요약해 언론 브리핑에 올립니다(운영자 로그인 필요. Claude Code가 열려 있으면 바로 시작하고 몇 분~수십 분 걸립니다).</p>
+  <p class="oe__p">OECD 사이트 출판물 메뉴(보고서와 연구논문)의 목록을 저장해 두고 새로 올라온 것만 덧붙입니다. 최신순입니다. 제목과 소개문은 한국어로 번역해 보여 주며(번역은 최신 항목부터 채웁니다), 번역이 아직 없는 항목은 영어 원문에 '번역 대기'가 붙습니다. 제목을 누르면 OECD 원문 페이지가 열립니다. 읽어 둔 보고서에는 <b>브리핑 보기</b>가 붙습니다. 필요한 보고서는 <b>브리핑 요청</b>을 누르면 운영자의 Claude Code가 보고서를 읽고 요약해 브리핑 자료에 올립니다(운영자 로그인 필요. Claude Code가 열려 있으면 바로 시작하고 몇 분~수십 분 걸립니다).</p>
   <div class="oe__tabs" role="tablist" aria-label="종류">{TYPES.map(([k, l], i) => <button type="button" class={`oe__tab${i === 0 ? ' is-on' : ''}`} data-type={k}>{l}</button>)}</div>
   <input id="oe-q" class="oe__q" type="search" placeholder="제목·소개문 검색 (한국어 또는 영어)" aria-label="목록 검색" />
   <p id="oe-upd" class="oe__u"></p>

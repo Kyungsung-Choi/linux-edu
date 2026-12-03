@@ -21,7 +21,7 @@ const pdfs = new Set(Object.keys(import.meta.glob('../../../../public/press/*.pd
 const MARK = ' ▶ 첨언: ';
 const parts = (b: string): [string, string] => { const k = b.indexOf(MARK); return k < 0 ? [b, ''] : [b.slice(0, k), b.slice(k + MARK.length)]; };
 
-const TITLE = '언론기사 · 앵두아빠의 AI공부방';
+const TITLE = '브리핑 자료 · 앵두아빠의 AI공부방';
 const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 한국어로 요약해 날짜별로 쌓아 둡니다.';
 ---
 <SiteLayout title={TITLE} description={DESC} path="/portfolio/press/" active="portfolio">
@@ -221,7 +221,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
     list = l; pos = k; const b = l[k]; au.src = srcOf(b); au.defaultPlaybackRate = au.playbackRate = Number(rateSel.value);
     au.play().catch(() => {}); ply.hidden = false; plyT.textContent = headline(b); goTo(b);
     if (l[k + 1]) fetch(srcOf(l[k + 1])).catch(() => {}); // 다음 기사 미리 받기
-    if ('mediaSession' in navigator) { navigator.mediaSession.metadata = new MediaMetadata({ title: headline(b), artist: '언론기사 브리핑' }); navigator.mediaSession.setActionHandler('previoustrack', () => step(-1)); navigator.mediaSession.setActionHandler('nexttrack', () => step(1)); }
+    if ('mediaSession' in navigator) { navigator.mediaSession.metadata = new MediaMetadata({ title: headline(b), artist: '브리핑 자료' }); navigator.mediaSession.setActionHandler('previoustrack', () => step(-1)); navigator.mediaSession.setActionHandler('nexttrack', () => step(1)); }
   }
   function step(d: number) { const k = pos + d; if (k >= 0 && k < list.length) play(list, k); }
   document.addEventListener('click', (e) => {

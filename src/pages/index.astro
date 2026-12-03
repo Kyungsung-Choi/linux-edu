@@ -16,7 +16,7 @@ const library = projects.filter((p) => p.section === 'library');
 const LIB_CATS = ['AI 활용', '개발 도구'] as const;
 const libGroups = LIB_CATS.map((c) => ({ c, items: library.filter((p) => p.category === c) })).filter((g) => g.items.length);
 
-// 최근 언론 브리핑: src/data/press/*.json (언론 브리핑 페이지와 같은 데이터·같은 분류 규칙)
+// 최근 브리핑 자료: src/data/press/*.json (브리핑 자료 페이지와 같은 데이터·같은 분류 규칙)
 const pressFiles = import.meta.glob<any>('../data/press/*.json', { eager: true, import: 'default' });
 const pressAll = Object.entries(pressFiles)
   .map(([f, d]) => ({ day: f.match(/(\d{4}-\d{2}-\d{2}(?:_[a-z0-9]+)?)\.json$/)?.[1] ?? '', d }))
@@ -42,7 +42,7 @@ const posts = (await getCollection('posts', (p) => !p.data.draft))
 
     {press.length > 0 && (
       <section class="sec sec--a" id="press-brief" aria-labelledby="press-brief-h"><div class="col">
-        <h2 id="press-brief-h" class="sec__h">언론 브리핑</h2>
+        <h2 id="press-brief-h" class="sec__h">브리핑 자료</h2>
         <ul class="list">{press.map((i) => (
           <li>
             <a class="row" href={`/portfolio/press/?d=${i.day}`} target="_blank" rel="noopener">
@@ -52,7 +52,7 @@ const posts = (await getCollection('posts', (p) => !p.data.draft))
             </a>
           </li>
         ))}</ul>
-        <p class="pr__all"><a href="/portfolio/press/" target="_blank" rel="noopener">언론 브리핑 전체 보기 ({pressAll.length}건) →</a></p>
+        <p class="pr__all"><a href="/portfolio/press/" target="_blank" rel="noopener">브리핑 자료 전체 보기 ({pressAll.length}건) →</a></p>
       </div></section>
     )}
 
