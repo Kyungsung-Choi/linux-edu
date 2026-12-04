@@ -49,6 +49,21 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
         <button type="button" id="playall" class="pbtn">▶ 전체 듣기</button>
         <span class="picker__n">{issues.length}건 보관</span>
       </div>
+      <div class="mkrow" id="mkrow" hidden>
+        <label for="mk-kind">새로 만들기</label>
+        <select id="mk-kind" aria-label="만들 브리핑 분류">
+          <option value="wsj">WSJ</option>
+          <option value="economist">이코노미스트</option>
+          <option value="econus">경제 리포트 · 미국·국제 편</option>
+          <option value="econkr">경제 리포트 · 한국 편</option>
+          <option value="oecdweek">OECD 주간 브리핑</option>
+          <option value="barrons">배런스</option>
+          <option value="mer">메르 주간</option>
+        </select>
+        <input type="date" id="mk-date" aria-label="기준 날짜" />
+        <button type="button" id="mk-go" class="pbtn">만들기</button>
+        <span id="mk-msg" class="mkrow__m" role="status"></span>
+      </div>
 
       {issues.map((i, idx) => (
         <section class="issue" data-day={i.day} data-cat={i.cat} hidden={idx !== 0}>
@@ -254,6 +269,30 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
     if (c0) setCat(c0, false);
     show(d0, false);
   }
+  // 만들기 요청(운영자만 보임): 대기열에 넣어 두면 열려 있는 Claude Code 세션이 가져가 만든다
+  (async () => {
+    const row = document.getElementById('mkrow'); if (!row) return;
+    try { const me = await (await fetch('/api/auth/me')).json(); if (!me.user?.admin) return; } catch { return; }
+    row.hidden = false;
+    const kind = document.getElementById('mk-kind') as HTMLSelectElement, date = document.getElementById('mk-date') as HTMLInputElement;
+    const go = document.getElementById('mk-go') as HTMLButtonElement, msg = document.getElementById('mk-msg') as HTMLElement;
+    date.value = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10); // 한국 날짜
+    const label = () => kind.options[kind.selectedIndex].text;
+    const pending = async () => {
+      try { const l = (await (await fetch('/api/make-request')).json()).requests as { kind: string; date: string }[];
+        msg.textContent = l.length ? `대기 ${l.length}건: ` + l.map((x) => `${x.date} ${(Array.from(kind.options).find((o) => o.value === x.kind)?.text) ?? x.kind}`).join(', ') : ''; } catch { /* 목록을 못 읽어도 요청은 할 수 있다 */ }
+    };
+    go.onclick = async () => {
+      go.disabled = true; msg.textContent = '요청 중…';
+      try {
+        const r = await fetch('/api/make-request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: kind.value, date: date.value }) });
+        if (r.ok) { await pending(); msg.textContent = `요청됨(${date.value} ${label()}). 열려 있는 Claude Code가 가져가 만듭니다(수십 분). ` + msg.textContent; }
+        else msg.textContent = r.status === 401 ? '운영자 로그인이 필요합니다.' : r.status === 400 ? '분류와 날짜를 확인해 주세요.' : '요청하지 못했습니다. 잠시 뒤 다시 눌러 주세요.';
+      } catch { msg.textContent = '요청하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; }
+      go.disabled = false;
+    };
+    pending();
+  })();
 </script>
 
 <style is:global>
@@ -280,6 +319,9 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
   .pbtn:hover:not(:disabled){border-color:var(--accent-line); color:var(--accent)}
   .pbtn:disabled{opacity:.4; cursor:default}
   .zoom{display:inline-flex; gap:6px}
+  .mkrow{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:-12px 0 24px; padding:10px 12px; border:1px dashed var(--rule2); border-radius:8px; font-size:.85rem; color:var(--ink2)}
+  .mkrow select,.mkrow input{font:inherit; font-size:.9rem; color:var(--ink); background:var(--surface); border:1px solid var(--rule2); border-radius:8px; padding:5px 10px}
+  .mkrow__m{flex-basis:100%; font-size:.8rem; color:var(--ink3)}
   .picker__n{font-size:.8rem; color:var(--ink3); margin-left:auto}
   /* 신문 지면: 사이트가 다크 테마여도 인쇄된 종이처럼 항상 흰 바탕·검정 글씨 (PDF와 같은 모양) */
   .issue{padding-bottom:70px}
