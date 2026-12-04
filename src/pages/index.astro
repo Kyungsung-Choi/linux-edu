@@ -22,8 +22,8 @@ const pressAll = Object.entries(pressFiles)
   .map(([f, d]) => ({ day: f.match(/(\d{4}-\d{2}-\d{2}(?:_[a-z0-9]+)?)\.json$/)?.[1] ?? '', d }))
   .filter((i) => i.day)
   .map((i) => { const t = i.d.band_left ?? i.d.title; return { ...i, cat: i.d.category ?? (/WSJ|월스트리트/.test(t) ? 'WSJ' : /Economist|이코노미스트/.test(t) ? '이코노미스트' : /블로그/.test(t) ? '블로그' : '기타') }; })
-  .sort((a, b) => b.day.localeCompare(a.day));
-const press = pressAll.slice(0, 3);
+  .sort((a, b) => b.day.slice(0, 10).localeCompare(a.day.slice(0, 10)) || String(b.d.at ?? '').localeCompare(String(a.d.at ?? '')) || b.day.localeCompare(a.day)); // 날짜 최신순, 같은 날짜는 만든 시각 최신순
+const press = pressAll.slice(0, 5);
 
 const posts = (await getCollection('posts', (p) => !p.data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());

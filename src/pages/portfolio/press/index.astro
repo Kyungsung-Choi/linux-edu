@@ -11,7 +11,7 @@ const issues = Object.entries(files)
   .map(([f, data]) => ({ day: f.match(/(\d{4}-\d{2}-\d{2}(?:_[a-z0-9]+)?)\.json$/)?.[1] ?? '', data }))
   .filter((i) => i.day)
   .map((i) => ({ ...i, cat: i.data.category ?? (/WSJ|월스트리트/.test(i.data.band_left ?? i.data.title) ? 'WSJ' : /Economist|이코노미스트/.test(i.data.band_left ?? i.data.title) ? '이코노미스트' : /블로그/.test(i.data.band_left ?? i.data.title) ? '블로그' : '기타') }))
-  .sort((a, b) => b.day.localeCompare(a.day));
+  .sort((a, b) => b.day.slice(0, 10).localeCompare(a.day.slice(0, 10)) || String((b.data as any).at ?? '').localeCompare(String((a.data as any).at ?? '')) || b.day.localeCompare(a.day)); // 날짜 최신순, 같은 날짜는 만든 시각 최신순
 const cats = [...new Set(issues.map((i) => i.cat))];
 // WSJ 기사별 음성: public/press/audio/<날짜>/NN.mp3 (NN은 기사 순번, scripts/press-audio.py 가 만든다)
 const audio = new Set(Object.keys(import.meta.glob('../../../../public/press/audio/*/*.mp3')).map((f) => f.match(/audio\/([^/]+)\/(\d+)\.mp3$/)).filter(Boolean).map((m) => `${m![1]}:${Number(m![2])}`));

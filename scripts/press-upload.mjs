@@ -34,6 +34,7 @@ if (!date) {
 if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) { console.error('날짜를 알 수 없어요. --date YYYY-MM-DD 로 알려 주세요.'); process.exit(1); }
 
 const GATED_CATS = new Set(['연합뉴스', '메르', '농구천재', '리서치 리포트']);
+issue.at = new Date().toISOString(); // 목록에서 같은 날짜 안의 최신순 정렬에 쓴다
 const gated = issue.gated ?? (!forcePublic && (GATED_CATS.has(issue.category) || /WSJ|월스트리트|Economist|이코노미스트/.test(`${issue.source_label ?? ''} ${issue.band_left ?? ''}`)));
 delete issue.gated;
 
@@ -85,7 +86,7 @@ if (gated) {
   if (existsSync(adir)) for (const f of readdirSync(adir).filter((x) => /^\d{2}\.mp3$/.test(x)).sort()) { await putPrivate(`audio/${date}/${f}`, readFileSync(join(adir, f)), 'audio/mpeg'); audio.push(Number(f.slice(0, 2))); privateFiles++; }
   await putPrivate(`${date}.json`, JSON.stringify({ ...issue, ...flags, audio }), 'application/json');
   // 공개 저장소에는 본문 없이 제목·날짜·분류만 남긴다.
-  const stub = { gated: true, category: issue.category, title: issue.title, band_left: issue.band_left, section: issue.section, date: issue.date, source_label: issue.source_label, count: issue.articles.length };
+  const stub = { gated: true, at: issue.at, category: issue.category, title: issue.title, band_left: issue.band_left, section: issue.section, date: issue.date, source_label: issue.source_label, count: issue.articles.length };
   writeFileSync(dest, JSON.stringify(stub, null, 2) + '\n');
 } else {
   writeFileSync(dest, JSON.stringify(issue, null, 2) + '\n');
