@@ -18,7 +18,10 @@ def prep(t):  # '2020~2022년식'은 '이천이십 년식부터 이천이십이 
     return re.sub(r'(\d{4})년식', lambda m: f'{sino(int(m[1]))} 년식', t)
 
 def article_text(a):
-    return prep('\n\n'.join(x for x in (a['headline'] + '.', a.get('sub', ''), a['body'].replace(MARK, '\n\n첨언. ')) if x))
+    body = a['body'].replace(MARK, '\n\n첨언. ')
+    body = re.sub(r'\[현황\]\s*', '현황. ', body)       # 국내 뉴스 브리핑 본문: [현황] … [시사점] …
+    body = re.sub(r'\s*\[시사점\]\s*', '\n\n시사점. ', body)
+    return prep(re.sub(r'[\[\]]', '', '\n\n'.join(x for x in (a['headline'] + '.', a.get('sub', ''), body) if x)))
 
 def synth(text, out):
     env = dict(l.strip().split('=', 1) for l in open(os.path.expanduser('~/.config/elevenlabs/env')) if '=' in l)
