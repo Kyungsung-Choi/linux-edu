@@ -90,7 +90,7 @@ const { Content } = await render(e);
     };
     const NEWSLIDE: Record<number, Record<number, string[]>> = { 13: { 13: ['fedwatch.svg', 'CME FedWatch 방식 금리 예상 확률 예시'] } }; // 해당 장 바로 뒤에 그림만 있는 새 장을 끼운다
     const wrap = (sec: Element, cls: string) => { const d = document.createElement('div'); d.className = cls; [...sec.children].forEach(c => d.append(c)); sec.append(d); return d; };
-    const DROP: Record<number, number[]> = { 3: [2, 6] }; // 회차별로 뺄 장 번호(표지=1 기준, 합치기·끼우기를 끝낸 뒤·삭제 전 번호)
+    const DROP: Record<number, number[]> = {}; // 회차별로 뺄 장 번호(표지=1 기준, 합치기·끼우기를 끝낸 뒤·삭제 전 번호)
     const COVER: Record<number, string[]> = { // 표지 오른쪽 인물사진 [파일, 이름, 출처]
       32: ['graham.jpg', '벤저민 그레이엄', '작자 미상, 퍼블릭 도메인, Wikimedia Commons'],
       33: ['buffett.jpg', '워런 버핏', 'Mark Hirschey, CC BY-SA 2.0, Wikimedia Commons'],
@@ -203,6 +203,10 @@ const { Content } = await render(e);
       if (sec && t && b) { const row = document.createElement('div'); row.className = 'row2'; t.before(row); row.append(b, t); }
     }
     for (const k of [...(DROP[ln] ?? [])].sort((x, y) => y - x)) (deck.children[k - 1] as HTMLElement | undefined)?.remove();
+    for (const s of [...deck.children]) { // '이번 회에서 배울 것'·'정리'는 발표에서 뺀다(글 페이지에는 그대로): 소제목과 다음 소제목 앞까지 지우고, 빈 쪽은 없앤다
+      for (const h of [...s.querySelectorAll(':scope > .h')]) if (/배울 것|^정리$/.test(h.textContent!.trim())) { let x = h.nextElementSibling; while (x && !x.classList.contains('h')) { const y = x.nextElementSibling; x.remove(); x = y; } h.remove(); }
+      if (![...s.children].some(c => !c.classList.contains('h'))) s.remove();
+    }
     nextUrl = document.querySelector<HTMLAnchorElement>('#bar a[title="다음 회차"]')?.href;
     prevUrl = document.querySelector<HTMLAnchorElement>('#bar a[title="이전 회차"]')?.href;
     // '다음 시간' 장은 뺀다. 마지막 회차만 '강좌를 마칩니다' 장을 둔다
