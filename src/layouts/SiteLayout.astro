@@ -58,6 +58,10 @@ const NAME = '앵두아빠의 AI공부방';
         <a href="/#portfolio" aria-current={active === 'portfolio' ? 'page' : undefined}>포트폴리오</a>
         <a href="/#library" aria-current={active === 'library' ? 'page' : undefined}>자료실</a>
         <a href="/#contact">문의</a>
+        <span class="nav-acct">
+          <button type="button" id="nav-login" class="nav-login" aria-haspopup="true" aria-expanded="false">로그인</button>
+          <div id="nav-pop" class="nav-pop" hidden></div>
+        </span>
       </nav>
     </div>
   </header>
@@ -73,5 +77,27 @@ const NAME = '앵두아빠의 AI공부방';
   </div></footer>
 
 
+  <script is:inline>
+    // 상단 메뉴 로그인: 로그인 전엔 구글·네이버·카카오 선택, 로그인 후엔 닉네임과 로그아웃
+    (function () {
+      var btn = document.getElementById('nav-login'), pop = document.getElementById('nav-pop'); if (!btn) return;
+      var NAMES = { google: '구글', naver: '네이버', kakao: '카카오' };
+      function close() { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+      btn.onclick = function (e) { e.stopPropagation(); pop.hidden = !pop.hidden; btn.setAttribute('aria-expanded', String(!pop.hidden)); };
+      document.addEventListener('click', function (e) { if (!pop.contains(e.target)) close(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+      function row(text, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'nav-pop__b'; b.textContent = text; b.onclick = fn; pop.append(b); }
+      fetch('/api/auth/me').then(function (r) { return r.json(); }).then(function (j) {
+        pop.replaceChildren();
+        if (j.user) {
+          btn.textContent = j.user.admin ? '운영자' : (j.user.nick || '내 정보');
+          var t = document.createElement('p'); t.className = 'nav-pop__t'; t.textContent = (j.user.nick || NAMES[j.user.provider] + ' 회원') + (j.user.admin ? ' (운영자)' : ''); pop.append(t);
+          row('로그아웃', function () { fetch('/api/auth/logout', { method: 'POST' }).then(function () { location.reload(); }); });
+        } else if (j.providers && j.providers.length) {
+          j.providers.forEach(function (p) { row(p.label + '로 로그인', function () { location.href = '/api/auth/login?provider=' + p.key + '&next=' + encodeURIComponent(location.pathname); }); });
+        } else { btn.hidden = true; }
+      }).catch(function () { btn.hidden = true; });
+    })();
+  </script>
 </body>
 </html>

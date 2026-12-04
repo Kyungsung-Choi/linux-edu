@@ -62,7 +62,7 @@ export const PROVIDERS = {
   },
 };
 export const redirectUri = (provider) => `${SITE}/api/auth/callback/${provider}`;
-export const safeNext = (n) => (typeof n === 'string' && /^\/blog\/[a-z0-9-]+\/?$/.test(n) ? n : '/');
+export const safeNext = (n) => (typeof n === 'string' && /^\/(?!\/)[a-zA-Z0-9\/_-]*$/.test(n) ? n : '/'); // 사이트 안의 단순 경로만(외부 주소·// 시작 불가)
 
 // ---- 저장소: 글(slug)마다 비공개 JSON 하나. ETag로 동시 쓰기 충돌을 막는다
 export const validSlug = (s) => typeof s === 'string' && SLUGS.includes(s);

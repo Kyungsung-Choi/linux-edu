@@ -63,6 +63,12 @@
     .site-head__nav{display:flex; gap:22px; font-size:.95rem;
       a{text-decoration:none; color:var(--ink2); &:hover{color:var(--accent)}}
     }
+    .nav-acct{position:relative}
+    .nav-login{font:inherit; color:var(--ink2); background:none; border:0; padding:0; cursor:pointer; &:hover{color:var(--accent)}}
+    .nav-pop{position:absolute; right:0; top:calc(100% + 12px); min-width:170px; padding:6px; background:var(--ground); border:1px solid var(--rule2); border-radius:10px; box-shadow:0 8px 24px -12px rgba(0,0,0,.35); display:flex; flex-direction:column; gap:2px}
+    .nav-pop[hidden]{display:none}
+    .nav-pop__t{margin:0; padding:6px 10px; font-size:.85rem; color:var(--ink3)}
+    .nav-pop__b{font:inherit; font-size:.9rem; text-align:left; color:var(--ink); background:none; border:0; border-radius:6px; padding:8px 10px; cursor:pointer; &:hover{background:var(--surface2)}}
   }
 
   /* 맺음말 */
@@ -140,10 +146,16 @@
     :root{--pad:20px}
     body{font-size:16px}
     .site-head .site-head__in{gap:18px}
-    .site-head .site-head__nav{gap:14px; font-size:.88rem}
+    .site-head .site-head__nav{gap:10px; font-size:.82rem}
+    .site-head .site-head__in{gap:12px}
+    .site-head .site-head__name{font-size:.9rem}
     .row{grid-template-columns:4.6em minmax(0,1fr); row-gap:0}
     .row .row__t{white-space:normal; max-width:none}
     .row .row__s{grid-column:2}
+  }
+  @media (max-width:420px){
+    .site-head .site-head__in{flex-wrap:wrap; height:auto; min-height:var(--hdr); row-gap:2px; padding-block:6px}
+    .site-head .site-head__name{white-space:nowrap}
   }
 }
 
