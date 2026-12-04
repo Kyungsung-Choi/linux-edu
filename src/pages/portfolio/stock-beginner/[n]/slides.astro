@@ -62,6 +62,7 @@ const { Content } = await render(e);
   <div id="editbar" hidden>
     <b>✎ 편집 모드</b><span>글을 눌러 고치세요. 이 브라우저에만 저장됩니다.</span>
     <button type="button" data-a="page">이 쪽 되돌리기</button>
+    <button type="button" data-a="del" id="delB">이 쪽 삭제</button>
     <button type="button" data-a="copy">수정 내용 복사</button>
     <button type="button" data-a="save">내려받기</button>
     <button type="button" data-a="reset">전체 되돌리기</button>
@@ -207,7 +208,7 @@ const { Content } = await render(e);
     if (!nextUrl) deck.append(document.querySelector('#end section')!);
     slides = [...deck.children] as HTMLElement[];
     deck.querySelectorAll<HTMLImageElement>('img[src$=".svg"]').forEach(inline);
-    curN = ln; applyEdits();
+    curN = ln; applyEdits(); loadDel();
     }
 
     /* ---------- 2. 그림(SVG)을 인라인으로 바꿔 모션을 줄 수 있게 ---------- */
@@ -397,6 +398,7 @@ const { Content } = await render(e);
       editing = on; document.body.classList.toggle('editing', on);
       (document.getElementById('editbar') as HTMLElement).hidden = !on;
       markEditable(slides[i]);
+      updDel(); if (!on) show(i); // 편집을 끝내면 삭제한 쪽에서 벗어난다
     }
     deck.addEventListener('focusin', ev => { const el = ev.target as HTMLElement; if (editing && el.dataset && el.dataset.o === undefined && el.hasAttribute('contenteditable')) { el.dataset.o = el.textContent || ''; el.dataset.oh = el.innerHTML; } });
     deck.addEventListener('input', ev => {
@@ -406,7 +408,27 @@ const { Content } = await render(e);
       else { m[key] = { o: el.dataset.o, oh: el.dataset.oh || '', h: el.innerHTML }; el.classList.add('edited'); }
       eSave(m); fit(sec);
     });
-    const eReport = () => Object.entries(eLoad()).map(([k, v]) => { const j = Number(k.split('|')[0]); const t = document.createElement('div'); t.innerHTML = v.h; return `[${curN}회 ${j + 1}쪽] 원문: ${v.o}\n수정: ${t.textContent}`; }).join('\n\n');
+    /* ---------- 4-3. 쪽 삭제: 지우지 않고 표시만 해 두었다가 넘길 때 건너뛴다 (이 브라우저의 localStorage에 저장) ---------- */
+    let delSet = new Set<number>();
+    const dKey = () => 'sb-del-' + curN;
+    const fp = (s: HTMLElement) => (s.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 50);
+    function markDel() { slides.forEach((s, j) => s.toggleAttribute('data-del', delSet.has(j))); }
+    function loadDel() {
+      delSet = new Set();
+      let m: { j: number; t: string }[] = [];
+      try { m = JSON.parse(localStorage.getItem(dKey()) || '[]'); } catch { /* 읽지 못하면 삭제 없음 */ }
+      // 원고가 바뀌어 내용이 달라진 쪽은 건드리지 않는다
+      m.forEach(v => { const s = slides[v.j]; if (s && fp(s) === v.t && !s.classList.contains('cover')) delSet.add(v.j); });
+      markDel();
+    }
+    function saveDel() {
+      try { if (delSet.size) localStorage.setItem(dKey(), JSON.stringify([...delSet].sort((a, b) => a - b).map(j => ({ j, t: fp(slides[j]) })))); else localStorage.removeItem(dKey()); } catch { /* 저장 못 해도 화면에서는 적용된다 */ }
+      markDel();
+    }
+    function updDel() { const b = document.getElementById('delB'); if (b) b.textContent = delSet.has(i) ? '이 쪽 복원' : '이 쪽 삭제'; }
+    const delList = () => [...delSet].sort((a, b) => a - b).map(j => j + 1);
+    const eReport0 = () => Object.entries(eLoad()).map(([k, v]) => { const j = Number(k.split('|')[0]); const t = document.createElement('div'); t.innerHTML = v.h; return `[${curN}회 ${j + 1}쪽] 원문: ${v.o}\n수정: ${t.textContent}`; }).join('\n\n');
+    const eReport = () => [eReport0(), delSet.size ? `[${curN}회 삭제한 쪽] ${delList().join(', ')}` : ''].filter(Boolean).join('\n\n');
     document.getElementById('editbar')!.addEventListener('click', async ev => {
       const a = (ev.target as HTMLElement).closest('button')?.dataset.a; if (!a) return;
       const m = eLoad();
@@ -414,13 +436,20 @@ const { Content } = await render(e);
       else if (a === 'copy') { const t = eReport(); try { await navigator.clipboard.writeText(t || '(수정한 내용이 없습니다)'); alert(t ? '수정 내용을 복사했습니다.' : '수정한 내용이 없습니다.'); } catch { prompt('복사해서 쓰세요', t); } }
       else if (a === 'save') {
         const out = Object.entries(m).map(([k, v]) => ({ 회차: curN, 쪽: Number(k.split('|')[0]) + 1, 원문: v.o, 수정: (() => { const t = document.createElement('div'); t.innerHTML = v.h; return t.textContent; })() }));
+        if (delSet.size) (out as object[]).push({ 회차: curN, 삭제한쪽: delList() });
         const url = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }));
         const l = document.createElement('a'); l.href = url; l.download = `주린이-${curN}회-수정.json`; l.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
       else if (a === 'page') {
         const sec = slides[i]; Object.keys(m).forEach(k => { if (Number(k.split('|')[0]) !== i) return; const el = editables(sec)[Number(k.split('|')[1])]; if (el) { el.innerHTML = m[k].oh; el.classList.remove('edited'); } delete m[k]; }); eSave(m); fit(sec);
       }
-      else if (a === 'reset' && confirm('이 회차의 모든 수정을 원래대로 되돌릴까요?')) { Object.keys(m).forEach(k => { const j = Number(k.split('|')[0]); const el = slides[j] && editables(slides[j])[Number(k.split('|')[1])]; if (el) { el.innerHTML = m[k].oh; el.classList.remove('edited'); } }); eSave({}); }
+      else if (a === 'del') {
+        if (delSet.has(i)) { delSet.delete(i); saveDel(); updDel(); show(i); }
+        else if (slides[i].classList.contains('cover')) alert('표지는 삭제할 수 없습니다.');
+        else if (slides.filter((_, j) => !delSet.has(j)).length <= 2) alert('남은 쪽이 너무 적어 삭제할 수 없습니다.');
+        else if (confirm('이 쪽을 삭제할까요? 발표에서 건너뛰며, 언제든 복원할 수 있습니다.')) { delSet.add(i); saveDel(); updDel(); show(i); }
+      }
+      else if (a === 'reset' && confirm('이 회차의 모든 수정과 삭제를 원래대로 되돌릴까요?')) { delSet = new Set(); saveDel(); updDel(); Object.keys(m).forEach(k => { const j = Number(k.split('|')[0]); const el = slides[j] && editables(slides[j])[Number(k.split('|')[1])]; if (el) { el.innerHTML = m[k].oh; el.classList.remove('edited'); } }); eSave({}); }
     });
 
     /* ---------- 5. 넘기기 ---------- */
@@ -449,10 +478,17 @@ const { Content } = await render(e);
     let curPath = location.pathname;
     addEventListener('popstate', () => { if (location.pathname !== curPath) go(location.href, location.hash === '#999', false); });
     function show(k: number, fresh = false) {
+      if (!editing) { // 삭제한 쪽은 건너뛴다
+        const d = fresh || k >= i ? 1 : -1; let m = k;
+        while (m >= 0 && m < slides.length && delSet.has(m)) m += d;
+        if (fresh && (m < 0 || m >= slides.length)) { m = k; while (m >= 0 && m < slides.length && delSet.has(m)) m -= d; }
+        k = m;
+      }
       // 마지막 장에서 다음 → 다음 회차, 첫 장에서 이전 → 이전 회차 마지막 장
       if (k >= slides.length && nextUrl) { go(nextUrl); return; }
       if (k < 0 && prevUrl) { go(prevUrl, true); return; }
       k = Math.min(Math.max(k, 0), slides.length - 1);
+      if (!editing && delSet.has(k)) { let m = k; const d = k >= i ? -1 : 1; while (m >= 0 && m < slides.length && delSet.has(m)) m += d; if (m >= 0 && m < slides.length) k = m; }
       const dir = fresh || k >= i ? 1 : -1; i = k;
       slides.forEach((s, j) => s.classList.toggle('on', j === i));
       const s = slides[i]; s.scrollTop = 0;
@@ -466,8 +502,10 @@ const { Content } = await render(e);
       document.body.classList.toggle('is-cover', cover);
       // 첫 표지는 다음 장 내용에 맞추고, 끝 표지는 직전 사진을 그대로 둔다
       if (!(cover && i > 0)) setPhoto(pickPhoto(i === 0 ? (slides[1] ?? s) : s));
-      document.getElementById('pg')!.textContent = `${i + 1} / ${slides.length}`;
-      bar.style.width = (slides.length > 1 ? i / (slides.length - 1) * 100 : 100) + '%';
+      const vis = slides.map((_, j) => j).filter(j => !delSet.has(j)), pos = vis.filter(j => j <= i).length;
+      document.getElementById('pg')!.textContent = delSet.has(i) ? '삭제됨' : `${pos} / ${vis.length}`;
+      bar.style.width = (vis.length > 1 ? Math.max(0, pos - 1) / (vis.length - 1) * 100 : 100) + '%';
+      updDel();
       history.replaceState(null, '', '#' + (i + 1));
       if (editing) markEditable(s);
     };
@@ -579,6 +617,8 @@ const { Content } = await render(e);
     #deck .cover .portrait figcaption{margin-top:8px; font-size:.38em; line-height:1.4; color:var(--ink3)}
     body.editing #deck [contenteditable]{outline:1px dashed rgba(245,185,66,.45); outline-offset:4px; border-radius:4px; cursor:text}
     body.editing #deck [contenteditable]:focus{outline:2px solid var(--accent); background:rgba(245,185,66,.08)}
+    body.editing #deck section[data-del].on > *{opacity:.4; filter:grayscale(1)}
+    body.editing #deck section[data-del].on::before{content:'삭제된 쪽 · 발표에서 건너뜁니다'; position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:5; background:#b3261e; color:#fff; font-size:14px; line-height:1; padding:7px 14px; border-radius:8px}
     body.editing #deck .edited{box-shadow:0 2px 0 rgba(96,165,250,.7)}
     #editbar{position:fixed; top:10px; right:14px; z-index:6; max-width:min(480px,92vw); display:flex; flex-wrap:wrap; align-items:center; gap:8px; background:rgba(21,28,46,.97); border:1px solid var(--accent); border-radius:12px; padding:8px 12px; font-size:13px; color:var(--ink2); box-shadow:0 10px 30px rgba(0,0,0,.5)}
     #editbar[hidden]{display:none} #editbar b{color:var(--accent)} #editbar span{flex:1 1 100%}
