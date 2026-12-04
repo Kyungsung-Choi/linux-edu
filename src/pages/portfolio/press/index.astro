@@ -4,7 +4,7 @@ import SiteLayout from '../../../layouts/SiteLayout.astro';
 // 날짜별 기사 데이터: src/data/press/YYYY-MM-DD.json (scripts/press-upload.mjs 가 저장)
 // 같은 날짜의 PDF 가 public/press/YYYY-MM-DD.pdf 에 있으면 내려받기 링크가 생긴다.
 interface Article { images?: { src: string; alt: string }[]; kicker?: string; headline: string; sub?: string; body: string; source_title?: string; scope?: string }
-interface Issue { category?: string; title: string; band_left?: string; section?: string; date: string; source_label?: string; glance?: string[]; footnote?: string; articles: Article[] }
+interface Issue { category?: string; title: string; band_left?: string; section?: string; date: string; source_label?: string; glance?: string[]; footnote?: string; articles?: Article[]; gated?: boolean }
 
 const files = import.meta.glob<Issue>('../../../data/press/*.json', { eager: true, import: 'default' });
 const issues = Object.entries(files)
@@ -39,7 +39,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
         <button type="button" id="older" class="pbtn" aria-label="이전 문서">← 이전</button>
         <label class="picker__l" for="day">문서</label>
         <select id="day">
-          {issues.map((i) => <option value={i.day} data-cat={i.cat} data-label={`${i.day.slice(0, 10)} · ${i.cat}`}>{i.day.slice(0, 10)} · {i.cat}</option>)}
+          {issues.map((i) => <option value={i.day} data-cat={i.cat} data-label={`${i.day.slice(0, 10)} · ${i.cat}${i.data.gated ? ' 🔒' : ''}`}>{i.day.slice(0, 10)} · {i.cat}{i.data.gated ? ' 🔒' : ''}</option>)}
         </select>
         <button type="button" id="newer" class="pbtn" aria-label="다음 문서">다음 →</button>
         <span class="zoom" role="group" aria-label="글자 크기">
@@ -67,7 +67,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
       </div>
 
       {issues.map((i, idx) => (
-        <section class="issue" data-day={i.day} data-cat={i.cat} hidden={idx !== 0}>
+        <section class="issue" data-day={i.day} data-cat={i.cat} data-gated={i.data.gated ? '1' : undefined} hidden={idx !== 0}>
           <div class="paper">
             <nav class="flip flip--top" aria-label="쪽 넘기기(위)">
               <button type="button" class="flip__b" data-d="-1" aria-label="이전 쪽">‹ 이전 쪽</button>
@@ -84,11 +84,12 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
             <div class="pg-first">
             <div class="glance">
               <span class="glance__l">이 호의 기사 · 누르면 해당 쪽으로</span>
-              <ol class="toc">{i.data.articles.map((a, n) => (
+              <ol class="toc">{(i.data.articles ?? []).map((a, n) => (
                 <li><a href="#" class="toc__a" data-n={n}>{a.kicker && <span class="toc__k">{a.kicker}</span>}{a.headline}</a></li>
               ))}</ol>
             </div>
-            {i.data.articles.slice(0, 1).map((a) => (
+            {i.data.gated && <p class="gate">이 호는 운영자 전용입니다. 운영자 계정으로 로그인하면 내용이 나타납니다(위쪽 메뉴 ‘로그인’).</p>}
+            {(i.data.articles ?? []).slice(0, 1).map((a) => (
               <article class="top">
                 {a.kicker && <span class="kick">{a.kicker}</span>}
                 <h2 class="top__h">{a.headline}</h2>
@@ -101,7 +102,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
             ))}
             </div>
             <div class="others">
-              {i.data.articles.slice(1).map((a, k) => (
+              {(i.data.articles ?? []).slice(1).map((a, k) => (
                 <article class="art">
                   {a.kicker && <span class="kick">{a.kicker}</span>}
                   <h2 class="art__h">{a.headline}</h2>
@@ -160,7 +161,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
     if (!Array.from(sel.options).some((o) => o.value === day)) day = sel.options[0].value;
     sel.value = day;
     secs.forEach((s) => { s.hidden = s.dataset.day !== day; });
-    cur = secs.find((s) => s.dataset.day === day) ?? null; page = 0; paginate(); syncAll();
+    cur = secs.find((s) => s.dataset.day === day) ?? null; page = 0; paginate(); syncAll(); if (cur?.dataset.gated) loadGated(cur);
     const i = sel.selectedIndex;
     if (newer) newer.disabled = i === 0;
     if (older) older.disabled = i === sel.options.length - 1;
@@ -191,13 +192,53 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
     if (scroll) cur.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   // 기사 목록: 눌러서 그 기사가 있는 쪽으로(1쪽 머리기사는 0, 나머지는 쪽당 per()편)
-  document.querySelectorAll<HTMLAnchorElement>('.toc__a').forEach((a) => a.addEventListener('click', (e) => {
+  document.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLElement>('.toc__a'); if (!a) return;
     e.preventDefault();
     const n = Number(a.dataset.n);
     page = n === 0 ? 0 : Math.floor((n - 1) / per()) + 1;
     paginate(n !== 0);
     if (n === 0) cur?.querySelector('.top')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }));
+  });
+  // 운영자 전용 호: 내용은 운영자 로그인 확인 뒤 서버(/api/press-private)에서 받아 채운다
+  const MARKT = ' ▶ 첨언: ';
+  const el = (t: string, c?: string, x?: string) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+  function fillGated(sec: HTMLElement, d: any) {
+    const arts: any[] = d.articles ?? [], day = sec.dataset.day ?? '', audio = new Set<number>(d.audio ?? []);
+    sec.querySelector('.gate')?.remove();
+    const toc = sec.querySelector('.toc')!;
+    arts.forEach((a, n) => { const li = el('li'), x = el('a', 'toc__a') as HTMLAnchorElement; x.href = '#'; x.dataset.n = String(n); if (a.kicker) x.append(el('span', 'toc__k', a.kicker)); x.append(a.headline); li.append(x); toc.append(li); });
+    const mk = (a: any, n: number, top: boolean) => {
+      const art = el('article', top ? 'top' : 'art');
+      if (a.kicker) art.append(el('span', 'kick', a.kicker));
+      art.append(el('h2', top ? 'top__h' : 'art__h', a.headline));
+      if (audio.has(n)) { const b = el('button', 'aud', '▶ 듣기') as HTMLButtonElement; b.type = 'button'; b.dataset.day = day; b.dataset.n = String(n); b.dataset.pv = '1'; art.append(b); }
+      if (a.sub) art.append(el('p', top ? 'sub' : 'sub sub--s', a.sub));
+      (a.images ?? []).forEach((im: any) => { const f = el('figure', 'fig'), i = el('img') as HTMLImageElement; i.src = im.src; i.alt = im.alt ?? ''; i.loading = 'lazy'; f.append(i); art.append(f); });
+      const k = String(a.body).indexOf(MARKT), main = k < 0 ? a.body : a.body.slice(0, k), note = k < 0 ? '' : a.body.slice(k + MARKT.length);
+      art.append(el('p', top ? 'tx cols' : 'tx', main));
+      if (note) { const p = el('p', 'note'); p.append(el('b', undefined, '첨언'), note); art.append(p); }
+      art.append(el('p', 'by', (d.source_label ?? '원문 요약') + (a.source_title ? ` · ${a.source_title}` : '') + (a.scope ? ` · 확인 범위: ${a.scope}` : '')));
+      return art;
+    };
+    if (arts[0]) sec.querySelector('.pg-first')!.append(mk(arts[0], 0, true));
+    const others = sec.querySelector('.others')!; arts.slice(1).forEach((a, k) => others.append(mk(a, k + 1, false)));
+    if (d.footnote) sec.querySelector('nav.flip:not(.flip--top)')?.before(el('p', 'foot', d.footnote));
+    if (d.pdf) { const a = el('a', 'band__pdf', 'PDF') as HTMLAnchorElement; a.href = `/api/press-private?f=${day}.pdf`; a.target = '_blank'; a.rel = 'noopener'; sec.querySelector('.band span:last-child')?.append(a); }
+  }
+  async function loadGated(sec: HTMLElement) {
+    if (sec.dataset.loaded || sec.dataset.loading) return; // show() 가 연달아 불려도 한 번만 받는다
+    sec.dataset.loading = '1';
+    const gate = sec.querySelector<HTMLElement>('.gate'), say = (t: string) => { if (gate) gate.textContent = t; };
+    try {
+      const r = await fetch('/api/press-private?day=' + sec.dataset.day);
+      if (r.status === 401) return say('이 호는 운영자 전용입니다. 운영자 계정으로 로그인하면 내용이 나타납니다(위쪽 메뉴 ‘로그인’).');
+      if (!r.ok) return say('내용을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.');
+      fillGated(sec, await r.json()); sec.dataset.loaded = '1'; sec.dataset.loading = '';
+      if (cur === sec) { page = 0; paginate(); syncAll(); }
+    } catch { say('내용을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'); }
+    sec.dataset.loading = '';
+  }
   const turn = (d: number) => { page += d; paginate(true); };
   document.querySelectorAll<HTMLButtonElement>('.flip__b').forEach((b) => b.addEventListener('click', () => { if (b.dataset.d === '0') { page = 0; paginate(true); } else turn(Number(b.dataset.d)); }));
   addEventListener('keydown', (e) => {
@@ -234,7 +275,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
   const playAll = document.getElementById('playall') as HTMLButtonElement | null;
   let list: HTMLElement[] = [], pos = -1;
   const audBtns = () => (cur ? Array.from(cur.querySelectorAll<HTMLElement>('.aud')) : []);
-  const srcOf = (b: HTMLElement) => `/press/audio/${b.dataset.day}/${String(b.dataset.n).padStart(2, '0')}.mp3`;
+  const srcOf = (b: HTMLElement) => { const nn = String(b.dataset.n).padStart(2, '0'); return b.dataset.pv ? `/api/press-private?f=audio/${b.dataset.day}/${nn}.mp3` : `/press/audio/${b.dataset.day}/${nn}.mp3`; };
   const headline = (b: HTMLElement) => b.closest('article')?.querySelector('h2')?.textContent ?? '';
   function syncAll() { if (playAll) playAll.hidden = !audBtns().length; }
   function mark() { document.querySelectorAll<HTMLElement>('.aud').forEach((b) => { const on = b === list[pos] && !au.paused; b.classList.toggle('is-on', on); b.textContent = on ? '⏸ 멈춤' : '▶ 듣기'; }); plyPP.textContent = au.paused ? '▶' : '⏸'; }
@@ -335,6 +376,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
   .glance{border:1px solid #111; padding:0 12px 8px; margin:0 0 18px; font-family:'Apple SD Gothic Neo','IBM Plex Sans KR',sans-serif; font-size:calc(.86rem * var(--pz)); line-height:1.6}
   .glance__l{display:inline-block; background:#111; color:#fff; font-weight:700; font-size:.76rem; padding:2px 9px; margin:-1px 0 6px -12px}
   .glance ul{margin:0; padding-left:1.1em}
+  .gate{margin:6px 0 18px; padding:16px; border:1px dashed #8a8a8a; text-align:center; font-family:'Apple SD Gothic Neo','IBM Plex Sans KR',sans-serif; font-size:.9rem; color:#555}
   .glance li{margin:3px 0}
   .toc{margin:0; padding-left:1.6em}
   .toc li{margin:5px 0}

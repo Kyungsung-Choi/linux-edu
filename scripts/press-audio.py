@@ -34,14 +34,21 @@ def synth(text, out):
     os.remove(raw)
 
 if __name__ == '__main__':
-    day = sys.argv[1]
-    base = os.path.join(ROOT, 'public/press/audio')
+    # 사용: press-audio.py <날짜> [--private --content <content.json>]
+    #  --private: 운영자 전용 호. 음성을 공개 폴더가 아닌 private-audio/<날짜>/ 에 만들고(press-upload.mjs 가 비공개 저장소로 올린다),
+    #             공개 사이트에는 본문이 없으므로 기사 글은 --content 로 준 content.json 에서 읽는다.
+    args = sys.argv[1:]
+    day = args[0]
+    private = '--private' in args
+    content = args[args.index('--content') + 1] if '--content' in args else None
+    if private and not content: sys.exit('--private 에는 --content <content.json> 이 필요해요')
+    base = os.path.join(ROOT, 'private-audio' if private else 'public/press/audio')
     os.makedirs(base, exist_ok=True)
     for d in os.listdir(base):  # 이전 날짜 음성 삭제
         if d != day and os.path.isdir(os.path.join(base, d)):
             shutil.rmtree(os.path.join(base, d)); print('삭제', d)
     os.makedirs(os.path.join(base, day), exist_ok=True)
-    arts = json.load(open(os.path.join(ROOT, f'src/data/press/{day}.json')))['articles']
+    arts = json.load(open(content or os.path.join(ROOT, f'src/data/press/{day}.json')))['articles']
     chars = 0
     for i, a in enumerate(arts):
         out = os.path.join(base, day, f'{i:02d}.mp3')
