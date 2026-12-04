@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 500" font-family="Apple SD Gothic Neo,Noto Sans KR,Malgun Gothic,sans-serif"><rect width="720" height="500" fill="#fff"/>
+<text x="20" y="30" font-size="18" font-weight="700" fill="#222">연 10% 넘은 국내 가치·배당 펀드 10개 (변동성 낮은 순)</text>
+<text x="20" y="52" font-size="13" fill="#555">막대는 연 변동성(최근 10년), 오른쪽은 그 기간의 최대낙폭과 연평균 복리</text>
+<text x="448" y="78" font-size="11" fill="#666">최대낙폭</text><text x="512" y="78" font-size="11" fill="#666">10년 복리</text><text x="590" y="78" font-size="11" fill="#666">설정 이후 복리(기간)</text>
+<text x="196" y="107" font-size="12.5" fill="#333" text-anchor="end">신영밸류고배당 C형</text>
+<rect x="204" y="93" width="98.6" height="20" rx="3" fill="#1F8A70"/>
+<text x="310.6" y="108" font-size="12.5" font-weight="700" fill="#1F8A70">20.3%</text>
+<text x="448" y="108" font-size="12.5" fill="#D9622B" font-weight="700">−46%</text>
+<text x="512" y="108" font-size="12.5" fill="#333">연 10.7%</text>
+<text x="590" y="108" font-size="12.5" fill="#333">연 13.1% (23.5년)</text>
+<text x="196" y="142" font-size="12.5" fill="#333" text-anchor="end">신영밸류우선주</text>
+<rect x="204" y="128" width="101.0" height="20" rx="3" fill="#1F8A70"/>
+<text x="313.0" y="143" font-size="12.5" font-weight="700" fill="#1F8A70">20.8%</text>
+<text x="448" y="143" font-size="12.5" fill="#D9622B" font-weight="700">−38%</text>
+<text x="512" y="143" font-size="12.5" fill="#333">연 12.0%</text>
+<text x="590" y="143" font-size="12.5" fill="#333">연 12.0% (16.6년)</text>
+<text x="196" y="177" font-size="12.5" fill="#333" text-anchor="end">키움프런티어배당주(혼합)</text>
+<rect x="204" y="163" width="103.5" height="20" rx="3" fill="#1F8A70"/>
+<text x="315.5" y="178" font-size="12.5" font-weight="700" fill="#1F8A70">21.3%</text>
+<text x="448" y="178" font-size="12.5" fill="#D9622B" font-weight="700">−47%</text>
+<text x="512" y="178" font-size="12.5" fill="#333">연 13.1%</text>
+<text x="590" y="178" font-size="12.5" fill="#333">연 10.3% (25.2년)</text>
+<text x="196" y="212" font-size="12.5" fill="#333" text-anchor="end">신영프라임배당적립식</text>
+<rect x="204" y="198" width="104.9" height="20" rx="3" fill="#1F8A70"/>
+<text x="316.9" y="213" font-size="12.5" font-weight="700" fill="#1F8A70">21.6%</text>
+<text x="448" y="213" font-size="12.5" fill="#D9622B" font-weight="700">−44%</text>
+<text x="512" y="213" font-size="12.5" fill="#333">연 12.2%</text>
+<text x="590" y="213" font-size="12.5" fill="#333">연 11.9% (21.9년)</text>
+<text x="196" y="247" font-size="12.5" fill="#333" text-anchor="end">미래에셋고배당포커스</text>
+<rect x="204" y="233" width="108.3" height="20" rx="3" fill="#1F8A70"/>
+<text x="320.3" y="248" font-size="12.5" font-weight="700" fill="#1F8A70">22.3%</text>
+<text x="448" y="248" font-size="12.5" fill="#D9622B" font-weight="700">−43%</text>
+<text x="512" y="248" font-size="12.5" fill="#333">연 15.5%</text>
+<text x="590" y="248" font-size="12.5" fill="#333">연 12.8% (22.2년)</text>
+<text x="196" y="282" font-size="12.5" fill="#333" text-anchor="end">한국밸류10년투자 증권1</text>
+<rect x="204" y="268" width="114.1" height="20" rx="3" fill="#1F8A70"/>
+<text x="326.1" y="283" font-size="12.5" font-weight="700" fill="#1F8A70">23.5%</text>
+<text x="448" y="283" font-size="12.5" fill="#D9622B" font-weight="700">−50%</text>
+<text x="512" y="283" font-size="12.5" fill="#333">연 12.1%</text>
+<text x="590" y="283" font-size="12.5" fill="#333">연 10.7% (20.6년)</text>
+<text x="196" y="317" font-size="12.5" fill="#333" text-anchor="end">신영엘리트배당</text>
+<rect x="204" y="303" width="116.1" height="20" rx="3" fill="#1F8A70"/>
+<text x="328.1" y="318" font-size="12.5" font-weight="700" fill="#1F8A70">23.9%</text>
+<text x="448" y="318" font-size="12.5" fill="#D9622B" font-weight="700">−47%</text>
+<text x="512" y="318" font-size="12.5" fill="#333">연 10.4%</text>
+<text x="590" y="318" font-size="12.5" fill="#333">연 11.0% (22.0년)</text>
+<text x="196" y="352" font-size="12.5" fill="#333" text-anchor="end">브이아이굿초이스배당</text>
+<rect x="204" y="338" width="116.6" height="20" rx="3" fill="#1F8A70"/>
+<text x="328.6" y="353" font-size="12.5" font-weight="700" fill="#1F8A70">24.0%</text>
+<text x="448" y="353" font-size="12.5" fill="#D9622B" font-weight="700">−45%</text>
+<text x="512" y="353" font-size="12.5" fill="#333">연 15.8%</text>
+<text x="590" y="353" font-size="12.5" fill="#333">연 10.7% (21.4년)</text>
+<text x="196" y="387" font-size="12.5" fill="#333" text-anchor="end">HDC알짜배당</text>
+<rect x="204" y="373" width="118.0" height="20" rx="3" fill="#1F8A70"/>
+<text x="330.0" y="388" font-size="12.5" font-weight="700" fill="#1F8A70">24.3%</text>
+<text x="448" y="388" font-size="12.5" fill="#D9622B" font-weight="700">−51%</text>
+<text x="512" y="388" font-size="12.5" fill="#333">연 17.0%</text>
+<text x="590" y="388" font-size="12.5" fill="#333">연 12.6% (21.4년)</text>
+<text x="196" y="422" font-size="12.5" fill="#333" text-anchor="end">마이다스블루칩배당</text>
+<rect x="204" y="408" width="118.0" height="20" rx="3" fill="#1F8A70"/>
+<text x="330.0" y="423" font-size="12.5" font-weight="700" fill="#1F8A70">24.3%</text>
+<text x="448" y="423" font-size="12.5" fill="#D9622B" font-weight="700">−49%</text>
+<text x="512" y="423" font-size="12.5" fill="#333">연 12.8%</text>
+<text x="590" y="423" font-size="12.5" fill="#333">연 10.6% (22.4년)</text>
+<text x="20" y="470" font-size="10.5" fill="#666">자체계산 · 설정 15년 이상, 설정 이후 연 10% 이상, 가치주·배당주 태그 펀드 · 같은 펀드의 클래스는 하나로 묶음</text>
+<text x="20" y="487" font-size="10.5" fill="#666">출처: 펀드가이드(2026.12.04) · 살아남은 상품만 포함(생존 편향) · 상품을 권하지 않으며 과거 성과는 미래를 보장하지 않습니다</text></svg>
