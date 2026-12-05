@@ -91,6 +91,20 @@ export const projects: Project[] = [
     newWindow: true,
   },
   {
+    slug: 'mankiw',
+    section: 'portfolio',
+    category: '경제·뉴스',
+    title: '맨큐의 경제학',
+    kind: '학습 노트',
+    summary:
+      '맨큐의 『경제학』을 장별로 정리한 학습 노트. 경제학의 10대 기본원리, 경제학자처럼 생각하기, 상호의존성과 교역의 이득, 시장의 수요와 공급까지 1~4장을 핵심 용어·요약·복습 문제와 정답 해설, 직접 그린 그래프와 함께 담았습니다.',
+    tags: ['경제학 원론', '수요와 공급', '비교우위', '복습 문제'],
+    href: '/portfolio/mankiw/',
+    status: '진행 중',
+    year: 2026,
+    newWindow: true,
+  },
+  {
     slug: 'stock-screener',
     section: 'portfolio',
     category: '경제·뉴스',
