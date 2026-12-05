@@ -5,7 +5,7 @@ import { get } from '@vercel/blob';
 import { getUser } from './_lib.js';
 import { isAdmin } from './_nicks.js';
 const DAY = '\\d{4}-\\d{2}-\\d{2}(?:_[a-z0-9]+)?';
-const OK = new RegExp(`^(?:${DAY}\\.json|${DAY}\\.(?:pdf|html)|img/${DAY}/[A-Za-z0-9._-]+\\.(?:png|jpe?g|webp|gif)|audio/${DAY}/\\d{2}\\.mp3)$`);
+const OK = new RegExp(`^(?:${DAY}\\.json|${DAY}\\.(?:pdf|html)|img/${DAY}/[A-Za-z0-9._-]+\\.(?:png|jpe?g|webp|gif)|audio/${DAY}/\\d{2}\\.mp3|docs/[a-z0-9-]+\\.html)$`);
 const TYPES = { json: 'application/json; charset=utf-8', pdf: 'application/pdf', html: 'text/html; charset=utf-8', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', mp3: 'audio/mpeg' };
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
@@ -18,7 +18,8 @@ export default async function handler(req, res) {
     const r = await get(`press-private/${f}`, { access: 'private', useCache: false }).catch((e) => { if (e?.name === 'BlobNotFoundError') return null; throw e; });
     if (!r || r.statusCode !== 200) return res.status(404).json({ error: 'none' });
     res.setHeader('Content-Type', TYPES[f.split('.').pop()]);
-    if (f.endsWith('.html')) res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:"); // 파일 안 글꼴·그림은 data: 로 들어 있다. 스크립트는 막는다
+    if (f.startsWith('docs/')) res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src data: blob:; script-src 'unsafe-inline'"); // 직접 만든 학습 노트(운영자 전용 단독 HTML): 쪽 안의 스크립트와 구글 글꼴만 허용
+    else if (f.endsWith('.html')) res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:"); // 브리핑 HTML: 파일 안 글꼴·그림은 data: 로 들어 있다. 스크립트는 막는다
     return res.status(200).send(Buffer.from(await new Response(r.stream).arrayBuffer()));
   } catch { return res.status(500).json({ error: 'server' }); }
 }
