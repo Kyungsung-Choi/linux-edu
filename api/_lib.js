@@ -16,7 +16,9 @@ const verify = (token) => {
 export const parseCookies = (req) => Object.fromEntries((req.headers.cookie || '').split(/;\s*/).filter(Boolean).map((c) => { const i = c.indexOf('='); return [c.slice(0, i), decodeURIComponent(c.slice(i + 1))]; }));
 const cookie = (name, value, maxAge) => `${name}=${encodeURIComponent(value)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 export const setCookies = (res, list) => res.setHeader('Set-Cookie', list);
-export const sessionCookie = (user) => cookie('sid', sign({ ...user, exp: Date.now() + 30 * 864e5 }), 30 * 86400);
+// 로그인은 로그아웃할 때까지 유지: 브라우저가 허용하는 최대 기간(약 400일)으로 두고, 접속할 때마다(/api/auth/me) 다시 늘린다.
+const SESSION_DAYS = 400;
+export const sessionCookie = (user) => cookie('sid', sign({ ...user, exp: Date.now() + SESSION_DAYS * 864e5 }), SESSION_DAYS * 86400);
 export const clearCookie = (name) => cookie(name, '', 0);
 export const stateCookie = (data) => cookie('oas', sign({ ...data, exp: Date.now() + 10 * 60e3 }), 600);
 export const readState = (req) => verify(parseCookies(req).oas);
