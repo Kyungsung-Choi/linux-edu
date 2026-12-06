@@ -106,6 +106,21 @@ export const projects: Project[] = [
     adminOnly: true,
   },
   {
+    slug: 'intl-finance',
+    section: 'portfolio',
+    category: '경제·뉴스',
+    title: '국제재무관리',
+    kind: '학습 노트',
+    summary:
+      'Eun·Resnick·Chuluun의 『International Financial Management』 9판을 장별로 정리한 학습 노트. 세계화와 다국적기업, 국제통화제도와 환율제도, 국제수지, 기업지배구조까지 1~4장을 핵심 용어·요약과 함께 담았습니다.',
+    tags: ['국제재무', '환율제도', '국제수지', '기업지배구조'],
+    href: '/api/press-private?f=docs/intl-finance.html',
+    status: '진행 중',
+    year: 2026,
+    newWindow: true,
+    adminOnly: true,
+  },
+  {
     slug: 'stock-screener',
     section: 'portfolio',
     category: '경제·뉴스',
