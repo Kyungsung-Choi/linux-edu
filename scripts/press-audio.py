@@ -14,6 +14,7 @@ def sino(n):  # 2020 -> 이천이십
     return out + (d[n] if n else '')
 
 def prep(t):  # '2020~2022년식'은 '이천이십 년식부터 이천이십이 년식까지'로 읽게 한다
+    t = re.sub(r'\s*\([一-鿿]+\)', '', t).translate(str.maketrans('美中日韓北李', '미중일한북이'))  # 한자는 중국어로 읽힌다
     t = re.sub(r'(\d{4})~(\d{4})년식', lambda m: f'{sino(int(m[1]))} 년식부터 {sino(int(m[2]))} 년식까지', t)
     return re.sub(r'(\d{4})년식', lambda m: f'{sino(int(m[1]))} 년식', t)
 
@@ -22,6 +23,12 @@ def article_text(a):
     body = re.sub(r'\[현황\]\s*', '현황. ', body)       # 국내 뉴스 브리핑 본문: [현황] … [시사점] …
     body = re.sub(r'\s*\[시사점\]\s*', '\n\n시사점. ', body)
     return prep(re.sub(r'[\[\]]', '', '\n\n'.join(x for x in (a['headline'] + '.', a.get('sub', ''), body) if x)))
+
+def synth_say(text, out):  # --say: 맥 내장 음성(무료). 일레븐랩스 한도가 없을 때 쓴다
+    raw = out + '.aiff'
+    subprocess.run(['say', '-v', 'Yuna', '-o', raw], input=text.encode(), check=True)
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', raw, '-b:a', '48k', '-ac', '1', out], check=True)
+    os.remove(raw)
 
 def synth(text, out):
     env = dict(l.strip().split('=', 1) for l in open(os.path.expanduser('~/.config/elevenlabs/env')) if '=' in l)
@@ -37,7 +44,7 @@ def synth(text, out):
     os.remove(raw)
 
 if __name__ == '__main__':
-    # 사용: press-audio.py <날짜> [--private --content <content.json>]
+    # 사용: press-audio.py <날짜> [--private --content <content.json>] [--say]
     #  --private: 운영자 전용 호. 음성을 공개 폴더가 아닌 private-audio/<날짜>/ 에 만들고(press-upload.mjs 가 비공개 저장소로 올린다),
     #             공개 사이트에는 본문이 없으므로 기사 글은 --content 로 준 content.json 에서 읽는다.
     args = sys.argv[1:]
@@ -47,7 +54,7 @@ if __name__ == '__main__':
     if private and not content: sys.exit('--private 에는 --content <content.json> 이 필요해요')
     base = os.path.join(ROOT, 'private-audio' if private else 'public/press/audio')
     os.makedirs(base, exist_ok=True)
-    for d in os.listdir(base):  # 이전 날짜 음성 삭제
+    for d in [] if '_' in day else os.listdir(base):  # 이전 날짜 음성 삭제. 종합뉴스(날짜_news) 등은 WSJ 음성을 지우지 않는다
         if d != day and os.path.isdir(os.path.join(base, d)):
             shutil.rmtree(os.path.join(base, d)); print('삭제', d)
     os.makedirs(os.path.join(base, day), exist_ok=True)
@@ -58,7 +65,7 @@ if __name__ == '__main__':
         if os.path.exists(out): continue
         t = article_text(a); chars += len(t)
         for k in range(3):
-            try: synth(t, out); break
+            try: (synth_say if '--say' in args else synth)(t, out); break
             except Exception as e:
                 print(i, '실패', k + 1, e); time.sleep(5 * (k + 1))
         else: sys.exit(f'{i}번 기사 실패로 중단 (이어서 다시 실행하면 이어 만듦)')
