@@ -610,6 +610,7 @@ const { Content } = await render(e);
     #deck th{background:rgba(245,185,66,.12); color:var(--accent); white-space:nowrap; font-weight:700}
     #deck td{font-variant-numeric:tabular-nums}
     #deck .fig table{font-size:1.35em}
+    #deck table:has(tbody tr:nth-child(16)) :is(th,td){padding-top:.12em; padding-bottom:.12em; line-height:1.25} /* 사업보고서처럼 긴 표는 한 쪽에 들어가게 */
     #deck tr:last-child td{border-bottom:0}
     #deck section:has(> .faces){padding:3vh 6vw; font-size:clamp(17px,1.5vw,28px)}
     #deck section:has(> .faces) > p:not(.h){font-size:1.4em; line-height:1.55; margin-bottom:.55em}
