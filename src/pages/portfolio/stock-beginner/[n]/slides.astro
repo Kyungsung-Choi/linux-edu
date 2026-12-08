@@ -136,6 +136,7 @@ const { Content } = await render(e);
         B.remove();
       }
       if (n === 3) [3, 4].forEach(k => secs[k - 1]?.classList.add('top')); // 3회 3·4쪽: 그림은 위쪽 가운데, 글은 아래
+      if (n === 3) secs[4]?.classList.add('under'); // 3회 4쪽(현금흐름 그림): 그림은 위에 크게, 글은 아래 두 단
       for (const [k, [f, alt]] of Object.entries(NEWSLIDE[n] ?? {})) {
         const sec = secs[+k - 1]; if (!sec) continue;
         const f2 = document.createElement('section'); f2.className = 'fig';
@@ -594,6 +595,10 @@ const { Content } = await render(e);
     #deck .split .pic figcaption{font-size:.5em; color:var(--ink3); line-height:1.4; margin-top:.3em}
     #deck .split.fig .main p > img, #deck .split.fig .main svg.chart{max-height:60vh}
     #deck .split .txt{font-size:.95em}
+    #deck section.split.under.on{grid-template-columns:minmax(0,1fr); align-content:center; gap:2vh}
+    #deck .split.under.fig .main svg.chart, #deck .split.under.fig .main p > img{display:block; height:64vh; max-height:64vh; width:auto; max-width:100%; margin:0 auto}
+    #deck .split.under .txt{display:grid; grid-template-columns:1fr 1fr; gap:.4em 3vw; font-size:.72em; width:min(100%,1150px); margin:0 auto}
+    #deck .split.under .txt p{margin:0} #deck .split.under .txt p:last-child{grid-column:1/-1; text-align:center}
     #deck .fig .lead{font-size:1.25em; color:var(--ink2)}
     #deck svg.chart,#deck .fig p > img{display:block; width:auto; max-width:100%; max-height:66vh; margin:0 auto; background:#fff; border-radius:16px; box-shadow:0 24px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.08)}
     #deck svg.chart{width:100%}
