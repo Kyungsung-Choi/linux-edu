@@ -611,6 +611,9 @@ const { Content } = await render(e);
     #deck td{font-variant-numeric:tabular-nums}
     #deck .fig table{font-size:1.35em}
     #deck tr:last-child td{border-bottom:0}
+    #deck section:has(> .faces){padding:3vh 6vw; font-size:clamp(17px,1.5vw,28px)}
+    #deck section:has(> .faces) > p:not(.h){font-size:1.4em; line-height:1.55; margin-bottom:.55em}
+    #deck section:has(> .faces) > .h{font-size:1.9em; margin-bottom:.6em}
     #deck .faces{list-style:none; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5em 2vw}
     #deck .faces li{display:flex; align-items:center; gap:.7em; margin:0; line-height:1.4}
     #deck .faces img{width:2.9em; height:2.9em; flex:none; border-radius:50%; object-fit:cover; box-shadow:0 8px 20px rgba(0,0,0,.45)}
