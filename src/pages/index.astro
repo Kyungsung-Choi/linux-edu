@@ -23,7 +23,7 @@ const pressAll = Object.entries(pressFiles)
   .filter((i) => i.day)
   .map((i) => { const t = i.d.band_left ?? i.d.title; return { ...i, cat: i.d.category ?? (/WSJ|월스트리트/.test(t) ? 'WSJ' : /Economist|이코노미스트/.test(t) ? '이코노미스트' : /블로그/.test(t) ? '블로그' : '기타') }; })
   .sort((a, b) => b.day.slice(0, 10).localeCompare(a.day.slice(0, 10)) || String(b.d.at ?? '').localeCompare(String(a.d.at ?? '')) || b.day.localeCompare(a.day)); // 날짜 최신순, 같은 날짜는 만든 시각 최신순
-const grpOf = (i: any) => { const k = `${i.d.title} ${i.cat}`; return /월스트리트저널|WSJ/.test(k) ? 'WSJ' : /연합뉴스|종합뉴스/.test(k) ? '국내종합뉴스' : /이코노미스트|Economist/.test(k) ? '이코노미스트' : '그 외'; };
+const grpOf = (i: any) => { const k = `${i.d.title} ${i.cat}`; return /월스트리트저널|WSJ/.test(k) ? 'WSJ' : /연합뉴스|종합뉴스/.test(k) ? '국내종합뉴스' : /이코노미스트|Economist/.test(k) ? '이코노미스트' : /가디언|Guardian/.test(k) ? '가디언' : /워싱턴포스트|Washington Post/.test(k) ? '워싱턴포스트' : '그 외'; };
 // 언론사 표시: 이름·동그란 아이콘(글자)·색. 로고 이미지는 쓰지 않고 글자로 만든 표식이다.
 const SRC: [RegExp, string, string, string][] = [
   [/^연합뉴스·매일경제/, '연합뉴스·매일경제·한국경제', '종합', '#2b5fce'],
@@ -32,16 +32,18 @@ const SRC: [RegExp, string, string, string][] = [
   [/CNBC/, 'CNBC', 'CNBC', '#005594'],
   [/이코노미스트|Economist/, '이코노미스트', 'E', '#e3120b'],
   [/OECD/, 'OECD', 'OECD', '#0b6bb5'],
+  [/가디언|Guardian/, '가디언', 'G', '#052962'],
+  [/워싱턴포스트|Washington Post/, '워싱턴포스트', 'WP', '#111'],
 ];
 const srcOf = (i: any) => { const k = `${i.d.title} ${i.cat}`; const h = SRC.find(([r]) => r.test(k)); return h ? { name: h[1], mark: h[2], color: h[3] } : { name: i.cat, mark: String(i.cat).slice(0, 2), color: '#6b6f76' }; };
 
 // 그룹(WSJ·국내종합뉴스·이코노미스트)마다 카드 1장. 날짜 칩은 그 그룹의 모든 브리핑 날짜(같은 날짜는 1개). 그 외 자료는 홈에 올리지 않는다.
-const pressGroups = ['WSJ', '국내종합뉴스', '이코노미스트'].map((g) => {
+const pressGroups = ['WSJ', '국내종합뉴스', '이코노미스트', '가디언', '워싱턴포스트'].map((g) => {
   const items = pressAll.filter((x) => grpOf(x) === g);
   return { g, items, m: items.length ? srcOf(items[0]) : null, days: items.filter((i, n) => items.findIndex((j) => j.day.slice(0, 10) === i.day.slice(0, 10)) === n) };
 }).filter((x) => x.items.length);
 // 아직 브리핑이 없는 언론사: 카드만 먼저 둔다(브리핑을 올리면 위 grpOf·SRC 에 규칙을 더해 날짜가 채워지게 한다).
-const soon = [{ name: '가디언', mark: 'G', color: '#052962' }, { name: '워싱턴포스트', mark: 'WP', color: '#111' }, { name: '블룸버그', mark: 'B', color: '#472a91' }].map((m) => ({ g: m.name, items: [] as any[], m, days: [] as any[] }));
+const soon = [{ name: '블룸버그', mark: 'B', color: '#472a91' }].map((m) => ({ g: m.name, items: [] as any[], m, days: [] as any[] }));
 const pressCards = [...pressGroups, ...soon];
 
 const posts = (await getCollection('posts', (p) => !p.data.draft))
