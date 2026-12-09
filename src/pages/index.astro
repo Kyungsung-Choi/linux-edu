@@ -41,7 +41,7 @@ const pressGroups = ['WSJ', '국내종합뉴스', '이코노미스트'].map((g) 
   return { g, items, m: items.length ? srcOf(items[0]) : null, days: items.filter((i, n) => items.findIndex((j) => j.day.slice(0, 10) === i.day.slice(0, 10)) === n) };
 }).filter((x) => x.items.length);
 // 아직 브리핑이 없는 언론사: 카드만 먼저 둔다(브리핑을 올리면 위 grpOf·SRC 에 규칙을 더해 날짜가 채워지게 한다).
-const soon = [{ name: '가디언', mark: 'G', color: '#052962' }, { name: '워싱턴포스트', mark: 'WP', color: '#111' }].map((m) => ({ g: m.name, items: [] as any[], m, days: [] as any[] }));
+const soon = [{ name: '가디언', mark: 'G', color: '#052962' }, { name: '워싱턴포스트', mark: 'WP', color: '#111' }, { name: '블룸버그', mark: 'B', color: '#472a91' }].map((m) => ({ g: m.name, items: [] as any[], m, days: [] as any[] }));
 const pressCards = [...pressGroups, ...soon];
 
 const posts = (await getCollection('posts', (p) => !p.data.draft))
