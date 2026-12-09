@@ -31,14 +31,14 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
     <p class="empty">아직 올라온 문서가 없습니다.</p>
   ) : (
     <>
-      <div class="cats" role="tablist" aria-label="분류">
-        <button type="button" class="cat is-on" data-cat="">전체 <i>{issues.length}</i></button>
-        {cats.map((c) => <button type="button" class="cat" data-cat={c}>{c} <i>{issues.filter((i) => i.cat === c).length}</i></button>)}
-      </div>
       <div class="picker">
+        <select id="catsel" aria-label="분류">
+          <option value="">전체 ({issues.length})</option>
+          {cats.map((c) => <option value={c}>{c} ({issues.filter((i) => i.cat === c).length})</option>)}
+        </select>
         <button type="button" id="older" class="pbtn" aria-label="이전 문서">← 이전</button>
         <label class="picker__l" for="day">문서</label>
-        <select id="day">
+        <select id="day" aria-label="문서">
           {issues.map((i) => <option value={i.day} data-cat={i.cat} data-label={`${i.day.slice(0, 10)} · ${i.cat}${i.data.gated ? ' 🔒' : ''}`}>{i.day.slice(0, 10)} · {i.cat}{i.data.gated ? ' 🔒' : ''}</option>)}
         </select>
         <button type="button" id="newer" class="pbtn" aria-label="다음 문서">다음 →</button>
@@ -143,18 +143,16 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
   const sel = document.getElementById('day') as HTMLSelectElement | null;
   const secs = Array.from(document.querySelectorAll<HTMLElement>('.issue'));
   const allOpts = sel ? Array.from(sel.options).map((o) => ({ v: o.value, c: o.dataset.cat ?? '', l: o.dataset.label ?? o.value })) : [];
-  let curCat = '';
-  const catBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.cat'));
+  const catSel = document.getElementById('catsel') as HTMLSelectElement | null;
   function setCat(c: string, push: boolean) {
     if (!sel) return;
-    curCat = c;
-    catBtns.forEach((b) => b.classList.toggle('is-on', b.dataset.cat === c));
+    if (catSel) catSel.value = c;
     sel.innerHTML = '';
     allOpts.filter((o) => !c || o.c === c).forEach((o) => { const op = document.createElement('option'); op.value = o.v; op.textContent = o.l; sel.appendChild(op); });
     const n = document.querySelector('.picker__n'); if (n) n.textContent = sel.options.length + '건 보관';
     show(sel.options[0].value, push);
   }
-  catBtns.forEach((b) => b.addEventListener('click', () => setCat(b.dataset.cat ?? '', true)));
+  catSel?.addEventListener('change', () => setCat(catSel.value, true));
   const older = document.getElementById('older') as HTMLButtonElement | null;
   const newer = document.getElementById('newer') as HTMLButtonElement | null;
   function show(day: string, push: boolean) {
@@ -351,13 +349,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
   .ply select{font:inherit; color:#111; background:#fff; border:0; border-radius:6px; padding:4px 6px}
   .picker{display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:0 0 28px}
   .picker__l{font-size:.85rem; color:var(--ink2)}
-  #day{font:inherit; font-size:.95rem; color:var(--ink); background:var(--surface); border:1px solid var(--rule2); border-radius:8px; padding:6px 12px}
-  .cats{display:flex; flex-wrap:wrap; gap:8px; padding:0 0 16px}
-  .cat{font:inherit; font-size:.9rem; color:var(--ink2); background:var(--surface2); border:1px solid var(--rule); border-radius:999px; padding:6px 14px; cursor:pointer}
-  .cat i{font-style:normal; font-size:.75rem; color:var(--ink3); margin-left:4px}
-  .cat:hover{border-color:var(--accent-line); color:var(--accent)}
-  .cat.is-on{background:var(--ink); color:var(--bg,#fff); border-color:var(--ink)}
-  .cat.is-on i{color:inherit; opacity:.7}
+  #day,#catsel{font:inherit; font-size:.95rem; color:var(--ink); background:var(--surface); border:1px solid var(--rule2); border-radius:8px; padding:6px 12px}
   .pbtn{font:inherit; font-size:.85rem; color:var(--ink2); background:var(--surface2); border:1px solid var(--rule); border-radius:8px; padding:6px 12px; cursor:pointer}
   .pbtn:hover:not(:disabled){border-color:var(--accent-line); color:var(--accent)}
   .pbtn:disabled{opacity:.4; cursor:default}
@@ -366,6 +358,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
   .mkrow select,.mkrow input{font:inherit; font-size:.9rem; color:var(--ink); background:var(--surface); border:1px solid var(--rule2); border-radius:8px; padding:5px 10px}
   .mkrow__m{flex-basis:100%; font-size:.8rem; color:var(--ink3)}
   .picker__n{font-size:.8rem; color:var(--ink3); margin-left:auto}
+  @media (max-width:700px){.picker{gap:8px; padding-bottom:16px} .picker__l{display:none} #catsel,#day{order:-1; min-width:0; padding-inline:8px} #catsel{flex:0 1 34%} #day{flex:1 1 60%} .picker__n{display:none}}
   /* 신문 지면: 사이트가 다크 테마여도 인쇄된 종이처럼 항상 흰 바탕·검정 글씨 (PDF와 같은 모양) */
   .issue{padding-bottom:70px}
   .paper{--pz:var(--press-z,1); background:#fcfbf7; color:#111; max-width:980px; margin:0 auto; padding:clamp(16px,3.2vw,40px) clamp(14px,3.6vw,44px) 28px; border:1px solid #d9d4c8; box-shadow:0 10px 30px -18px rgba(0,0,0,.6); font-family:'Nanum Myeongjo','Gowun Batang','AppleMyungjo',serif; line-height:1.7}
