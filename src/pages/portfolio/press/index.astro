@@ -70,7 +70,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
             <div class="glance">
               <span class="glance__l">이 호의 기사 · 누르면 해당 쪽으로</span>
               <ol class="toc">{(i.data.articles ?? []).map((a, n) => (
-                <li><a href="#" class="toc__a" data-n={n}>{a.kicker && <span class="toc__k">{a.kicker}</span>}{a.headline}</a></li>
+                <li><a href="#" class="toc__a" data-n={n}>{a.headline}</a></li>
               ))}</ol>
             </div>
             {i.data.gated && <p class="gate">이 호는 운영자 전용입니다. 운영자 계정으로 로그인하면 내용이 나타납니다(위쪽 메뉴 ‘로그인’).</p>}
@@ -169,6 +169,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
     if (!cur) return;
     const ps = pages(); page = Math.max(0, Math.min(page, ps.length - 1));
     const first = cur.querySelector<HTMLElement>('.pg-first'); if (first) first.hidden = page !== 0;
+    cur.querySelectorAll<HTMLElement>('.flip--top').forEach((e) => { e.hidden = page !== 0; }); // 2쪽부터는 아래쪽 넘김 버튼만
     cur.querySelectorAll<HTMLElement>('.band, .mast').forEach((e) => { e.hidden = page !== 0; }); // 2쪽부터는 머리띠·제호 없이 기사만
     const others = cur.querySelector<HTMLElement>('.others'); if (others) others.hidden = page < 2;
     ps.forEach((g, k) => g.forEach((a) => { a.hidden = k !== page; }));
@@ -192,7 +193,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
     const arts: any[] = d.articles ?? [], day = sec.dataset.day ?? '', audio = new Set<number>(d.audio ?? []);
     sec.querySelector('.gate')?.remove();
     const toc = sec.querySelector('.toc')!;
-    arts.forEach((a, n) => { const li = el('li'), x = el('a', 'toc__a') as HTMLAnchorElement; x.href = '#'; x.dataset.n = String(n); if (a.kicker) x.append(el('span', 'toc__k', a.kicker)); x.append(a.headline); li.append(x); toc.append(li); });
+    arts.forEach((a, n) => { const li = el('li'), x = el('a', 'toc__a') as HTMLAnchorElement; x.href = '#'; x.dataset.n = String(n); x.append(a.headline); li.append(x); toc.append(li); });
     const mk = (a: any, n: number, top: boolean) => {
       const art = el('article', top ? 'top' : 'art');
       if (a.kicker) art.append(el('span', 'kick', a.kicker));
