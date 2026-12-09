@@ -55,7 +55,7 @@ const replaced = existsSync(dest);
 // 기사 images[].file (content.json 옆 경로): 공개 호는 public/press/img/<날짜>/ 로 복사, 운영자 전용 호는 비공개 저장소로 올린다.
 const imgAdded = [];
 for (const a of issue.articles) {
-  a.images = (a.images ?? []).filter((im) => !im.private); // 개인용(원문 사진 등)은 공개 사이트에 올리지 않는다
+  a.images = (a.images ?? []).filter((im) => gated || !im.private); // 개인용(원문 사진 등)은 공개 호에 올리지 않는다(운영자 전용 호는 비공개 저장소라 허용)
   for (const im of a.images) {
     if (!im.file) continue;
     const from = resolve(dirname(resolve(src)), im.file);
