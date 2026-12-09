@@ -228,7 +228,9 @@ const { Content } = await render(e);
     // 긴 표·글은 화면에 들어올 때까지 글자를 줄인다 (최소 12px, 그래도 넘치면 스크롤)
     function fit(s: HTMLElement) {
       s.style.fontSize = '';
-      for (let fz = parseFloat(getComputedStyle(s).fontSize); s.scrollHeight > s.clientHeight + 2 && fz > 12; ) { fz *= .93; s.style.fontSize = fz + 'px'; }
+      const t = s.querySelector('table'), c = getComputedStyle(s);
+      const wide = () => !!t && t.offsetWidth > s.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + 2; // 행이 적은 넓은 표는 높이만 보면 오른쪽이 잘린다
+      for (let fz = parseFloat(c.fontSize); (s.scrollHeight > s.clientHeight + 2 || wide()) && fz > 12; ) { fz *= .93; s.style.fontSize = fz + 'px'; }
     }
     let uid = 0;
     const inline = async (img: HTMLImageElement) => {
