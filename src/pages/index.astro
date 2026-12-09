@@ -45,10 +45,9 @@ const posts = (await getCollection('posts', (p) => !p.data.draft))
         <h2 id="press-brief-h" class="sec__h">브리핑 자료</h2>
         <ul class="list">{press.map((i) => (
           <li>
-            <a class="row" href={`/portfolio/press/?d=${i.day}`} target="_blank" rel="noopener">
+            <a class="row pr__row" href={`/portfolio/press/?d=${i.day}`} target="_blank" rel="noopener">
               <time class="row__d" datetime={i.day.slice(0, 10)}>{i.day.slice(2, 10).replaceAll('-', '.')}</time>
-              <span class="row__t"><b class="pr__c">{i.cat}</b>{i.d.title}</span>
-              <span class="row__s">{i.d.glance?.[0] ?? i.d.articles?.[0]?.headline ?? ''}</span>
+              <span class="row__t">{i.d.title}</span>
             </a>
           </li>
         ))}</ul>
@@ -113,7 +112,7 @@ const posts = (await getCollection('posts', (p) => !p.data.draft))
   .card__s{color:var(--ink2); font-size:.92rem; line-height:1.55; word-break:keep-all; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; min-height:4.65em}
   @media (max-width:600px){ .cards{grid-auto-columns:72vw} .rail__btn--l{left:-8px} .rail__btn--r{right:-8px} }
 
-  .pr__c{display:inline-block; font-size:.72rem; font-weight:600; color:var(--ink2); background:var(--surface2, #f1f1ee); border:1px solid var(--rule, #e3e3df); border-radius:999px; padding:1px 9px; margin-right:8px; vertical-align:1px}
+  .pr__row{grid-template-columns:5.2em minmax(0,1fr)} .pr__row .row__t{font-size:inherit; font-weight:400; max-width:none}
   .pr__all{margin:6px 0 0; font-size:.88rem} .pr__all a{color:var(--ink3); text-decoration:none} .pr__all a:hover{color:var(--ink)}
   .contact__lead{word-break:keep-all}
   .contact__lead a{color:var(--ink); text-decoration:none}
