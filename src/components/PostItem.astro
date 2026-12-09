@@ -1,11 +1,8 @@
 ---
 const { p } = Astro.props;
-const fmt = (d: Date) => d.toISOString().slice(0, 10);
 ---
 <li>
-  <a class="row" href={`/blog/${p.id}/`} target="_blank" rel="noopener">
-    <time class="row__d" datetime={fmt(p.data.date)}>{fmt(p.data.date).slice(2).replaceAll('-', '.')}</time>
+  <a class="row pr__row" href={`/blog/${p.id}/`} target="_blank" rel="noopener">
     <span class="row__t">{p.data.title}</span>
-    <span class="row__s">{p.data.summary}</span>
   </a>
 </li>
