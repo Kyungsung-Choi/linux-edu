@@ -57,6 +57,9 @@ const { Content } = await render(e);
       <p class="hint">교육 자료입니다. 특정 종목·상품의 매매를 권하지 않으며, 예시 수익률은 가정입니다.</p>
     </section>
   </div>
+  <nav id="top" aria-label="사이트 메뉴">
+    <a href="/">‹ 홈</a><a href="/portfolio/stock-beginner/">강좌 목록</a><a href={`/portfolio/stock-beginner/${e.data.n}/`}>{e.data.n}회 본문</a>
+  </nav>
   <nav id="bar">
     {prev ? <a href={`/portfolio/stock-beginner/${prev.data.n}/slides/`} title="이전 회차">‹ {prev.data.n}회</a> : <span></span>}
     <button id="prevB" aria-label="이전 슬라이드">◀</button>
@@ -656,6 +659,7 @@ const { Content } = await render(e);
     #editbar[hidden]{display:none} #editbar b{color:var(--accent)} #editbar span{flex:1 1 100%}
     #editbar button{font:inherit; font-size:12.5px; background:rgba(255,255,255,.05); border:1px solid var(--rule); color:var(--ink2); border-radius:8px; padding:5px 10px; cursor:pointer} #editbar button:hover{border-color:var(--accent); color:var(--accent)}
     body.editing #editB{border-color:var(--accent); color:var(--accent)}
+    #top{position:fixed; top:4px; left:0; right:0; height:40px; display:flex; align-items:center; gap:18px; padding:0 14px; font-size:14px; background:rgba(13,18,32,.78); backdrop-filter:blur(8px); z-index:3} #top a{color:var(--ink2); text-decoration:none; white-space:nowrap} #top a:hover{color:var(--accent)} :fullscreen #top{opacity:0; transition:opacity .2s} :fullscreen #top:hover{opacity:1}
     #bar{position:fixed; left:0; right:0; bottom:0; height:56px; display:flex; align-items:center; justify-content:center; gap:14px; font-size:15px; color:var(--ink3); border-top:1px solid var(--rule); background:rgba(13,18,32,.85); backdrop-filter:blur(8px); z-index:3}
     #bar a{color:var(--ink3); text-decoration:none; min-width:60px} #bar a:hover{color:var(--accent)}
     #bar button{font:inherit; background:rgba(255,255,255,.04); border:1px solid var(--rule); color:var(--ink2); border-radius:8px; padding:6px 12px; cursor:pointer}

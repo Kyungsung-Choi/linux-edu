@@ -24,6 +24,16 @@ const pressAll = Object.entries(pressFiles)
   .map((i) => { const t = i.d.band_left ?? i.d.title; return { ...i, cat: i.d.category ?? (/WSJ|월스트리트/.test(t) ? 'WSJ' : /Economist|이코노미스트/.test(t) ? '이코노미스트' : /블로그/.test(t) ? '블로그' : '기타') }; })
   .sort((a, b) => b.day.slice(0, 10).localeCompare(a.day.slice(0, 10)) || String(b.d.at ?? '').localeCompare(String(a.d.at ?? '')) || b.day.localeCompare(a.day)); // 날짜 최신순, 같은 날짜는 만든 시각 최신순
 const press = pressAll.slice(0, 5);
+// 언론사 표시: 이름·동그란 아이콘(글자)·색. 로고 이미지는 쓰지 않고 글자로 만든 표식이다.
+const SRC: [RegExp, string, string, string][] = [
+  [/^연합뉴스·매일경제/, '연합뉴스·매일경제·한국경제', '종합', '#2b5fce'],
+  [/월스트리트저널|WSJ/, '월스트리트저널', 'WSJ', '#111'],
+  [/연합뉴스/, '연합뉴스', '연합', '#2b5fce'],
+  [/CNBC/, 'CNBC', 'CNBC', '#005594'],
+  [/이코노미스트|Economist/, '이코노미스트', 'E', '#e3120b'],
+  [/OECD/, 'OECD', 'OECD', '#0b6bb5'],
+];
+const srcOf = (i: any) => { const k = `${i.d.title} ${i.cat}`; const h = SRC.find(([r]) => r.test(k)); return h ? { name: h[1], mark: h[2], color: h[3] } : { name: i.cat, mark: String(i.cat).slice(0, 2), color: '#6b6f76' }; };
 
 const posts = (await getCollection('posts', (p) => !p.data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
@@ -43,13 +53,16 @@ const posts = (await getCollection('posts', (p) => !p.data.draft))
     {press.length > 0 && (
       <section class="sec sec--a" id="press-brief" aria-labelledby="press-brief-h"><div class="col">
         <h2 id="press-brief-h" class="sec__h">브리핑 자료</h2>
-        <ul class="list">{press.map((i) => (
+        <ul class="pr__cards">{press.map((i) => { const m = srcOf(i); const t = String(i.d.title); return (
           <li>
-            <a class="row pr__row" href={`/portfolio/press/?d=${i.day}`} target="_blank" rel="noopener">
-              <span class="row__t">{i.d.title}</span><span class="pr__d">[{+i.day.slice(5, 7)}월 {+i.day.slice(8, 10)}일]</span>
+            <a class="pr__card" href={`/portfolio/press/?d=${i.day}`} target="_blank" rel="noopener">
+              <span class="pr__ic" style={`background:${m.color}`} aria-hidden="true" data-n={m.mark.length}>{m.mark}</span>
+              <span class="pr__nm">{m.name}</span>
+              <span class="pr__dt">{i.day.slice(5, 7)}월 {i.day.slice(8, 10)}일</span>
+              <span class="pr__tt">{t.startsWith(m.name) ? t.slice(m.name.length).trim() || t : t}</span>
             </a>
           </li>
-        ))}</ul>
+        ); })}</ul>
         <p class="pr__all"><a href="/portfolio/press/" target="_blank" rel="noopener">브리핑 자료 전체 보기 ({pressAll.length}건) →</a></p>
       </div></section>
     )}
@@ -111,6 +124,11 @@ const posts = (await getCollection('posts', (p) => !p.data.draft))
   .card__s{color:var(--ink2); font-size:.92rem; line-height:1.55; word-break:keep-all; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; min-height:4.65em}
   @media (max-width:600px){ .cards{grid-auto-columns:72vw} .rail__btn--l{left:-8px} .rail__btn--r{right:-8px} }
 
+  .pr__cards{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:12px}
+  .pr__card{display:grid; grid-template-columns:48px minmax(0,1fr); column-gap:12px; align-items:center; padding:14px 16px; background:#fff; border:1px solid var(--line); border-radius:16px; text-decoration:none; color:var(--ink); transition:background .15s} .pr__card:hover,.pr__card:focus-visible{background:var(--hover)}
+  .pr__ic{grid-row:1/3; width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:.8rem; letter-spacing:-.02em} .pr__ic[data-n="1"]{font-size:1.3rem} .pr__ic[data-n="4"]{font-size:.66rem}
+  .pr__nm{font-weight:700; font-size:1.05rem; line-height:1.3; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap} .pr__dt{font-size:.85rem; color:var(--ink3)}
+  .pr__tt{grid-column:1/3; margin-top:10px; padding-top:10px; border-top:1px solid var(--line); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .row.pr__row{display:flex; gap:.4em; align-items:baseline} .row.pr__row .row__t{flex:0 1 auto; min-width:0} .pr__d{flex:none} .pr__d{white-space:nowrap} .row.pr__row .row__t{font-size:inherit; font-weight:400; max-width:none; white-space:nowrap}
   .pr__all{margin:6px 0 0; font-size:.88rem} .pr__all a{color:var(--ink3); text-decoration:none} .pr__all a:hover{color:var(--ink)}
   .contact__lead{word-break:keep-all}

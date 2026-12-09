@@ -54,6 +54,7 @@ export default defineConfig({
       tableOfContents: false,
       components: {
         Sidebar: './src/components/Sidebar.astro',
+        SiteTitle: './src/components/SiteTitle.astro',
       },
       // 교재별로 사이드바·제목·이전/다음 링크를 나눈다 (src/routeData.ts).
       routeMiddleware: './src/routeData.ts',
