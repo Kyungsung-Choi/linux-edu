@@ -46,7 +46,7 @@ const posts = (await getCollection('posts', (p) => !p.data.draft))
         <ul class="list">{press.map((i) => (
           <li>
             <a class="row pr__row" href={`/portfolio/press/?d=${i.day}`} target="_blank" rel="noopener">
-              <span class="row__t">{i.d.title}</span>
+              <span class="row__t">{i.d.title}</span><span class="pr__d">[{+i.day.slice(5, 7)}월 {+i.day.slice(8, 10)}일]</span>
             </a>
           </li>
         ))}</ul>
@@ -111,7 +111,7 @@ const posts = (await getCollection('posts', (p) => !p.data.draft))
   .card__s{color:var(--ink2); font-size:.92rem; line-height:1.55; word-break:keep-all; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; min-height:4.65em}
   @media (max-width:600px){ .cards{grid-auto-columns:72vw} .rail__btn--l{left:-8px} .rail__btn--r{right:-8px} }
 
-  .row.pr__row{grid-template-columns:minmax(0,1fr)} .row.pr__row .row__t{font-size:inherit; font-weight:400; max-width:none; white-space:nowrap}
+  .row.pr__row{display:flex; gap:.4em; align-items:baseline} .row.pr__row .row__t{flex:0 1 auto; min-width:0} .pr__d{flex:none} .pr__d{white-space:nowrap} .row.pr__row .row__t{font-size:inherit; font-weight:400; max-width:none; white-space:nowrap}
   .pr__all{margin:6px 0 0; font-size:.88rem} .pr__all a{color:var(--ink3); text-decoration:none} .pr__all a:hover{color:var(--ink)}
   .contact__lead{word-break:keep-all}
   .contact__lead a{color:var(--ink); text-decoration:none}
