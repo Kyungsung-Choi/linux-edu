@@ -40,6 +40,9 @@ const pressGroups = ['WSJ', '국내종합뉴스', '이코노미스트'].map((g) 
   const items = pressAll.filter((x) => grpOf(x) === g);
   return { g, items, m: items.length ? srcOf(items[0]) : null, days: items.filter((i, n) => items.findIndex((j) => j.day.slice(0, 10) === i.day.slice(0, 10)) === n) };
 }).filter((x) => x.items.length);
+// 아직 브리핑이 없는 언론사: 카드만 먼저 둔다(브리핑을 올리면 위 grpOf·SRC 에 규칙을 더해 날짜가 채워지게 한다).
+const soon = [{ name: '가디언', mark: 'G', color: '#052962' }, { name: '워싱턴포스트', mark: 'WP', color: '#111' }].map((m) => ({ g: m.name, items: [] as any[], m, days: [] as any[] }));
+const pressCards = [...pressGroups, ...soon];
 
 const posts = (await getCollection('posts', (p) => !p.data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
@@ -56,12 +59,12 @@ const posts = (await getCollection('posts', (p) => !p.data.draft))
       <Mascot />
     </section>
 
-    {pressGroups.length > 0 && (
+    {pressCards.length > 0 && (
       <section class="sec sec--a" id="press-brief" aria-labelledby="press-brief-h"><div class="col">
         <h2 id="press-brief-h" class="sec__h">브리핑 자료</h2>
-        <div class="pr__grid">{pressGroups.map((x) => (
+        <div class="pr__grid">{pressCards.map((x) => (
           <div class="pr__grp">
-            {(() => { const { m, items, days } = x; const t = String(items[0].d.title); return (
+            {(() => { const { m, items, days } = x; const t = items.length ? String(items[0].d.title) : '브리핑 준비 중'; return (
               <div class="pr__card">
                 <span class="pr__ic" style={`background:${m!.color}`} aria-hidden="true" data-n={m!.mark.length}>{m!.mark}</span>
                 <span class="pr__nm">{m!.name}</span>
