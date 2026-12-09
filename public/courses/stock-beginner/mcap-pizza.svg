@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" font-family="Apple SD Gothic Neo,Noto Sans KR,sans-serif">
+<rect width="640" height="260" fill="#fff"/>
+<text x="20" y="30" font-size="17" font-weight="700" fill="#222">같은 피자, 다른 조각 수 = 같은 시가총액, 다른 주가</text>
+<circle cx="170" cy="130" r="80" fill="#F2B84B" stroke="#7A5B2E" stroke-width="3"/>
+<line x1="90" y1="130" x2="250" y2="130" stroke="#7A5B2E" stroke-width="3"/><line x1="170" y1="50" x2="170" y2="210" stroke="#7A5B2E" stroke-width="3"/>
+<circle cx="470" cy="130" r="80" fill="#F2B84B" stroke="#7A5B2E" stroke-width="3"/>
+<line x1="390" y1="130" x2="550" y2="130" stroke="#7A5B2E" stroke-width="3"/><line x1="470" y1="50" x2="470" y2="210" stroke="#7A5B2E" stroke-width="3"/>
+<line x1="413.4" y1="73.4" x2="526.6" y2="186.6" stroke="#7A5B2E" stroke-width="3"/><line x1="526.6" y1="73.4" x2="413.4" y2="186.6" stroke="#7A5B2E" stroke-width="3"/>
+<text x="170" y="236" text-anchor="middle" font-size="15" font-weight="700" fill="#222">4조각: 한 조각이 크다(주가 높음)</text>
+<text x="470" y="236" text-anchor="middle" font-size="15" font-weight="700" fill="#222">8조각: 한 조각이 작다(주가 낮음)</text>
+<text x="320" y="136" text-anchor="middle" font-size="15" fill="#555">피자 전체는 같다</text>
+</svg>

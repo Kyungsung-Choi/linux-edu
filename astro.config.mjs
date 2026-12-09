@@ -8,11 +8,9 @@ export default defineConfig({
   redirects: {
     // 한 페이지(홈)로 합쳤으므로 옛 목록 주소는 해당 구역으로 보낸다
     '/portfolio/': '/#portfolio',
-    // 주린이 강좌: 흔히 입력하는 주소와 통합으로 사라진 옛 43회 주소(내용은 지금 42회)
+    // 주린이 강좌: 흔히 입력하는 주소
     '/stock-beginner/': '/portfolio/stock-beginner/',
     '/portfolio/stock-beginner/slides/': '/portfolio/stock-beginner/1/slides/',
-    '/portfolio/stock-beginner/43/': '/portfolio/stock-beginner/42/',
-    '/portfolio/stock-beginner/43/slides/': '/portfolio/stock-beginner/42/slides/',
     '/library/': '/#library',
     '/blog/': '/#blog',
     '/linux/week-01/': '/portfolio/linux/chapter-01/',
