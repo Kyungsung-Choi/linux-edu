@@ -169,6 +169,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
     if (!cur) return;
     const ps = pages(); page = Math.max(0, Math.min(page, ps.length - 1));
     const first = cur.querySelector<HTMLElement>('.pg-first'); if (first) first.hidden = page !== 0;
+    cur.querySelectorAll<HTMLElement>('.band, .mast').forEach((e) => { e.hidden = page !== 0; }); // 2쪽부터는 머리띠·제호 없이 기사만
     const others = cur.querySelector<HTMLElement>('.others'); if (others) others.hidden = page < 2;
     ps.forEach((g, k) => g.forEach((a) => { a.hidden = k !== page; }));
     const foot = cur.querySelector<HTMLElement>('.foot'); if (foot) foot.hidden = page !== ps.length - 1;
