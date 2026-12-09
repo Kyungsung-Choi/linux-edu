@@ -121,6 +121,21 @@ export const projects: Project[] = [
     adminOnly: true,
   },
   {
+    slug: 'industry-notes',
+    section: 'portfolio',
+    category: '경제·뉴스',
+    title: '산업분석 학습노트',
+    kind: '학습 노트',
+    summary:
+      '네이버 증권 리서치의 산업분석 게시판에서 일일 리포트를 뺀 심층 보고서만 골라 매주 핵심을 정리합니다. 주차별 한눈에 보기, 업종별 핵심 정리·용어 노트·생각해 볼 점을 담았고, 이후 게시물부터 새 주를 덧붙입니다.',
+    tags: ['산업분석', '증권사 리포트', '주간 정리', '용어 노트'],
+    href: '/api/press-private?f=docs/industry-notes.html',
+    status: '진행 중',
+    year: 2026,
+    newWindow: true,
+    adminOnly: true,
+  },
+  {
     slug: 'stock-screener',
     section: 'portfolio',
     category: '경제·뉴스',
