@@ -67,8 +67,7 @@ const posts = (await getCollection('posts', (p) => !p.data.draft))
                 <span class="pr__nm">{m!.name}</span>
                 <span class="pr__tt">{t.startsWith(m!.name) ? t.slice(m!.name.length).trim() || t : t}</span>
                 <div class="pr__days" aria-label={`${x.g} 브리핑 날짜`}>
-                  {days.slice(0, 8).map((i) => <a href={`/portfolio/press/?d=${i.day}`} target="_blank" rel="noopener">{i.day.slice(5, 7)}/{i.day.slice(8, 10)}</a>)}
-                  {days.length > 8 && <details><summary>이전 날짜 {days.length - 8}개</summary><div class="pr__more">{days.slice(8).map((i) => <a href={`/portfolio/press/?d=${i.day}`} target="_blank" rel="noopener">{i.day.slice(5, 7)}/{i.day.slice(8, 10)}</a>)}</div></details>}
+                  {days.slice(0, 4).map((i) => <a href={`/portfolio/press/?d=${i.day}`} target="_blank" rel="noopener">{i.day.slice(5, 7)}/{i.day.slice(8, 10)}</a>)}
                 </div>
               </div>
             ); })()}
