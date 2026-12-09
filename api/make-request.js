@@ -4,7 +4,7 @@ import { get, put } from '@vercel/blob';
 import { getUser } from './_lib.js';
 import { isAdmin } from './_nicks.js';
 const FILE = 'make-requests.json', MAX = 50, KEEP = 7 * 864e5;
-export const KINDS = { wsj: 'WSJ', economist: '이코노미스트', econus: '경제 리포트 · 미국·국제 편', econkr: '경제 리포트 · 한국 편', oecdweek: 'OECD 주간 브리핑', barrons: '배런스', mer: '메르 주간', yna: '연합뉴스', news: '종합뉴스(연합·매경·한경)' };
+export const KINDS = { wsj: 'WSJ', economist: '이코노미스트', econus: '경제 리포트 · 미국·국제 편', econkr: '경제 리포트 · 한국 편', oecdweek: 'OECD 주간 브리핑', barrons: '배런스', mer: '메르 주간', yna: '연합뉴스', news: '종합뉴스(연합·매경·한경)', cnbc: 'CNBC' };
 const load = async () => {
   const r = await get(FILE, { access: 'private', useCache: false }).catch((e) => { if (e?.name === 'BlobNotFoundError') return null; throw e; });
   const all = r && r.statusCode === 200 ? JSON.parse(await new Response(r.stream).text()) : [];
