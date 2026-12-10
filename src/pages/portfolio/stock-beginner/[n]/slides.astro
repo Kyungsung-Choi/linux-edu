@@ -148,6 +148,10 @@ const { Content } = await render(e);
       }
       const CHAN: Record<number, number> = { 8: 8, 10: 23 }; // 채널 캡처 장(secs 인덱스): 이미지가 커서 글씨가 줄지 않게 높이를 제한
       if (CHAN[n] !== undefined) { const im = secs[CHAN[n]]?.querySelector<HTMLImageElement>('img'); if (im) { im.style.maxHeight = '44vh'; im.style.width = 'auto'; } }
+      if (n === 32) { // 장기 주가 장: 슬라이드는 가로로 긴 그림을 화면 폭에 맞춘다(본문은 원래 그림)
+        const im = document.querySelector<HTMLImageElement>('#deck img[src$="four-longterm.png"]');
+        if (im) { im.src = '/courses/stock-beginner/four-longterm-wide.png'; im.closest('section')!.classList.add('widefig'); }
+      }
       if (n === 6) { // 6회 5장: 표를 이자 수준 그림으로
         const t = secs[4]?.querySelector('table');
         if (t) { const p = document.createElement('p'); p.innerHTML = '<img src="/courses/stock-beginner/debt-rate.svg" alt="빚마다 이자 수준이 다르다">'; t.replaceWith(p); }
@@ -610,6 +614,9 @@ const { Content } = await render(e);
     #deck svg.chart,#deck .fig p > img{display:block; width:auto; max-width:100%; max-height:66vh; margin:0 auto; background:#fff; border-radius:16px; box-shadow:0 24px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.08)}
     #deck svg.chart{width:100%}
     #deck .fig p{margin:0 auto .5em}
+    #deck section.widefig{padding:8px 1vw}
+    #deck .widefig > *{max-width:none} #deck .widefig > .cont{display:none} #deck .widefig .h{margin-bottom:.4em}
+    #deck .widefig p > img{width:auto; height:min(calc(100vh - 160px), calc(98vw / 2.203)); max-height:none}
     #deck table{border-collapse:separate; border-spacing:0; margin:0 auto; width:auto; background:var(--bg2); border-radius:14px; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,.35)}
     #deck th,#deck td{border-bottom:1px solid var(--rule); padding:.55em 1.1em; text-align:left; vertical-align:top}
     #deck th{background:rgba(245,185,66,.12); color:var(--accent); white-space:nowrap; font-weight:700}
