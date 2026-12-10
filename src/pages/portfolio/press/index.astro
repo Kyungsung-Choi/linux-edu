@@ -154,36 +154,50 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
   sel?.addEventListener('change', () => show(sel.value, true));
   older?.addEventListener('click', () => sel && show(sel.options[Math.min(sel.selectedIndex + 1, sel.options.length - 1)].value, true));
   newer?.addEventListener('click', () => sel && show(sel.options[Math.max(sel.selectedIndex - 1, 0)].value, true));
-  // 책처럼 쪽 넘기기: 1쪽은 기사 목록만, 2쪽은 머리기사, 3쪽부터 기사 2편씩(좁은 화면은 1편)
-  let cur: HTMLElement | null = null, page = 0;
-  const per = () => (matchMedia('(max-width:700px)').matches ? 1 : 2);
-  function pages(): HTMLElement[][] {
-    if (!cur) return [];
-    const arts = Array.from(cur.querySelectorAll<HTMLElement>('.others > .art'));
-    const top = cur.querySelector<HTMLElement>('.top');
-    const out: HTMLElement[][] = top ? [[], [top]] : [[]];
-    for (let k = 0; k < arts.length; k += per()) out.push(arts.slice(k, k + per()));
-    return out;
+  // 책처럼 쪽 넘기기: 1쪽은 기사 목록, 2쪽은 머리기사, 3쪽부터는 나머지 기사가 2단(좁은 화면은 1단)으로 쭉 이어지고, 높이는 화면에 맞춰 스크롤 없이 읽는다
+  let cur: HTMLElement | null = null, page = 0, nflow = 0, colStep = 1;
+  const where = new Map<HTMLElement, number>();
+  const base = () => (cur?.querySelector('.top') ? 2 : 1);
+  const flowEl = () => cur?.querySelector<HTMLElement>('.others') ?? null;
+  const total = () => base() + nflow;
+  function fit() { // 흐름 영역 높이를 화면에 맞추고 쪽 수·기사별 쪽 번호를 구한다
+    const o = flowEl(); where.clear(); nflow = 0; if (!cur || !o) return;
+    cur.querySelectorAll<HTMLElement>('.band, .mast, .pg-first, .top, .flip--top').forEach((e) => { e.hidden = true; });
+    o.hidden = false; o.style.height = '0px'; o.scrollLeft = 0;
+    const foot = cur.querySelector<HTMLElement>('.foot'); if (foot) foot.hidden = false; // 마지막 쪽 각주 자리를 늘 비워 둔다
+    const r = cur.getBoundingClientRect(), t = o.getBoundingClientRect().top;
+    o.style.height = Math.max(320, Math.round(innerHeight - (t - r.top) - (r.bottom - t))) + 'px';
+    colStep = o.clientWidth + parseFloat(getComputedStyle(o).columnGap || '0');
+    nflow = Math.max(1, Math.ceil((o.scrollWidth - 1) / colStep));
+    o.querySelectorAll<HTMLElement>(':scope > .art').forEach((a) => where.set(a, Math.min(nflow - 1, Math.floor(a.offsetLeft / colStep))));
   }
+  const pageOf = (a: HTMLElement) => (a.classList.contains('top') ? 1 : base() + (where.get(a) ?? 0));
   function paginate(scroll = false) {
     if (!cur) return;
-    const ps = pages(); page = Math.max(0, Math.min(page, ps.length - 1));
+    fit(); page = Math.max(0, Math.min(page, total() - 1));
     const first = cur.querySelector<HTMLElement>('.pg-first'); if (first) first.hidden = page !== 0;
     cur.querySelectorAll<HTMLElement>('.flip--top').forEach((e) => { e.hidden = page !== 0; }); // 2쪽부터는 아래쪽 넘김 버튼만
     cur.querySelectorAll<HTMLElement>('.band, .mast').forEach((e) => { e.hidden = page !== 0; }); // 2쪽부터는 머리띠·제호 없이 기사만
-    const others = cur.querySelector<HTMLElement>('.others'); if (others) others.hidden = page < 2;
-    ps.forEach((g, k) => g.forEach((a) => { a.hidden = k !== page; }));
-    const foot = cur.querySelector<HTMLElement>('.foot'); if (foot) foot.hidden = page !== ps.length - 1;
-    cur.querySelectorAll<HTMLButtonElement>('.flip__b').forEach((b) => { b.disabled = b.dataset.d === '-1' || b.dataset.d === '0' ? page === 0 : page === ps.length - 1; });
-    cur.querySelectorAll('.flip__n').forEach((n) => { n.textContent = `${page + 1} / ${ps.length}쪽`; });
+    const top = cur.querySelector<HTMLElement>('.top'); if (top) top.hidden = page !== 1;
+    const o = flowEl(); if (o) { o.hidden = page < base(); o.scrollLeft = Math.max(0, page - base()) * colStep; }
+    const foot = cur.querySelector<HTMLElement>('.foot'); if (foot) foot.hidden = page !== total() - 1;
+    cur.querySelectorAll<HTMLButtonElement>('.flip__b').forEach((b) => { b.disabled = b.dataset.d === '-1' || b.dataset.d === '0' ? page === 0 : page === total() - 1; });
+    cur.querySelectorAll('.flip__n').forEach((n) => { n.textContent = `${page + 1} / ${total()}쪽`; });
     if (scroll) cur.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  // 기사 목록: 눌러서 그 기사가 있는 쪽으로(1쪽은 목록, 2쪽 머리기사, 나머지는 쪽당 per()편)
+  function relayout() { // 글자 크기·창 크기·사진 때문에 쪽이 바뀌어도 보던 기사 자리를 지킨다
+    const keep = page >= base() ? [...where].filter(([, p]) => base() + p <= page).pop()?.[0] : undefined;
+    paginate(); if (keep) { page = pageOf(keep); paginate(); }
+  }
+  addEventListener('resize', relayout);
+  document.addEventListener('load', (e) => { if ((e.target as HTMLElement).closest?.('.others')) relayout(); }, true); // 사진이 뜨면 글 길이가 바뀐다
+  // 기사 목록: 눌러서 그 기사가 있는 쪽으로
   document.addEventListener('click', (e) => {
     const a = (e.target as HTMLElement).closest<HTMLElement>('.toc__a'); if (!a) return;
     e.preventDefault();
     const n = Number(a.dataset.n);
-    page = n === 0 ? 1 : Math.floor((n - 1) / per()) + 2;
+    paginate(); const art = n === 0 ? cur?.querySelector<HTMLElement>('.top') : cur?.querySelectorAll<HTMLElement>('.others > .art')[n - 1];
+    if (art) page = pageOf(art);
     paginate(true);
   });
   // 운영자 전용 호: 내용은 운영자 로그인 확인 뒤 서버(/api/press-private)에서 받아 채운다
@@ -237,7 +251,6 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
     const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && (e.target as HTMLElement).closest('.paper')) turn(dx < 0 ? 1 : -1);
   }, { passive: true });
-  matchMedia('(max-width:700px)').addEventListener('change', () => paginate());
   // 글자 크기: 기사 본문·부제·한눈에 보기에 적용, 이 브라우저에 기억
   const STEPS = [0.85, 0.95, 1, 1.15, 1.3, 1.5];
   let zi = 2;
@@ -249,6 +262,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
     if (down) down.disabled = zi === 0;
     if (up) up.disabled = zi === STEPS.length - 1;
     try { localStorage.setItem('press-fs', String(zi)); } catch (e) {}
+    relayout();
   }
   down?.addEventListener('click', () => { zi = Math.max(0, zi - 1); applyZoom(); });
   up?.addEventListener('click', () => { zi = Math.min(STEPS.length - 1, zi + 1); applyZoom(); });
@@ -267,8 +281,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
   function mark() { document.querySelectorAll<HTMLElement>('.aud').forEach((b) => { const on = b === list[pos] && !au.paused; b.classList.toggle('is-on', on); b.textContent = on ? '⏸ 멈춤' : '▶ 듣기'; }); plyPP.textContent = au.paused ? '▶' : '⏸'; }
   function goTo(b: HTMLElement) { // 듣는 기사가 있는 쪽으로 넘긴다
     const art = b.closest('article'); if (!art || !cur) return;
-    const arts = Array.from(cur.querySelectorAll<HTMLElement>('.others > .art'));
-    page = art.classList.contains('top') ? 1 : Math.floor(arts.indexOf(art as HTMLElement) / per()) + 2; paginate();
+    paginate(); page = pageOf(art as HTMLElement); paginate();
   }
   function play(l: HTMLElement[], k: number) {
     list = l; pos = k; const b = l[k]; au.src = srcOf(b); au.defaultPlaybackRate = au.playbackRate = Number(rateSel.value);
@@ -373,9 +386,10 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
   .sub--s{font-size:calc(.98rem * var(--pz))}
   .tx{margin:0; font-size:calc(1rem * var(--pz)); line-height:1.52; letter-spacing:-.035em; text-align:justify; text-indent:1em; white-space:pre-line; text-wrap:wrap; word-break:normal; overflow-wrap:break-word; color:#111}
   .cols{column-count:3; column-gap:24px; column-rule:1px solid #b5b0a3}
-  .others{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 30px; margin-top:6px; align-items:start}
-  .others > .art{border-top:0}
-  .others > .art:nth-child(even){border-left:1px solid #8a8a8a; padding-left:30px; margin-left:-15px}
+  /* 기사 전체가 2단으로 이어 흘러간다(한 기사가 끝나면 바로 다음 기사). 높이는 JS가 화면에 맞추고, 넘치는 단은 오른쪽 쪽으로 넘어간다 */
+  .others{position:relative; overflow:hidden; column-count:2; column-gap:30px; column-rule:1px solid #8a8a8a; column-fill:auto; margin-top:6px}
+  .others > .art:first-child{border-top:0}
+  .fig{break-inside:avoid}
   .flip{display:flex; justify-content:center; align-items:center; gap:16px; margin-top:22px; padding-top:14px; border-top:1px solid #111; font-family:'Apple SD Gothic Neo','IBM Plex Sans KR',sans-serif}
   .flip__b{font:inherit; font-size:.92rem; color:#111; background:#fff; border:1px solid #111; border-radius:999px; padding:7px 18px; cursor:pointer}
   .flip__b:disabled{opacity:.3; cursor:default}
@@ -393,8 +407,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
   .foot{border-top:1px solid #111; margin:10px 0 0; padding-top:8px; text-align:center; font-family:'Apple SD Gothic Neo','IBM Plex Sans KR',sans-serif; font-size:.76rem; color:#555; line-height:1.6}
   @media (max-width:700px){
     .cols{column-count:1}
-    .others{grid-template-columns:minmax(0,1fr)}
-    .others > .art:nth-child(even){border-left:0; padding-left:0; margin-left:0}
+    .others{column-count:1; column-rule:0}
     .band{flex-wrap:wrap}
     .flip{gap:6px}
     .flip__b{padding:7px 10px; font-size:.85rem; white-space:nowrap}
