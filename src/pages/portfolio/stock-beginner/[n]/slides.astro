@@ -429,18 +429,29 @@ const { Content } = await render(e);
       if (el.textContent === el.dataset.o && el.innerHTML === el.dataset.oh) { delete m[key]; el.classList.remove('edited'); }
       else { m[key] = { o: el.dataset.o, oh: el.dataset.oh || '', h: el.innerHTML }; el.classList.add('edited'); }
       eSave(m); fit(sec);
+      if (delSet.size) saveDel(); // 삭제한 쪽의 글을 고쳐도 삭제가 풀리지 않게
     });
     /* ---------- 4-3. 쪽 삭제: 지우지 않고 표시만 해 두었다가 넘길 때 건너뛴다 (이 브라우저의 localStorage에 저장) ---------- */
     let delSet = new Set<number>();
     const dKey = () => 'sb-del-' + curN;
-    const fp = (s: HTMLElement) => (s.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 50);
+    // 그림은 늦게 SVG로 바뀌고 숫자는 세어 올라가므로, 그림은 설명글로 바꾸고 숫자는 빼야 언제 읽어도 같다
+    const fp = (s: HTMLElement) => {
+      const c = s.cloneNode(true) as HTMLElement;
+      c.querySelectorAll('img,svg').forEach(e => e.replaceWith(e.getAttribute('alt') ?? e.getAttribute('aria-label') ?? ''));
+      return (c.textContent || '').replace(/[\d.,]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 50);
+    };
     function markDel() { slides.forEach((s, j) => s.toggleAttribute('data-del', delSet.has(j))); }
     function loadDel() {
       delSet = new Set();
       let m: { j: number; t: string }[] = [];
       try { m = JSON.parse(localStorage.getItem(dKey()) || '[]'); } catch { /* 읽지 못하면 삭제 없음 */ }
       // 원고가 바뀌어 내용이 달라진 쪽은 건드리지 않는다
-      m.forEach(v => { const s = slides[v.j]; if (s && fp(s) === v.t && !s.classList.contains('cover')) delSet.add(v.j); });
+      // 앞에 쪽이 늘어 번호가 밀렸으면 같은 내용이 한 곳뿐일 때만 따라간다
+      m.forEach(v => {
+        let j = v.j;
+        if (!slides[j] || fp(slides[j]) !== v.t) { const hit = slides.flatMap((s, k) => fp(s) === v.t ? [k] : []); if (hit.length !== 1) return; j = hit[0]; }
+        if (!slides[j].classList.contains('cover')) delSet.add(j);
+      });
       markDel();
     }
     function saveDel() {
