@@ -301,7 +301,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
   (async () => {
     const go = document.getElementById('mk-go') as HTMLButtonElement | null; if (!go) return;
     try { const me = await (await fetch('/api/auth/me')).json(); if (!me.user?.admin) return; } catch { return; }
-    const MAKE: Record<string, string[]> = { WSJ: ['wsj'], '이코노미스트': ['economist'], '종합뉴스': ['news'], '연합뉴스': ['yna'], CNBC: ['cnbc'], OECD: ['oecdweek'], '경제 리포트': ['econus', 'econkr'], '메르': ['mer'] };
+    const MAKE: Record<string, string[]> = { WSJ: ['wsj'], '이코노미스트': ['economist'], '종합뉴스': ['news'], '연합뉴스': ['yna'], CNBC: ['cnbc'], OECD: ['oecdweek'], '경제 리포트': ['econus', 'econkr'], '메르': ['mer'], '가디언': ['guardian'], '워싱턴포스트': ['wapo'] };
     const today = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
     let queued: { kind: string; date: string }[] = [], failed = '';
     syncMk = () => {
