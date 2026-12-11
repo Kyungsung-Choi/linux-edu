@@ -70,7 +70,7 @@ const { Content } = await render(e);
     {next ? <a href={`/portfolio/stock-beginner/${next.data.n}/slides/`} title="다음 회차">{next.data.n}회 ›</a> : <span></span>}
   </nav>
   <div id="editbar" hidden>
-    <b>✎ 편집 모드</b><span>글을 눌러 고치세요. 이 브라우저에만 저장됩니다.</span>
+    <b>✎ 편집 모드</b><span>글을 눌러 고치세요. 고친 내용은 자동으로 서버에 저장되어 모든 방문자에게 최종 내용으로 보입니다.</span><em id="saveSt"></em>
     <button type="button" data-a="page">이 쪽 되돌리기</button>
     <button type="button" data-a="del" id="delB">이 쪽 삭제</button>
     <button type="button" data-a="copy">수정 내용 복사</button>
@@ -228,7 +228,7 @@ const { Content } = await render(e);
     if (!nextUrl) deck.append(document.querySelector('#end section')!);
     slides = [...deck.children] as HTMLElement[];
     deck.querySelectorAll<HTMLImageElement>('img[src$=".svg"]').forEach(inline);
-    curN = ln; applyEdits(); loadDel();
+    curN = ln; store = { edits: {}, del: [] }; applyEdits(); loadDel(); srvLoad();
     }
 
     /* ---------- 2. 그림(SVG)을 인라인으로 바꿔 모션을 줄 수 있게 ---------- */
@@ -392,14 +392,70 @@ const { Content } = await render(e);
       L[phLayer].classList.add('on'); L[phLayer ^ 1].classList.remove('on');
     };
 
-    /* ---------- 4-2. 편집 모드: 슬라이드 글을 브라우저에서 고친다 (이 브라우저의 localStorage에만 저장) ---------- */
+    /* ---------- 4-2. 편집 모드: 슬라이드 글을 브라우저에서 고친다 (서버에 저장, 운영자만) ---------- */
     type EditEntry = { o: string; oh: string; h: string };
     let editing = false, curN = 0;
     const EDITABLE = 'h1,p,li,td,th,figcaption,blockquote';
     const editables = (sec: Element) => [...sec.querySelectorAll<HTMLElement>(EDITABLE)].filter(e => !e.closest('svg,.books,.people,pre') && !e.querySelector(EDITABLE));
-    const eKey = () => 'sb-edit-' + curN;
-    const eLoad = (): Record<string, EditEntry> => { try { return JSON.parse(localStorage.getItem(eKey()) || '{}'); } catch { return {}; } };
-    const eSave = (m: Record<string, EditEntry>) => { try { if (Object.keys(m).length) localStorage.setItem(eKey(), JSON.stringify(m)); else localStorage.removeItem(eKey()); } catch { /* 저장 못 해도 화면에서는 고쳐진다 */ } };
+    // 수정본은 서버(/api/course-edits)에 회차별로 저장된다. 운영자만 쓸 수 있고, 모든 방문자의 슬라이드가 이를 입혀 보여 준다.
+    let isAdm = false, srvReady = false, srvTimer = 0;
+    let store: { edits: Record<string, EditEntry>; del: { j: number; t: string }[] } = { edits: {}, del: [] };
+    const admP = fetch('/api/auth/me').then(r => r.json()).then(j => { isAdm = !!j.user?.admin; document.body.classList.toggle('admin', isAdm); }).catch(() => {});
+    const stSet = (t: string) => { const e = document.getElementById('saveSt'); if (e) e.textContent = t; };
+    function srvSave() {
+      if (!isAdm || !srvReady) return;
+      clearTimeout(srvTimer); stSet('저장 중…');
+      const n = curN, body = JSON.stringify({ n, edits: store.edits, del: store.del });
+      srvTimer = window.setTimeout(async () => {
+        try { const r = await fetch('/api/course-edits', { method: 'POST', headers: { 'content-type': 'application/json' }, body }); stSet(r.ok ? '서버에 저장됨 ✓' : '저장 실패(' + r.status + ') — 다시 로그인하세요'); }
+        catch { stSet('저장 실패 — 인터넷을 확인하세요'); }
+      }, 700);
+    }
+    // 서버 수정본을 받아 입힌다. 운영자의 예전 브라우저 저장분(localStorage)은 서버가 비어 있을 때 한 번만 서버로 옮긴다.
+    async function srvLoad() {
+      const n = curN; srvReady = false; await admP;
+      try {
+        const d = await (await fetch('/api/course-edits?n=' + n, { cache: 'no-store' })).json();
+        if (n !== curN) return;
+        store = { edits: d.edits || {}, del: d.del || [] };
+        let migrate = false;
+        if (isAdm && !Object.keys(store.edits).length && !store.del.length) {
+          try { const le = JSON.parse(localStorage.getItem('sb-edit-' + n) || '{}'), ld = JSON.parse(localStorage.getItem('sb-del-' + n) || '[]'); if (Object.keys(le).length || ld.length) { store = { edits: le, del: ld }; migrate = true; } } catch { /* 옛 저장분을 못 읽으면 옮기지 않는다 */ }
+        }
+        applyEdits(); loadDel();
+        Object.keys(store.edits).forEach(k => { const sec = slides[Number(k.split('|')[0])]; if (sec) fit(sec); });
+        if (delSet.has(i)) show(i);
+        srvReady = true;
+        migrateOthers();
+        if (migrate) { srvSave(); localStorage.removeItem('sb-edit-' + n); localStorage.removeItem('sb-del-' + n); }
+      } catch { /* 못 받으면 원고 그대로 보인다 */ }
+    }
+    // 이 브라우저에 남은 다른 회차의 예전 수정분도 서버가 비어 있으면 올린다(운영자, 접속 때 한 번)
+    let migAll = false;
+    async function migrateOthers() {
+      if (migAll || !isAdm) return; migAll = true;
+      const ns = new Set<number>(); for (let k = 0; k < localStorage.length; k++) { const m = /^sb-(?:edit|del)-(\d+)$/.exec(localStorage.key(k) || ''); if (m) ns.add(Number(m[1])); }
+      for (const n of ns) {
+        if (n === curN) continue;
+        try {
+          const d = await (await fetch('/api/course-edits?n=' + n, { cache: 'no-store' })).json();
+          if (Object.keys(d.edits || {}).length || (d.del || []).length) continue;
+          const le = JSON.parse(localStorage.getItem('sb-edit-' + n) || '{}'), ld = JSON.parse(localStorage.getItem('sb-del-' + n) || '[]');
+          if (!Object.keys(le).length && !ld.length) continue;
+          const r = await fetch('/api/course-edits', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ n, edits: le, del: ld }) });
+          if (r.ok) { localStorage.removeItem('sb-edit-' + n); localStorage.removeItem('sb-del-' + n); }
+        } catch { /* 다음에 다시 시도 */ }
+      }
+    }
+    const eLoad = (): Record<string, EditEntry> => store.edits;
+    const eSave = (m: Record<string, EditEntry>) => { store.edits = m; srvSave(); };
+    // 서버 글을 화면에 넣기 전에 스크립트·이벤트 속성을 걷어 낸다
+    const safeHtml = (h: string) => {
+      const t = document.createElement('template'); t.innerHTML = h;
+      t.content.querySelectorAll('script,style,iframe,object,embed,link,meta,base,form').forEach(e => e.remove());
+      t.content.querySelectorAll('*').forEach(e => [...e.attributes].forEach(a => { if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) e.removeAttribute(a.name); }));
+      return t.innerHTML;
+    };
     const slideOf = (el: HTMLElement) => el.closest('#deck > section') as HTMLElement | null;
     // 저장된 수정을 다시 입힌다. 원문이 그때와 같을 때만 적용해서, 원고가 바뀐 장은 건드리지 않는다.
     function applyEdits() {
@@ -407,7 +463,7 @@ const { Content } = await render(e);
       Object.entries(m).forEach(([k, v]) => {
         const [j, idx] = k.split('|').map(Number); const sec = slides[j]; if (!sec) return;
         const el = editables(sec)[idx]; if (!el || el.textContent !== v.o) return;
-        el.dataset.o = v.o; el.dataset.oh = v.oh; el.innerHTML = v.h; el.classList.add('edited');
+        el.dataset.o = v.o; el.dataset.oh = v.oh; el.innerHTML = safeHtml(v.h); el.classList.add('edited');
       });
     }
     function markEditable(sec: HTMLElement | undefined) {
@@ -417,6 +473,7 @@ const { Content } = await render(e);
       editables(sec).forEach(e => e.setAttribute('contenteditable', 'true'));
     }
     function setEdit(on: boolean) {
+      if (on && !isAdm) return; // 편집은 운영자 로그인 때만
       editing = on; document.body.classList.toggle('editing', on);
       (document.getElementById('editbar') as HTMLElement).hidden = !on;
       markEditable(slides[i]);
@@ -431,9 +488,8 @@ const { Content } = await render(e);
       eSave(m); fit(sec);
       if (delSet.size) saveDel(); // 삭제한 쪽의 글을 고쳐도 삭제가 풀리지 않게
     });
-    /* ---------- 4-3. 쪽 삭제: 지우지 않고 표시만 해 두었다가 넘길 때 건너뛴다 (이 브라우저의 localStorage에 저장) ---------- */
+    /* ---------- 4-3. 쪽 삭제: 지우지 않고 표시만 해 두었다가 넘길 때 건너뛴다 (서버에 저장) ---------- */
     let delSet = new Set<number>();
-    const dKey = () => 'sb-del-' + curN;
     // 그림은 늦게 SVG로 바뀌고 숫자는 세어 올라가므로, 그림은 설명글로 바꾸고 숫자는 빼야 언제 읽어도 같다
     const fp = (s: HTMLElement) => {
       const c = s.cloneNode(true) as HTMLElement;
@@ -444,7 +500,7 @@ const { Content } = await render(e);
     function loadDel() {
       delSet = new Set();
       let m: { j: number; t: string }[] = [];
-      try { m = JSON.parse(localStorage.getItem(dKey()) || '[]'); } catch { /* 읽지 못하면 삭제 없음 */ }
+      m = store.del;
       // 원고가 바뀌어 내용이 달라진 쪽은 건드리지 않는다
       // 앞에 쪽이 늘어 번호가 밀렸으면 같은 내용이 한 곳뿐일 때만 따라간다
       m.forEach(v => {
@@ -455,7 +511,7 @@ const { Content } = await render(e);
       markDel();
     }
     function saveDel() {
-      try { if (delSet.size) localStorage.setItem(dKey(), JSON.stringify([...delSet].sort((a, b) => a - b).map(j => ({ j, t: fp(slides[j]) })))); else localStorage.removeItem(dKey()); } catch { /* 저장 못 해도 화면에서는 적용된다 */ }
+      store.del = [...delSet].sort((a, b) => a - b).map(j => ({ j, t: fp(slides[j]) })); srvSave();
       markDel();
     }
     function updDel() { const b = document.getElementById('delB'); if (b) b.textContent = delSet.has(i) ? '이 쪽 복원' : '이 쪽 삭제'; }
@@ -676,6 +732,7 @@ const { Content } = await render(e);
     #editbar{position:fixed; top:10px; right:14px; z-index:6; max-width:min(480px,92vw); display:flex; flex-wrap:wrap; align-items:center; gap:8px; background:rgba(21,28,46,.97); border:1px solid var(--accent); border-radius:12px; padding:8px 12px; font-size:13px; color:var(--ink2); box-shadow:0 10px 30px rgba(0,0,0,.5)}
     #editbar[hidden]{display:none} #editbar b{color:var(--accent)} #editbar span{flex:1 1 100%}
     #editbar button{font:inherit; font-size:12.5px; background:rgba(255,255,255,.05); border:1px solid var(--rule); color:var(--ink2); border-radius:8px; padding:5px 10px; cursor:pointer} #editbar button:hover{border-color:var(--accent); color:var(--accent)}
+    body:not(.admin) #editB{display:none}
     body.editing #editB{border-color:var(--accent); color:var(--accent)}
     #top{position:fixed; top:4px; left:0; right:0; height:40px; display:flex; align-items:center; gap:18px; padding:0 14px; font-size:14px; background:rgba(13,18,32,.78); backdrop-filter:blur(8px); z-index:3} #top a{color:var(--ink2); text-decoration:none; white-space:nowrap} #top a:hover{color:var(--accent)} :fullscreen #top{opacity:0; transition:opacity .2s} :fullscreen #top:hover{opacity:1}
     #bar{position:fixed; left:0; right:0; bottom:0; height:56px; display:flex; align-items:center; justify-content:center; gap:14px; font-size:15px; color:var(--ink3); border-top:1px solid var(--rule); background:rgba(13,18,32,.85); backdrop-filter:blur(8px); z-index:3}
