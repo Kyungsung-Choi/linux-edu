@@ -94,7 +94,7 @@ const { Content } = await render(e);
         7: [['bg/fed.jpg', '미국 연방준비제도 본부(이클스 빌딩)', '사진: 미국 연방준비제도 이클스 빌딩 · 미국 연방준비제도, 퍼블릭 도메인, Wikimedia Commons']],
       },
       20: {
-        6: [['world-stock-map.png', '국가별 주요 종목을 시가총액 크기대로 그린 세계 지도. 한국 칸은 대만 칸보다 훨씬 작다', '세계 주식시장 지도 (화면 캡처)']],
+        6: [['world-share.svg', '세계 주식시장 시가총액에서 한국 비중은 약 2.7%. 100칸 도표와 국가별 시가총액 막대, 미국 47.5%·중국 10.4%·일본 5.4%', '']],
       },
       3: {
         3: [['kiyosaki.jpg', '로버트 기요사키', '사진: Gage Skidmore, CC BY-SA 3.0, Wikimedia Commons']],
@@ -676,6 +676,7 @@ const { Content } = await render(e);
     #deck .split.top.map .main > .h{font-size:.55em}
     #deck .split.top.map .pic figure{position:relative; width:100%}
     #deck .split.top.map .pic:has(figure:only-child) img{width:100%; max-width:none; max-height:calc(100vh - 200px); object-fit:contain}
+    #deck .split.top.map .pic svg.chart{width:100%; height:auto; max-height:calc(100vh - 200px); max-width:none; margin:0 auto; display:block}
     #deck .split.top.map .pic figcaption{position:absolute; right:12px; bottom:8px; font-size:11px; color:rgba(255,255,255,.6); text-shadow:0 1px 3px #000; margin:0}
     #deck .split.top .pic figcaption{text-align:center} #deck .split.top .pic svg.chart{height:40vh; max-height:none; width:auto; max-width:100%; margin:0 auto}
     #deck .split .pic{display:flex; flex-direction:column; gap:1.2vh}
