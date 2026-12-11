@@ -666,7 +666,12 @@ const { Content } = await render(e);
     #deck section.split > *{max-width:none; margin:0}
     #deck section.split.top.on:has(.pic){grid-template-columns:minmax(0,1fr); align-content:start; gap:2.5vh}
     #deck .split.top .pic{order:-1; align-items:center} #deck .split.top .pic:has(figure:only-child) img{width:auto; max-width:100%; max-height:36vh; object-fit:contain; margin:0 auto}
-    #deck .split.top.map .pic:has(figure:only-child) img{max-height:30vh}
+    /* 20회 5쪽: 제목 → 큰 지도 → 작은 글 */
+    #deck .split.top.map .main{display:contents}
+    #deck .split.top.map .pic{order:1}
+    #deck .split.top.map .main > :not(.h){order:2; font-size:.62em; line-height:1.45}
+    #deck .split.top.map .pic:has(figure:only-child) img{max-height:46vh}
+    #deck section.split.top.map.on:has(.pic){gap:1.6vh}
     #deck .split.top .pic figcaption{text-align:center} #deck .split.top .pic svg.chart{height:40vh; max-height:none; width:auto; max-width:100%; margin:0 auto}
     #deck .split .pic{display:flex; flex-direction:column; gap:1.2vh}
     #deck .split .pic figure{margin:0} #deck .split .pic img{display:block; width:100%; max-height:34vh; object-fit:cover; border-radius:14px; box-shadow:0 18px 44px rgba(0,0,0,.45)}
