@@ -93,6 +93,9 @@ const { Content } = await render(e);
         9: [['warsh.jpg', '케빈 워시, 미국 연방준비제도 의장', '사진: 케빈 워시 공식 사진 · 미국 연방준비제도, 퍼블릭 도메인, Wikimedia Commons']],
         7: [['bg/fed.jpg', '미국 연방준비제도 본부(이클스 빌딩)', '사진: 미국 연방준비제도 이클스 빌딩 · 미국 연방준비제도, 퍼블릭 도메인, Wikimedia Commons']],
       },
+      20: {
+        5: [['world-stock-map.png', '국가별 주요 종목을 시가총액 크기대로 그린 세계 지도. 한국 칸은 대만 칸보다 훨씬 작다', '세계 주식시장 지도 (화면 캡처)']],
+      },
       3: {
         3: [['kiyosaki.jpg', '로버트 기요사키', '사진: Gage Skidmore, CC BY-SA 3.0, Wikimedia Commons']],
         4: [['car-costs.svg', '새 차는 기름값, 보험료, 할부금이 매달 나가고 값도 해마다 떨어진다', '']],
@@ -138,6 +141,7 @@ const { Content } = await render(e);
         }
         B.remove();
       }
+      if (n === 20) secs[4]?.classList.add('top'); // 20회 5쪽: 가로로 긴 지도를 위쪽 가운데에
       if (n === 3) [3, 4].forEach(k => secs[k - 1]?.classList.add('top')); // 3회 3·4쪽: 그림은 위쪽 가운데, 글은 아래
       if (n === 3) { secs[4]?.classList.add('under'); secs[4]?.querySelectorAll('.txt p:not(:last-child)').forEach(p => p.remove()); } // 3회 4쪽(현금흐름 그림): 그림은 위에 크게, 아래에는 마지막 문장만
       for (const [k, [f, alt]] of Object.entries(NEWSLIDE[n] ?? {})) {
