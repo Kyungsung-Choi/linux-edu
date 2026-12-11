@@ -93,15 +93,12 @@ const { Content } = await render(e);
         9: [['warsh.jpg', '케빈 워시, 미국 연방준비제도 의장', '사진: 케빈 워시 공식 사진 · 미국 연방준비제도, 퍼블릭 도메인, Wikimedia Commons']],
         7: [['bg/fed.jpg', '미국 연방준비제도 본부(이클스 빌딩)', '사진: 미국 연방준비제도 이클스 빌딩 · 미국 연방준비제도, 퍼블릭 도메인, Wikimedia Commons']],
       },
-      20: {
-        6: [['world-share.svg', '세계 주식시장 시가총액에서 한국 비중은 약 2.7%. 100칸 도표와 국가별 시가총액 막대, 미국 47.5%·중국 10.4%·일본 5.4%', '']],
-      },
       3: {
         3: [['kiyosaki.jpg', '로버트 기요사키', '사진: Gage Skidmore, CC BY-SA 3.0, Wikimedia Commons']],
         4: [['car-costs.svg', '새 차는 기름값, 보험료, 할부금이 매달 나가고 값도 해마다 떨어진다', '']],
       },
     };
-    const NEWSLIDE: Record<number, Record<number, string[]>> = { 13: { 13: ['fedwatch.svg', 'CME FedWatch 방식 금리 예상 확률 예시'] }, 43: { 16: ['portfolio-example.svg', '포트폴리오 구성 예시. 1단계 지수 ETF 100%, 2단계 지수 50·가치투자 ETF·펀드 40·개별주 10%, 3단계 지수 20·가치투자 ETF·펀드 60·개별주 20%. 연 10% 이상 복리는 목표이며 보장이 아님'] } }; // 해당 장 바로 뒤에 그림만 있는 새 장을 끼운다
+    const NEWSLIDE: Record<number, Record<number, string[]>> = { 21: { 6: ['world-share.svg', '세계 주식시장 시가총액에서 한국 비중은 약 2.7%. 100칸 도표와 국가별 시가총액 막대, 미국 47.5%·중국 10.4%·일본 5.4%'] }, 13: { 13: ['fedwatch.svg', 'CME FedWatch 방식 금리 예상 확률 예시'] }, 43: { 16: ['portfolio-example.svg', '포트폴리오 구성 예시. 1단계 지수 ETF 100%, 2단계 지수 50·가치투자 ETF·펀드 40·개별주 10%, 3단계 지수 20·가치투자 ETF·펀드 60·개별주 20%. 연 10% 이상 복리는 목표이며 보장이 아님'] } }; // 해당 장 바로 뒤에 그림만 있는 새 장을 끼운다
     const wrap = (sec: Element, cls: string) => { const d = document.createElement('div'); d.className = cls; [...sec.children].forEach(c => d.append(c)); sec.append(d); return d; };
     const DROP: Record<number, number[]> = {}; // 회차별로 뺄 장 번호(표지=1 기준, 합치기·끼우기를 끝낸 뒤·삭제 전 번호)
     const COVER: Record<number, string[]> = { // 표지 오른쪽 인물사진 [파일, 이름, 출처]
@@ -141,7 +138,6 @@ const { Content } = await render(e);
         }
         B.remove();
       }
-      if (n === 20) secs[5]?.classList.add('top', 'map'); // 20회 5쪽: 가로로 긴 지도를 위쪽 가운데에
       if (n === 3) [3, 4].forEach(k => secs[k - 1]?.classList.add('top')); // 3회 3·4쪽: 그림은 위쪽 가운데, 글은 아래
       if (n === 3) { secs[4]?.classList.add('under'); secs[4]?.querySelectorAll('.txt p:not(:last-child)').forEach(p => p.remove()); } // 3회 4쪽(현금흐름 그림): 그림은 위에 크게, 아래에는 마지막 문장만
       for (const [k, [f, alt]] of Object.entries(NEWSLIDE[n] ?? {})) {
