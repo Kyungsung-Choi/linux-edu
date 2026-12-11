@@ -571,7 +571,8 @@ const { Content } = await render(e);
       if (!editing) { // 삭제한 쪽은 건너뛴다
         const d = fresh || k >= i ? 1 : -1; let m = k;
         while (m >= 0 && m < slides.length && delSet.has(m)) m += d;
-        if (fresh && (m < 0 || m >= slides.length)) { m = k; while (m >= 0 && m < slides.length && delSet.has(m)) m -= d; }
+        // 같은 쪽을 다시 보여 줄 때(수정본 불러온 뒤 등) 삭제한 쪽 때문에 끝을 넘으면 되돌아간다. 안 그러면 마지막 쪽이 삭제된 회차에서 다음 회차로 튕긴다
+        if ((fresh || k === i) && (m < 0 || m >= slides.length)) {  m = k; while (m >= 0 && m < slides.length && delSet.has(m)) m -= d; }
         k = m;
       }
       // 마지막 장에서 다음 → 다음 회차, 첫 장에서 이전 → 이전 회차 마지막 장
