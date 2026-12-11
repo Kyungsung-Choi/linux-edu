@@ -239,6 +239,7 @@ const { Content } = await render(e);
     // 긴 표·글은 화면에 들어올 때까지 글자를 줄인다 (최소 12px, 그래도 넘치면 스크롤)
     function fit(s: HTMLElement) {
       s.style.fontSize = '';
+      if (s.classList.contains('map')) return; // 지도 쪽은 글자 크기를 CSS로 정했다
       const t = s.querySelector('table'), c = getComputedStyle(s);
       const wide = () => !!t && t.offsetWidth > s.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + 2; // 행이 적은 넓은 표는 높이만 보면 오른쪽이 잘린다
       for (let fz = parseFloat(c.fontSize); (s.scrollHeight > s.clientHeight + 2 || wide()) && fz > 12; ) { fz *= .93; s.style.fontSize = fz + 'px'; }
@@ -666,12 +667,16 @@ const { Content } = await render(e);
     #deck section.split > *{max-width:none; margin:0}
     #deck section.split.top.on:has(.pic){grid-template-columns:minmax(0,1fr); align-content:start; gap:2.5vh}
     #deck .split.top .pic{order:-1; align-items:center} #deck .split.top .pic:has(figure:only-child) img{width:auto; max-width:100%; max-height:36vh; object-fit:contain; margin:0 auto}
-    /* 20회 5쪽: 제목 → 큰 지도 → 작은 글 */
+    /* 20회 5쪽: 윗줄에 제목(왼쪽)+작은 글(오른쪽), 아래에 지도를 가로 전체로 */
+    #deck section.split.top.map.on:has(.pic){grid-template-columns:auto minmax(0,1fr); column-gap:2.5vw; row-gap:1.4vh; align-items:end; align-content:start}
     #deck .split.top.map .main{display:contents}
-    #deck .split.top.map .pic{order:1}
-    #deck .split.top.map .main > :not(.h){order:2; font-size:.62em; line-height:1.45}
-    #deck .split.top.map .pic:has(figure:only-child) img{max-height:46vh}
-    #deck section.split.top.map.on:has(.pic){gap:1.6vh}
+    #deck .split.top.map .main > .h{grid-column:1; grid-row:1}
+    #deck .split.top.map .main > :not(.h){grid-column:2; grid-row:1; font-size:.4em; line-height:1.4; margin:0}
+    #deck .split.top.map .pic{grid-column:1 / -1; grid-row:2; order:0}
+    #deck .split.top.map .main > .h{font-size:.55em}
+    #deck .split.top.map .pic figure{position:relative; width:100%}
+    #deck .split.top.map .pic:has(figure:only-child) img{width:100%; max-width:none; max-height:calc(100vh - 200px); object-fit:contain}
+    #deck .split.top.map .pic figcaption{position:absolute; right:12px; bottom:8px; font-size:11px; color:rgba(255,255,255,.6); text-shadow:0 1px 3px #000; margin:0}
     #deck .split.top .pic figcaption{text-align:center} #deck .split.top .pic svg.chart{height:40vh; max-height:none; width:auto; max-width:100%; margin:0 auto}
     #deck .split .pic{display:flex; flex-direction:column; gap:1.2vh}
     #deck .split .pic figure{margin:0} #deck .split .pic img{display:block; width:100%; max-height:34vh; object-fit:cover; border-radius:14px; box-shadow:0 18px 44px rgba(0,0,0,.45)}
