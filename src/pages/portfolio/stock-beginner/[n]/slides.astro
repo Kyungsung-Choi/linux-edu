@@ -100,7 +100,7 @@ const { Content } = await render(e);
     };
     const NEWSLIDE: Record<number, Record<number, string[]>> = { 21: { 6: ['world-share.svg', '세계 주식시장 시가총액에서 한국 비중은 약 2.7%. 100칸 도표와 국가별 시가총액 막대, 미국 47.5%·중국 10.4%·일본 5.4%'] }, 13: { 13: ['fedwatch.svg', 'CME FedWatch 방식 금리 예상 확률 예시'] }, 43: { 16: ['portfolio-example.svg', '포트폴리오 구성 예시. 1단계 지수 ETF 100%, 2단계 지수 50·가치투자 ETF·펀드 40·개별주 10%, 3단계 지수 20·가치투자 ETF·펀드 60·개별주 20%. 연 10% 이상 복리는 목표이며 보장이 아님'] } }; // 해당 장 바로 뒤에 그림만 있는 새 장을 끼운다
     const wrap = (sec: Element, cls: string) => { const d = document.createElement('div'); d.className = cls; [...sec.children].forEach(c => d.append(c)); sec.append(d); return d; };
-    const DROP: Record<number, number[]> = {}; // 회차별로 뺄 장 번호(표지=1 기준, 합치기·끼우기를 끝낸 뒤·삭제 전 번호)
+    const DROP: Record<number, number[]> = { 16: [6], 17: [2, 15, 20, 21], 18: [11, 13, 14], 19: [3], 20: [3, 6, 9], 21: [3, 4, 9], 22: [2, 3, 4, 5, 6, 7], 28: [4, 8, 10, 12], 30: [11], 32: [5, 9], 33: [5, 8], 34: [6, 10], 35: [6], 37: [6], 38: [7], 40: [10] }; // 회차별로 완전히 뺄 쪽 번호(표지=1 기준, 합치기·끼우기·'배울 것'·'정리' 정리를 끝낸 최종 번호)
     const COVER: Record<number, string[]> = { // 표지 오른쪽 인물사진 [파일, 이름, 출처]
       33: ['graham.jpg', '벤저민 그레이엄', '작자 미상, 퍼블릭 도메인, Wikimedia Commons'],
       34: ['buffett.jpg', '워런 버핏', 'Mark Hirschey, CC BY-SA 2.0, Wikimedia Commons'],
@@ -217,11 +217,11 @@ const { Content } = await render(e);
       const sec = deck.children[9] as HTMLElement | undefined, t = sec?.querySelector('table'), b = sec?.querySelector('.books');
       if (sec && t && b) { const row = document.createElement('div'); row.className = 'row2'; t.before(row); row.append(b, t); }
     }
-    for (const k of [...(DROP[ln] ?? [])].sort((x, y) => y - x)) (deck.children[k - 1] as HTMLElement | undefined)?.remove();
     for (const s of [...deck.children]) { // '이번 회에서 배울 것'·'정리'는 발표에서 뺀다(글 페이지에는 그대로): 소제목과 다음 소제목 앞까지 지우고, 빈 쪽은 없앤다
       for (const h of [...s.querySelectorAll(':scope > .h')]) if (/배울 것|^정리$/.test(h.textContent!.trim())) { let x = h.nextElementSibling; while (x && !x.classList.contains('h')) { const y = x.nextElementSibling; x.remove(); x = y; } h.remove(); }
       if (![...s.children].some(c => !c.classList.contains('h'))) s.remove();
     }
+    for (const k of [...(DROP[ln] ?? [])].sort((x, y) => y - x)) (deck.children[k - 1] as HTMLElement | undefined)?.remove(); // 완전히 뺄 쪽: 위 정리를 마친 최종 쪽 번호(표지=1)
     nextUrl = document.querySelector<HTMLAnchorElement>('#bar a[title="다음 회차"]')?.href;
     prevUrl = document.querySelector<HTMLAnchorElement>('#bar a[title="이전 회차"]')?.href;
     // '다음 시간' 장은 뺀다. 마지막 회차만 '강좌를 마칩니다' 장을 둔다
@@ -462,8 +462,12 @@ const { Content } = await render(e);
     function applyEdits() {
       const m = eLoad();
       Object.entries(m).forEach(([k, v]) => {
-        const [j, idx] = k.split('|').map(Number); const sec = slides[j]; if (!sec) return;
-        const el = editables(sec)[idx]; if (!el || el.textContent !== v.o) return;
+        const [j, idx] = k.split('|').map(Number);
+        let el = editables(slides[j] ?? document.body)[idx];
+        if (!slides[j] || !el || el.textContent !== v.o) { // 쪽을 완전히 뺀 뒤 번호가 밀렸으면 원문이 같은 글이 한 곳뿐일 때만 따라간다
+          const hit = slides.flatMap(s => editables(s).filter(e => e.textContent === v.o));
+          if (hit.length !== 1) return; el = hit[0];
+        }
         el.dataset.o = v.o; el.dataset.oh = v.oh; el.innerHTML = safeHtml(v.h); el.classList.add('edited');
       });
     }
