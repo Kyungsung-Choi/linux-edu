@@ -19,10 +19,10 @@ const posts = defineCollection({
   }),
 });
 
-// 주린이 경제공부 강좌 본편: src/content/stock-beginner/NN.md → /portfolio/stock-beginner/N/
+// 주린이 경제공부 강좌 본편: src/content/stock-beginner/NN.md(주제 글) → src/data/stock-parts.ts가 묶는 /portfolio/stock-beginner/part-N/
 const stockBeginner = defineCollection({
   loader: glob({ pattern: '[0-9]*.md', base: './src/content/stock-beginner' }),
-  schema: z.object({ n: z.number(), title: z.string(), part: z.string() }),
+  schema: z.object({ n: z.number(), title: z.string(), part: z.number() }),
 });
 
 export const collections = {

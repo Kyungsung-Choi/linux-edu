@@ -1,16 +1,15 @@
 ---
-// 강의용 동적 프레젠테이션: 회차 원고(md)를 그대로 쓰고 브라우저에서 소제목·그림·표 단위로 나눈 뒤 모션을 입힌다.
-// 원고와 기존 회차 페이지([n].astro)는 건드리지 않는다.
+// 강의용 동적 프레젠테이션: 부(0~9부)마다 1덱. 주제 글(md)을 순서대로 읽어 브라우저에서 소제목·그림·표 단위로 나눈 뒤 모션을 입힌다.
 import { getCollection, render } from 'astro:content';
+import { PARTS, partUrl } from '../../../../data/stock-parts';
 
 export async function getStaticPaths() {
-  const all = (await getCollection('stockBeginner')).sort((a, b) => a.data.n - b.data.n);
-  const parts: { t: string; a: number; b: number }[] = [];
-  for (const x of all) { const l = parts[parts.length - 1]; if (l && l.t === x.data.part) l.b = x.data.n; else parts.push({ t: x.data.part, a: x.data.n, b: x.data.n }); }
-  return all.map((e, i) => ({ params: { n: String(e.data.n) }, props: { e, prev: all[i - 1], next: all[i + 1], parts, total: all.length } }));
+  const all = await getCollection('stockBeginner');
+  const byN = new Map(all.map((e) => [e.data.n, e]));
+  return PARTS.map((P, i) => ({ params: { p: String(P.p) }, props: { P, mods: P.mods.map((n) => byN.get(n)!), prev: PARTS[i - 1], next: PARTS[i + 1] } }));
 }
-const { e, prev, next, parts, total } = Astro.props;
-const { Content } = await render(e);
+const { P, mods, prev, next } = Astro.props;
+const rendered = await Promise.all(mods.map(async (e) => ({ e, C: (await render(e)).Content })));
 ---
 <!doctype html>
 <html lang="ko">
@@ -18,7 +17,7 @@ const { Content } = await render(e);
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex" />
-  <title>{e.data.n}회. {e.data.title} · 강의 슬라이드</title>
+  <title>{P.p}부. {P.t} · 강의 슬라이드</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 </head>
@@ -26,18 +25,18 @@ const { Content } = await render(e);
   <div id="photo" aria-hidden="true"><i></i><i></i></div>
   <canvas id="bg" aria-hidden="true"></canvas>
   <div id="prog"><i></i></div>
-  <div id="src" hidden><i id="ln" data-n={e.data.n}></i><Content /></div>
+  <div id="src" hidden><i id="ln" data-n={50 + P.p} data-pl={`${P.p}부. ${P.t}`} data-cnt={P.mods.length}></i>{rendered.map(({ e, C }) => <div class="mod" data-n={e.data.n} data-t={e.data.title}><C /></div>)}</div>
   <main id="deck">
-    {e.data.n === 1 && (
+    {P.p === 0 && (
       <section class="cover series">
-        <p class="part">강의용 프레젠테이션 · 총 {total}회</p>
+        <p class="part">강의용 프레젠테이션 · 총 {PARTS.length}부</p>
         <h1><span>강좌 전체 안내</span>주린이 경제공부</h1>
         <p class="tag">주식보다 경제공부가 먼저입니다. 우리 집 경제에서 가치투자까지 순서대로 배웁니다.</p>
-        <ul class="plist">{parts.map((p) => <li><b>{p.t}</b><i>{p.a === p.b ? `${p.a}회` : `${p.a}–${p.b}회`}</i></li>)}</ul>
+        <ul class="plist">{PARTS.map((x) => <li><b>{x.p}부. {x.t}</b><i>{x.mods.length}개 주제</i></li>)}</ul>
         <p class="hint">→ · 스페이스 · 클릭: 다음 &nbsp;|&nbsp; ←: 이전 &nbsp;|&nbsp; F: 전체화면</p>
       </section>
     )}
-    {e.data.n === 1 && (
+    {P.p === 0 && (
       <section class="fig">
         <p class="h"><strong>이 강좌의 목표</strong></p>
         <p class="lead">20년 뒤 10억 원을 목표로, 모으고 지키고 오래 투자하는 법을 배웁니다.</p>
@@ -45,29 +44,30 @@ const { Content } = await render(e);
       </section>
     )}
     <section class="cover">
-      <p class="part">주린이 경제공부 · {e.data.part}</p>
-      <h1><span>{e.data.n}회</span>{e.data.title}</h1>
+      <p class="part">주린이 경제공부</p>
+      <h1><span>{P.p}부</span>{P.t}</h1>
+      {P.note && <p class="tag">{P.note}</p>}
       <p class="hint">→ · 스페이스 · 클릭: 다음 &nbsp;|&nbsp; ←: 이전 &nbsp;|&nbsp; F: 전체화면</p>
     </section>
   </main>
   <div id="end" hidden>
     <section class="cover">
-      <p class="part">{e.data.n}회 끝</p>
-      <h1>{next ? <><span>다음 시간</span>{next.data.n}회. {next.data.title}</> : '강좌를 마칩니다'}</h1>
+      <p class="part">{P.p}부 끝</p>
+      <h1>{next ? <><span>다음 시간</span>{next.p}부. {next.t}</> : '강좌를 마칩니다'}</h1>
       <p class="hint">교육 자료입니다. 특정 종목·상품의 매매를 권하지 않으며, 예시 수익률은 가정입니다.</p>
     </section>
   </div>
   <nav id="top" aria-label="사이트 메뉴">
-    <a href="/">‹ 홈</a><a href="/portfolio/stock-beginner/">강좌 목록</a><a href={`/portfolio/stock-beginner/${e.data.n}/`}>{e.data.n}회 본문</a>
+    <a href="/">‹ 홈</a><a href="/portfolio/stock-beginner/">강좌 목록</a><a href={partUrl(P.p)}>{P.p}부 본문</a>
   </nav>
   <nav id="bar">
-    {prev ? <a href={`/portfolio/stock-beginner/${prev.data.n}/slides/`} title="이전 회차">‹ {prev.data.n}회</a> : <span></span>}
+    {prev ? <a href={`${partUrl(prev.p)}slides/`} title="이전 회차">‹ {prev.p}부</a> : <span></span>}
     <button id="prevB" aria-label="이전 슬라이드">◀</button>
     <span id="pg"></span>
     <button id="nextB" aria-label="다음 슬라이드">▶</button>
     <button id="fsB" aria-label="전체화면">⛶</button>
     <button id="editB" aria-label="편집 모드 (E)" title="편집 모드 (E)">✎</button>
-    {next ? <a href={`/portfolio/stock-beginner/${next.data.n}/slides/`} title="다음 회차">{next.data.n}회 ›</a> : <span></span>}
+    {next ? <a href={`${partUrl(next.p)}slides/`} title="다음 회차">{next.p}부 ›</a> : <span></span>}
   </nav>
   <div id="editbar" hidden>
     <b>✎ 편집 모드</b><span>글을 눌러 고치세요. 고친 내용은 자동으로 서버에 저장되어 모든 방문자에게 최종 내용으로 보입니다.</span><em id="saveSt"></em>
@@ -79,6 +79,8 @@ const { Content } = await render(e);
     <button type="button" data-a="done">끝내기</button>
   </div>
   <script>
+    import BASE_JSON from '../../../../data/stock-base-edits.json';
+    const BASE = BASE_JSON as [string, string][];
     const deck = document.getElementById('deck')!;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -86,7 +88,7 @@ const { Content } = await render(e);
     let slides: HTMLElement[] = [], nextUrl: string | undefined, prevUrl: string | undefined;
 
     /* ---------- 회차별 손질: 장 합치기·그림 넣기 (원고는 그대로 둔다) ---------- */
-    const MERGE: Record<number, number[][]> = { 1: [[6, 7]], 3: [[5, 6]], 8: [[9, 10, 1]], 10: [[24, 25, 1]], 11: [[6, 7]], 13: [[15, 16, 1]], 14: [[3, 4, 1], [6, 7, 1]], 15: [[6, 7]], 31: [[7, 8, 1], [6, 7, 1]], 38: [[4, 5, 1]], 43: [[16, 17, 1], [22, 23, 1]], 22: [[10, 11, 1], [15, 16, 1], [20, 21, 1], [22, 23, 1]], 40: [[10, 11, 1]] }; // 장 번호는 표지=1 기준, 앞 장에 뒤 장을 붙인다(셋째 값 1이면 그림 옆이 아니라 아래에 이어 붙임)
+    const MERGE: Record<number, number[][]> = { 1: [[6, 7]], 3: [[5, 6]], 8: [[8, 9, 1]], 10: [[23, 24, 1]], 11: [[6, 7]], 13: [[15, 16, 1]], 14: [[3, 4, 1], [6, 7, 1]], 15: [[6, 7]], 31: [[7, 8, 1], [6, 7, 1]], 38: [[4, 5, 1]], 48: [[3, 4, 1], [8, 9, 1], [13, 14, 1], [15, 16, 1]], 40: [[10, 11, 1]] }; // 장 번호는 표지=1 기준, 앞 장에 뒤 장을 붙인다(셋째 값 1이면 그림 옆이 아니라 아래에 이어 붙임)
     const PHOTOS: Record<number, Record<number, string[][]>> = { // [파일, 설명, 출처]
       13: {
         4: [['pedals.svg', '중앙은행의 금리 조절은 자동차의 가속 페달과 브레이크', '']],
@@ -98,9 +100,9 @@ const { Content } = await render(e);
         4: [['car-costs.svg', '새 차는 기름값, 보험료, 할부금이 매달 나가고 값도 해마다 떨어진다', '']],
       },
     };
-    const NEWSLIDE: Record<number, Record<number, string[]>> = { 21: { 6: ['world-share.svg', '세계 주식시장 시가총액에서 한국 비중은 약 2.7%. 100칸 도표와 국가별 시가총액 막대, 미국 47.5%·중국 10.4%·일본 5.4%'] }, 13: { 13: ['fedwatch.svg', 'CME FedWatch 방식 금리 예상 확률 예시'] }, 43: { 16: ['portfolio-example.svg', '포트폴리오 구성 예시. 1단계 지수 ETF 100%, 2단계 지수 50·가치투자 ETF·펀드 40·개별주 10%, 3단계 지수 20·가치투자 ETF·펀드 60·개별주 20%. 연 10% 이상 복리는 목표이며 보장이 아님'] } }; // 해당 장 바로 뒤에 그림만 있는 새 장을 끼운다
+    const NEWSLIDE: Record<number, Record<number, string[]>> = { 21: { 6: ['world-share.svg', '세계 주식시장 시가총액에서 한국 비중은 약 2.7%. 100칸 도표와 국가별 시가총액 막대, 미국 47.5%·중국 10.4%·일본 5.4%'] }, 13: { 13: ['fedwatch.svg', 'CME FedWatch 방식 금리 예상 확률 예시'] } }; // 해당 장 바로 뒤에 그림만 있는 새 장을 끼운다
     const wrap = (sec: Element, cls: string) => { const d = document.createElement('div'); d.className = cls; [...sec.children].forEach(c => d.append(c)); sec.append(d); return d; };
-    const DROP: Record<number, number[]> = { 16: [6], 17: [2, 15, 20, 21], 18: [11, 13, 14], 19: [3], 20: [3, 6, 9], 21: [3, 4, 9], 22: [2, 3, 4, 5, 6, 7], 28: [4, 8, 10, 12], 30: [11], 32: [5, 9], 33: [5, 8], 34: [6, 10], 35: [6], 37: [6], 38: [7], 40: [10] }; // 회차별로 완전히 뺄 쪽 번호(표지=1 기준, 합치기·끼우기·'배울 것'·'정리' 정리를 끝낸 최종 번호)
+    const DROP: Record<number, number[]> = { 16: [6], 17: [2, 15, 20, 21], 19: [3], 20: [3, 6, 9], 21: [3, 4, 9], 22: [2, 3, 4, 5, 6, 7], 28: [4, 8, 10, 12], 30: [11], 32: [5, 9], 33: [5, 8], 34: [6, 10], 35: [6], 37: [6], 38: [7], 40: [10] }; // 회차별로 완전히 뺄 쪽 번호(표지=1 기준, 합치기·끼우기·'배울 것'·'정리' 정리를 끝낸 최종 번호)
     const COVER: Record<number, string[]> = { // 표지 오른쪽 인물사진 [파일, 이름, 출처]
       33: ['graham.jpg', '벤저민 그레이엄', '작자 미상, 퍼블릭 도메인, Wikimedia Commons'],
       34: ['buffett.jpg', '워런 버핏', 'Mark Hirschey, CC BY-SA 2.0, Wikimedia Commons'],
@@ -108,7 +110,7 @@ const { Content } = await render(e);
       38: ['marks.jpg', '하워드 막스', 'kellywritershouse, CC BY 2.0, Wikimedia Commons'],
       31: ['castle-moat.jpg', '해자로 둘러싸인 중세 성(영국 보디암 성)', 'Antony McCallum, CC BY-SA 3.0, Wikimedia Commons', 'wide'],
     };
-    function tweak(n: number) {
+    function tweak(n: number, deck: HTMLElement) {
       const secs = [...deck.children] as HTMLElement[]; // secs[k-1] = k번째 장
       const cv = COVER[n];
       if (cv && secs[0]) {
@@ -146,10 +148,10 @@ const { Content } = await render(e);
         f2.innerHTML = `<p><img src="/courses/stock-beginner/${f}" alt="${alt}"></p>`;
         sec.after(f2);
       }
-      const CHAN: Record<number, number> = { 8: 8, 10: 23 }; // 채널 캡처 장(secs 인덱스): 이미지가 커서 글씨가 줄지 않게 높이를 제한
+      const CHAN: Record<number, number> = { 8: 7, 10: 22 }; // 채널 캡처 장(secs 인덱스): 이미지가 커서 글씨가 줄지 않게 높이를 제한
       if (CHAN[n] !== undefined) { const im = secs[CHAN[n]]?.querySelector<HTMLImageElement>('img'); if (im) { im.style.maxHeight = '44vh'; im.style.width = 'auto'; } }
       if (n === 32) { // 장기 주가 장: 슬라이드는 가로로 긴 그림을 화면 폭에 맞춘다(본문은 원래 그림)
-        const im = document.querySelector<HTMLImageElement>('#deck img[src$="four-longterm.png"]');
+        const im = deck.querySelector<HTMLImageElement>('img[src$="four-longterm.png"]');
         if (im) { im.src = '/courses/stock-beginner/four-longterm-wide.png'; im.closest('section')!.classList.add('widefig'); }
       }
       if (n === 6) { // 6회 5장: 표를 이자 수준 그림으로
@@ -163,9 +165,31 @@ const { Content } = await render(e);
     srcBox.querySelectorAll('p,li,td,blockquote').forEach(el => {
       if (el.innerHTML.includes('**')) el.innerHTML = el.innerHTML.replace(/\*\*([^*<]+?)\*\*/g, '<strong>$1</strong>');
     });
-    const ln = Number(srcBox.querySelector<HTMLElement>('#ln')?.dataset.n);
-    srcBox.querySelector('#ln')?.remove();
-    const src = [...srcBox.children] as HTMLElement[];
+    srcBox.querySelectorAll('.tpl').forEach(d => d.replaceWith(...d.childNodes)); // 글 페이지에서는 감추는 틀 구간(배울 것·정리·해 보기): 덱에서는 옛 방식대로 펼쳐 쪽 번호를 맞춘 뒤 뺀다
+    const info = srcBox.querySelector<HTMLElement>('#ln')!;
+    const ln = Number(info.dataset.n), partLabel = info.dataset.pl || '';
+    info.remove();
+    const mods = [...srcBox.querySelectorAll<HTMLElement>(':scope > .mod')];
+    mods.forEach((m, k) => {
+      const md = document.createElement('main');
+      md.innerHTML = '<section class="cover topic"><p class="part"></p><h1><span></span></h1></section>';
+      const c = md.firstElementChild!;
+      c.querySelector('.part')!.textContent = '주린이 경제공부 · ' + partLabel;
+      c.querySelector('h1 span')!.textContent = `${partLabel.split('.')[0]} · ${k + 1}/${mods.length}`;
+      c.querySelector('h1')!.append(m.dataset.t || '');
+      buildMod([...m.children] as HTMLElement[], Number(m.dataset.n), md);
+      if (md.children.length > 1) deck.append(...md.children); // 쪽이 전부 빠진 주제는 표지도 내지 않는다(글 페이지에만 남음)
+    });
+    nextUrl = document.querySelector<HTMLAnchorElement>('#bar a[title="다음 회차"]')?.href;
+    prevUrl = document.querySelector<HTMLAnchorElement>('#bar a[title="이전 회차"]')?.href;
+    // '다음 시간' 장은 뺀다. 마지막 회차만 '강좌를 마칩니다' 장을 둔다
+    if (!nextUrl) deck.append(document.querySelector('#end section')!);
+    slides = [...deck.children] as HTMLElement[];
+    deck.querySelectorAll<HTMLImageElement>('img[src$=".svg"]').forEach(inline);
+    applyBase();
+    curN = ln; store = { edits: {}, del: [] }; applyEdits(); loadDel(); srvLoad();
+    }
+    function buildMod(src: HTMLElement[], ln: number, deck: HTMLElement) {
     // 굵은 글씨만 있는 문단 = 소제목 (회차 페이지 CSS와 같은 기준)
     const isHead = (el: Element) => el.tagName === 'P' && el.children.length === 1 &&
       el.firstElementChild!.tagName === 'STRONG' && el.textContent!.trim() === el.firstElementChild!.textContent!.trim();
@@ -212,7 +236,7 @@ const { Content } = await render(e);
     }
     open();
     deck.querySelectorAll('section').forEach(s => { if (s.children.length === 1 && s.firstElementChild!.classList.contains('cont')) s.remove(); });
-    tweak(ln);
+    tweak(ln, deck);
     if (ln === 40) { // 40회 거인의 어깨 장: 표지와 표를 한 줄에 나란히
       const sec = deck.children[9] as HTMLElement | undefined, t = sec?.querySelector('table'), b = sec?.querySelector('.books');
       if (sec && t && b) { const row = document.createElement('div'); row.className = 'row2'; t.before(row); row.append(b, t); }
@@ -222,13 +246,6 @@ const { Content } = await render(e);
       if (![...s.children].some(c => !c.classList.contains('h'))) s.remove();
     }
     for (const k of [...(DROP[ln] ?? [])].sort((x, y) => y - x)) (deck.children[k - 1] as HTMLElement | undefined)?.remove(); // 완전히 뺄 쪽: 위 정리를 마친 최종 쪽 번호(표지=1)
-    nextUrl = document.querySelector<HTMLAnchorElement>('#bar a[title="다음 회차"]')?.href;
-    prevUrl = document.querySelector<HTMLAnchorElement>('#bar a[title="이전 회차"]')?.href;
-    // '다음 시간' 장은 뺀다. 마지막 회차만 '강좌를 마칩니다' 장을 둔다
-    if (!nextUrl) deck.append(document.querySelector('#end section')!);
-    slides = [...deck.children] as HTMLElement[];
-    deck.querySelectorAll<HTMLImageElement>('img[src$=".svg"]').forEach(inline);
-    curN = ln; store = { edits: {}, del: [] }; applyEdits(); loadDel(); srvLoad();
     }
 
     /* ---------- 2. 그림(SVG)을 인라인으로 바꿔 모션을 줄 수 있게 ---------- */
@@ -470,6 +487,13 @@ const { Content } = await render(e);
         }
         el.dataset.o = v.o; el.dataset.oh = v.oh; el.innerHTML = safeHtml(v.h); el.classList.add('edited');
       });
+    }
+    // 부로 합치기 전에 사용자가 화면에서 고쳐 서버에 저장했던 수정본. 원문이 같은 글이 한 곳뿐일 때만 입힌다.
+    function applyBase() {
+      for (const [o, h] of BASE) {
+        const hit = slides.flatMap(s => editables(s).filter(e => e.textContent === o));
+        if (hit.length === 1) hit[0].innerHTML = safeHtml(h);
+      }
     }
     function markEditable(sec: HTMLElement | undefined) {
       document.querySelectorAll('#deck [contenteditable]').forEach(e => e.removeAttribute('contenteditable'));

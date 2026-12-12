@@ -3,6 +3,14 @@ import starlight from '@astrojs/starlight';
 
 const SITE = 'https://angdo.vercel.app';
 
+// 주린이 강좌: 43회를 0~9부로 합쳤다. 옛 회차 주소는 그 내용이 있는 부 페이지로 보낸다(옛 회차 번호 기준)
+const OLD_PART = [[1, 2, 0], [3, 10, 1], [11, 15, 2], [16, 18, 3], [19, 22, 4], [23, 28, 5], [29, 32, 6], [33, 36, 7], [37, 39, 8], [40, 43, 9]];
+const stockBeginnerOld = {};
+for (const [a, b, p] of OLD_PART) for (let n = a; n <= b; n++) {
+  stockBeginnerOld[`/portfolio/stock-beginner/${n}/`] = `/portfolio/stock-beginner/part-${p}/`;
+  stockBeginnerOld[`/portfolio/stock-beginner/${n}/slides/`] = `/portfolio/stock-beginner/part-${p}/slides/`;
+}
+
 export default defineConfig({
   site: SITE,
   redirects: {
@@ -10,7 +18,8 @@ export default defineConfig({
     '/portfolio/': '/#portfolio',
     // 주린이 강좌: 흔히 입력하는 주소
     '/stock-beginner/': '/portfolio/stock-beginner/',
-    '/portfolio/stock-beginner/slides/': '/portfolio/stock-beginner/1/slides/',
+    '/portfolio/stock-beginner/slides/': '/portfolio/stock-beginner/part-0/slides/',
+    ...stockBeginnerOld,
     '/library/': '/#library',
     '/blog/': '/#blog',
     '/linux/week-01/': '/portfolio/linux/chapter-01/',
