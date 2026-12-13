@@ -3,7 +3,8 @@ import SiteLayout from '../../../layouts/SiteLayout.astro';
 
 // 날짜별 기사 데이터: src/data/press/YYYY-MM-DD.json (scripts/press-upload.mjs 가 저장)
 // 같은 날짜의 PDF 가 public/press/YYYY-MM-DD.pdf 에 있으면 내려받기 링크가 생긴다.
-interface Article { images?: { src: string; alt: string; caption?: string }[]; kicker?: string; headline: string; sub?: string; body: string; source_title?: string; scope?: string }
+interface Img { src: string; alt: string; caption?: string; at?: number }
+interface Article { images?: Img[]; kicker?: string; headline: string; sub?: string; body: string; source_title?: string; scope?: string }
 interface Issue { category?: string; title: string; band_left?: string; section?: string; date: string; source_label?: string; glance?: string[]; footnote?: string; articles?: Article[]; gated?: boolean }
 
 const files = import.meta.glob<Issue>('../../../data/press/*.json', { eager: true, import: 'default' });
@@ -20,6 +21,11 @@ const pdfs = new Set(Object.keys(import.meta.glob('../../../../public/press/*.pd
 // 본문 끝에 ' ▶ 첨언: ...' 이 붙은 기사는 요약과 첨언을 나눠 보여 준다.
 const MARK = ' ▶ 첨언: ';
 const parts = (b: string): [string, string] => { const k = b.indexOf(MARK); return k < 0 ? [b, ''] : [b.slice(0, k), b.slice(k + MARK.length)]; };
+
+// 사진 배치: images[].at 이 없으면 제목 아래(본문 앞), 숫자면 본문 문단(0부터) 바로 뒤. 문단은 빈 줄로 나눈다.
+const topImgs = (a: Article) => (a.images ?? []).filter((im) => !(im.at != null && im.at >= 0));
+const paras = (a: Article): string[] => (a.images ?? []).some((im) => im.at != null && im.at >= 0) ? parts(a.body)[0].split(/\n\n+/) : [parts(a.body)[0]];
+const imgsAfter = (a: Article, j: number, n: number) => (a.images ?? []).filter((im) => im.at != null && im.at >= 0 && Math.min(im.at, n - 1) === j);
 
 const TITLE = '브리핑 자료 · 앵두아빠의 AI공부방';
 const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 한국어로 요약해 날짜별로 쌓아 둡니다.';
@@ -81,7 +87,8 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
                 <h2 class="top__h">{a.headline}</h2>
                 {audio.has(`${i.day}:0`) && <button type="button" class="aud" data-day={i.day} data-n="0">▶ 듣기</button>}
                 {a.sub && <p class="sub">{a.sub}</p>}
-                <p class="tx cols">{parts(a.body)[0]}</p>
+                {topImgs(a).map((im) => <figure class="fig"><img src={im.src} alt={im.alt} loading="lazy" />{im.caption && <figcaption>{im.caption}</figcaption>}</figure>)}
+                {paras(a).map((t, j, all) => (<><p class="tx cols">{t}</p>{imgsAfter(a, j, all.length).map((im) => <figure class="fig"><img src={im.src} alt={im.alt} loading="lazy" />{im.caption && <figcaption>{im.caption}</figcaption>}</figure>)}</>))}
                 {parts(a.body)[1] && <p class="note"><b>첨언</b>{parts(a.body)[1]}</p>}
                 <p class="by">{i.data.source_label ?? '원문 요약'}{a.source_title ? ` · ${a.source_title}` : ''}{a.scope ? ` · 확인 범위: ${a.scope}` : ''}</p>
               </article>
@@ -93,8 +100,8 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
                   <h2 class="art__h">{a.headline}</h2>
                   {audio.has(`${i.day}:${k + 1}`) && <button type="button" class="aud" data-day={i.day} data-n={k + 1}>▶ 듣기</button>}
                   {a.sub && <p class="sub sub--s">{a.sub}</p>}
-                  {a.images && a.images.map((im) => <figure class="fig"><img src={im.src} alt={im.alt} loading="lazy" />{im.caption && <figcaption>{im.caption}</figcaption>}</figure>)}
-                  <p class="tx">{parts(a.body)[0]}</p>
+                  {topImgs(a).map((im) => <figure class="fig"><img src={im.src} alt={im.alt} loading="lazy" />{im.caption && <figcaption>{im.caption}</figcaption>}</figure>)}
+                  {paras(a).map((t, j, all) => (<><p class="tx">{t}</p>{imgsAfter(a, j, all.length).map((im) => <figure class="fig"><img src={im.src} alt={im.alt} loading="lazy" />{im.caption && <figcaption>{im.caption}</figcaption>}</figure>)}</>))}
                   {parts(a.body)[1] && <p class="note"><b>첨언</b>{parts(a.body)[1]}</p>}
                   <p class="by">{i.data.source_label ?? '원문 요약'}{a.source_title ? ` · ${a.source_title}` : ''}{a.scope ? ` · 확인 범위: ${a.scope}` : ''}</p>
                 </article>
@@ -200,9 +207,12 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
       art.append(el('h2', top ? 'top__h' : 'art__h', a.headline));
       if (audio.has(n)) { const b = el('button', 'aud', '▶ 듣기') as HTMLButtonElement; b.type = 'button'; b.dataset.day = day; b.dataset.n = String(n); b.dataset.pv = '1'; art.append(b); }
       if (a.sub) art.append(el('p', top ? 'sub' : 'sub sub--s', a.sub));
-      (a.images ?? []).forEach((im: any) => { const f = el('figure', 'fig'), i = el('img') as HTMLImageElement; i.src = im.src; i.alt = im.alt ?? ''; i.loading = 'lazy'; f.append(i); if (im.caption) f.append(el('figcaption', undefined, im.caption)); art.append(f); });
+      const ims: any[] = a.images ?? [], atOf = (im: any) => (typeof im.at === 'number' && im.at >= 0 ? im.at : -1);
+      const fig = (im: any) => { const f = el('figure', 'fig'), i = el('img') as HTMLImageElement; i.src = im.src; i.alt = im.alt ?? ''; i.loading = 'lazy'; f.append(i); if (im.caption) f.append(el('figcaption', undefined, im.caption)); return f; };
+      ims.filter((im) => atOf(im) < 0).forEach((im) => art.append(fig(im)));
       const k = String(a.body).indexOf(MARKT), main = k < 0 ? a.body : a.body.slice(0, k), note = k < 0 ? '' : a.body.slice(k + MARKT.length);
-      art.append(el('p', top ? 'tx cols' : 'tx', main));
+      const ps = ims.some((im) => atOf(im) >= 0) ? main.split(/\n\n+/) : [main];
+      ps.forEach((t: string, j: number) => { art.append(el('p', top ? 'tx cols' : 'tx', t)); ims.filter((im) => atOf(im) >= 0 && Math.min(atOf(im), ps.length - 1) === j).forEach((im) => art.append(fig(im))); });
       if (note) { const p = el('p', 'note'); p.append(el('b', undefined, '첨언'), note); art.append(p); }
       art.append(el('p', 'by', (d.source_label ?? '원문 요약') + (a.source_title ? ` · ${a.source_title}` : '') + (a.scope ? ` · 확인 범위: ${a.scope}` : '')));
       return art;
@@ -382,7 +392,7 @@ const DESC = '해외 경제·비즈니스 기사와 공시 리포트를 쉬운 �
   .flip--top{margin:0 0 18px; padding:0 0 14px; border-top:0; border-bottom:1px solid #111}
   .flip__n{font-size:.85rem; color:#555; font-variant-numeric:tabular-nums; min-width:6em; text-align:center}
   [hidden]{display:none !important}
-  .fig{margin:6px 0 10px} .fig img{display:block; width:100%; height:auto; border:1px solid #ddd}
+  .fig{margin:6px 0 10px} .fig img{display:block; width:auto; max-width:100%; height:auto; margin:0 auto; border:1px solid #ddd}
   .fig figcaption{margin:4px 0 0; font-family:'Apple SD Gothic Neo','IBM Plex Sans KR',sans-serif; font-size:.74rem; line-height:1.45; color:#666; text-align:center}
   .art{border-top:1px solid #111; padding:12px 0 14px; break-inside:auto}
   .art:first-child{border-top:0}
