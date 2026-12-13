@@ -35,7 +35,11 @@ if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) { console.error('날짜를 알 �
 
 const GATED_CATS = new Set(['연합뉴스', '메르', '농구천재', '리서치 리포트']);
 issue.at = new Date().toISOString(); // 목록에서 같은 날짜 안의 최신순 정렬에 쓴다
-const gated = issue.gated ?? (!forcePublic && (GATED_CATS.has(issue.category) || /WSJ|월스트리트|Economist|이코노미스트/.test(`${issue.source_label ?? ''} ${issue.band_left ?? ''}`)));
+// 2026-12-14 사용자 결정(Blob 정지): 운영자 전용이던 분류도 공개하되 글만 올린다(사진·PDF·HTML 제외).
+// Blob 이 풀려 다시 잠그려면 textOnly 를 gated 로 되돌린다.
+const textOnly = !forcePublic && (issue.gated || GATED_CATS.has(issue.category) || /WSJ|월스트리트|Economist|이코노미스트/.test(`${issue.source_label ?? ''} ${issue.band_left ?? ''}`));
+const gated = false;
+if (textOnly) for (const x of issue.articles) delete x.images;
 delete issue.gated;
 
 // 운영자 전용 호는 비공개 저장소(Blob)에 올린다. 토큰은 .env.local 또는 환경변수의 BLOB_READ_WRITE_TOKEN (없으면 `vercel env pull --environment=production`).
@@ -90,7 +94,7 @@ if (gated) {
   writeFileSync(dest, JSON.stringify(stub, null, 2) + '\n');
 } else {
   writeFileSync(dest, JSON.stringify(issue, null, 2) + '\n');
-  for (const [ext, given] of [['pdf', pdfArg], ['html', htmlArg]]) {
+  for (const [ext, given] of textOnly ? [] : [['pdf', pdfArg], ['html', htmlArg]]) {
     const f = given ?? `${stem}.${ext}`;
     if (existsSync(f)) { copyFileSync(f, join(ROOT, 'public/press', `${date}.${ext}`)); added.push(`public/press/${date}.${ext}`); }
   }
