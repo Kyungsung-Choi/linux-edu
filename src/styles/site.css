@@ -172,3 +172,37 @@
 .prose h2.hi[data-i="lock"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect width=%2218%22 height=%2211%22 x=%223%22 y=%2211%22 rx=%222%22 ry=%222%22/%3E%3Cpath d=%22M7 11V7a5 5 0 0 1 10 0v4%22/%3E%3C/svg%3E"),linear-gradient(135deg,#6d4aff 0%,#c13dff 55%,#ff5a6e 100%)}
 .prose h2.hi[data-i="alert"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3%22/%3E%3Cpath d=%22M12 9v4%22/%3E%3Cpath d=%22M12 17h.01%22/%3E%3C/svg%3E"),linear-gradient(135deg,#6d4aff 0%,#c13dff 55%,#ff5a6e 100%)}
 .prose h2.hi[data-i="search"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%228%22/%3E%3Cpath d=%22m21 21-4.3-4.3%22/%3E%3C/svg%3E"),linear-gradient(135deg,#6d4aff 0%,#c13dff 55%,#ff5a6e 100%)}
+
+/* 미국 CPI 1장 분석(PDF와 같은 모양) — 글 본문 .cpi */
+.prose .cpi{--navy:#14365f; --orange:#d9822b; font-size:.92rem; line-height:1.6; color:#1f2937}
+.prose .cpi p{margin:0 0 .35em}
+.prose .cpi h2{font-size:1.1rem; color:var(--navy); margin:1.7em 0 .5em; padding-bottom:.25em; border-bottom:2px solid var(--navy); letter-spacing:-.01em}
+.prose .cpi .cpi-sub{color:#6b7280; font-size:.9rem; margin-bottom:1em}
+.prose .cpi .cpi-box{background:#eaeff6; border-left:5px solid var(--navy); padding:14px 18px; word-break:keep-all}
+.prose .cpi .cpi-lead{font-size:1.02rem; color:var(--navy); margin-bottom:.5em}
+.prose .cpi .cpi-box p:last-child{margin:0}
+.prose .cpi-wrap{overflow-x:auto}
+.prose .cpi table{width:100%; margin:0; border-collapse:collapse; font-size:.86rem; font-variant-numeric:tabular-nums}
+.prose .cpi th{background:var(--navy); color:#fff; font-weight:600; padding:7px 8px; text-align:right; white-space:nowrap}
+.prose .cpi td{background:none; padding:6px 8px; text-align:right; border-bottom:1px solid #e5e7eb}
+.prose .cpi th:first-child,.prose .cpi td:first-child{text-align:left}
+.prose .cpi .cpi-t1 td.m{background:#eaeff6; font-weight:700}
+.prose .cpi .cpi-t1 td.y{background:#eaeff6; font-weight:700}
+.prose .cpi .cpi-t2 th,.prose .cpi .cpi-t2 td{text-align:left; vertical-align:top; white-space:normal; word-break:keep-all}
+.prose .cpi .cpi-t2 td:first-child{white-space:nowrap}
+.prose .cpi .cpi-t2 td.n{white-space:nowrap}
+.prose .cpi .cpi-fn{color:#6b7280; font-size:.85rem; margin-top:.5em}
+.prose .cpi .cpi-lg{font-size:.85rem; font-weight:700; margin-left:.6em; white-space:nowrap}
+.prose .cpi .cpi-lg i{display:inline-block; width:.7em; height:.7em; border-radius:50%; margin:0 .25em 0 .6em}
+.prose .cpi .cpi-lg i.h{background:var(--orange); margin-left:0} .prose .cpi .cpi-lg i.c{background:var(--navy)}
+.prose .cpi .cpi-lg{color:#374151}
+.prose .cpi svg.cpi-svg{display:block; width:100%; height:auto; margin:.8em 0 0; overflow:visible}
+.prose .cpi-svg .g{stroke:#e5e7eb; stroke-width:1} .prose .cpi-svg .z{stroke:#9ca3af; stroke-width:1}
+.prose .cpi-svg .ax{font-size:12px; fill:#6b7280}
+.prose .cpi-svg .ln{fill:none; stroke-width:2.6; stroke-linejoin:round} .prose .cpi-svg .pt{stroke:none}
+.prose .cpi-svg .ln.h{stroke:var(--orange)} .prose .cpi-svg .pt.h{fill:var(--orange)} .prose .cpi-svg .lb.h{fill:var(--orange)}
+.prose .cpi-svg .ln.c{stroke:var(--navy)} .prose .cpi-svg .pt.c{fill:var(--navy)} .prose .cpi-svg .lb.c{fill:var(--navy)}
+.prose .cpi-svg .lb{font-size:12px; font-weight:700}
+.prose .cpi ul.cpi-ul{margin:.3em 0 0; padding-left:1.2em} .prose .cpi ul.cpi-ul li{margin-bottom:.3em; word-break:keep-all}
+.prose .cpi .cpi-src{margin-top:1.4em; padding-top:.7em; border-top:1px solid #d1d5db; color:#6b7280; font-size:.8rem; line-height:1.55; word-break:break-all}
+@media (max-width:600px){.prose .cpi .cpi-t1{min-width:560px} .prose .cpi .cpi-t2{min-width:520px}}
