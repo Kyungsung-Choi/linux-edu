@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" font-family="Apple SD Gothic Neo, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+<rect width="800" height="420" fill="#fff"/>
+<text x="400" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#14365f">가상의 숫자로 본 TGA와 지급준비금의 맞바꿈 (단위: 조 달러)</text>
+<line x1="60" y1="330" x2="760" y2="330" stroke="#9ca3af" stroke-width="1.5"/>
+<!-- scale 1조 = 62px -->
+<g font-size="15" text-anchor="middle">
+<rect x="100" y="144" width="70" height="186" fill="#14365f"/><text x="135" y="136" font-weight="700" fill="#14365f">3.0</text>
+<rect x="180" y="280" width="70" height="50" fill="#d9822b"/><text x="215" y="272" font-weight="700" fill="#9a5410">0.8</text>
+<text x="175" y="356" fill="#1f2937" font-weight="700">① 평상시</text>
+<rect x="340" y="101" width="70" height="229" fill="#14365f"/><text x="375" y="93" font-weight="700" fill="#14365f">3.7</text>
+<rect x="420" y="324" width="70" height="6" fill="#d9822b"/><text x="455" y="316" font-weight="700" fill="#9a5410">0.1</text>
+<text x="415" y="356" fill="#1f2937" font-weight="700">② 한도에 막혀 TGA를 쓴 뒤</text>
+<rect x="580" y="144" width="70" height="186" fill="#14365f"/><text x="615" y="136" font-weight="700" fill="#14365f">3.0</text>
+<rect x="660" y="280" width="70" height="50" fill="#d9822b"/><text x="695" y="272" font-weight="700" fill="#9a5410">0.8</text>
+<text x="655" y="356" fill="#1f2937" font-weight="700">③ 한도 해결 후 TGA 재충전</text>
+</g>
+<rect x="100" y="382" width="14" height="14" fill="#14365f"/><text x="122" y="394" font-size="14" fill="#1f2937">지급준비금(은행 계좌)</text>
+<rect x="300" y="382" width="14" height="14" fill="#d9822b"/><text x="322" y="394" font-size="14" fill="#1f2937">TGA(재무부 계좌)</text>
+<text x="500" y="394" font-size="13" fill="#6b7280">설명용 가상 숫자이며 실제 잔고가 아닙니다</text>
+</svg>
